@@ -110,19 +110,19 @@ export const cases: Case[] = [
 		slug: 'athliq',
 		name: 'ATHLIQ',
 		title: 'Designed and built by me',
-		summary: 'For personal trainers and their clients: onboarding, training plans, live workout tracking and one score for the day. React Native, Dutch interface, in alpha with 20 active users.',
+		summary: 'For personal trainers and their clients: onboarding, training plans, live workout tracking and one score for the day. React Native, Dutch interface, coming soon to the App Store and Google Play.',
 		field: 'var(--green)',
 		ink: '#000000',
 		facts: [
 			['Role', 'Designer and developer'],
 			['Years', '2025 to now'],
 			['Platform', 'iOS and Android, React Native'],
-			['Status', 'Alpha, not yet in the stores'],
+			['Status', 'Coming soon'],
 		],
 		front: {
 			mast: 'ATHLIQ',
 			title: 'Designed and built by me',
-			lines: [['Years', '2025 to now'], ['Platform', 'iOS and Android'], ['Active users', '20']],
+			lines: [['Years', '2025 to now'], ['Platform', 'iOS and Android'], ['Status', 'Coming soon']],
 			star: {
 				kind: 'device', wire: 'athliq-today', img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session',
 				notes: [
@@ -133,7 +133,7 @@ export const cases: Case[] = [
 			},
 		},
 		chapter: {
-			body: 'An app for personal trainers and their clients: onboarding, training plans, live workout tracking and one score for the day. React Native, Dutch interface, in alpha with [20] active users.',
+			body: 'An app for personal trainers and their clients: onboarding, training plans, live workout tracking and one score for the day. React Native, Dutch interface, coming soon to the App Store and Google Play.',
 			visual: { kind: 'screens', screens: [
 				{ img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session' },
 				{ img: '/img/athliq/athliq-food.webp', alt: 'ATHLIQ food logging: breakfast with the calories and macros left for the day, and recent foods to add in one tap' },

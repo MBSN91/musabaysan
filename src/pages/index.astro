@@ -41,7 +41,7 @@ const wireSvg = (name: string) => (wires[`../wire/${name}.svg`] as string) ?? ''
 								{t.thumb && (
 									<Fragment>
 										<span class:list={['ticker__thumb', { 'ticker__thumb--wire': !!t.thumb.wire }]} style={`--tw:${t.thumb.w};--th2:${t.thumb.h}`} data-ticker-thumb>
-											{t.thumb.wire ? <span class="ticker__wire" set:html={wireSvg(t.thumb.wire)} /> : <img src={t.thumb.img} alt="" width={t.thumb.w} height={t.thumb.h} loading="lazy" fetchpriority="low" decoding="async" />}
+											{t.thumb.wire ? <span class="ticker__wire" set:html={wireSvg(t.thumb.wire)} /> : <img src={t.thumb.img} alt="" width={t.thumb.w} height={t.thumb.h} loading="eager" fetchpriority="low" decoding="async" />}
 											<span class="ticker__cap">{t.thumb.label}</span>
 										</span>
 										<i class="ticker__mark"></i>
@@ -105,26 +105,10 @@ const wireSvg = (name: string) => (wires[`../wire/${name}.svg`] as string) ?? ''
 		</article>
 	</section>
 
-	<section class="how framed" id="how" aria-labelledby="how-title">
-		<SecBar n={2} label={how.bar.label} meta={how.bar.meta} />
-		<h2 id="how-title" class="how__title" data-wipe>{how.title}</h2>
-		{how.rows.map((r) => (
-			<div class="how__row">
-				<h3 class="how__word" data-drift>{r.word}</h3>
-				<p class="how__text">{r.text}</p>
-				{r.visual && (r.visual.kind === 'phone' ? (
-					<div class="how__visual how__visual--phone" data-tilt>
-						<div class="chapter__tilt" data-tilt-target><Phone screens={[{ img: r.visual.img, alt: r.visual.alt }]} /></div>
-					</div>
-				) : (
-					<div class="how__visual"><Shot shot={r.visual} /></div>
-				))}
-			</div>
-		))}
-	</section>
+	<!-- "How I work" (home.how) is hidden since 3 Dec 2026 on Musa's request; the data stays in the CMS. -->
 
 	<section class="years framed" id="years" aria-labelledby="years-title">
-		<SecBar n={3} label={years.bar.label} meta={years.bar.meta} />
+		<SecBar n={2} label={years.bar.label} meta={years.bar.meta} />
 		<h2 id="years-title" class="years__title" data-grow>{years.title}</h2>
 		<div class="years__frame" data-track-frame>
 			<ol class="years__track" data-track>
@@ -137,7 +121,7 @@ const wireSvg = (name: string) => (wires[`../wire/${name}.svg`] as string) ?? ''
 	</section>
 
 	<section class="about framed" id="about" aria-labelledby="about-title">
-		<SecBar n={4} label={about.bar.label} meta={about.bar.meta} />
+		<SecBar n={3} label={about.bar.label} meta={about.bar.meta} />
 		<figure class="about__portrait" data-portrait>
 			<img src={about.portrait.img} alt={about.portrait.alt} width={about.portrait.w} height={about.portrait.h} loading="lazy" decoding="async" />
 		</figure>

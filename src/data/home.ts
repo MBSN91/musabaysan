@@ -81,7 +81,6 @@ export const home: Home = {
 			'I work close to the code. I prototype in it, and I build my own products, like ATHLIQ, from the first sketch to release.',
 			'My best insights come from the shop floor.',
 		],
-		extra: { kind: 'slot', label: 'Me in a minute', spec: 'Video, 16:9, 45 to 60 s, captions burned in, click to play', ratio: '16 / 9' },
 	},
 };
 

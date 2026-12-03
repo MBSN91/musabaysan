@@ -159,7 +159,7 @@ html.motion [data-hero-title] { visibility: hidden; animation: reveal-fallback 0
 .ticker__set { display: flex; }
 .ticker__item { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font-size: clamp(1.125rem, 0.8rem + 1vw, 1.625rem); font-weight: 500; }
 .ticker__mark { flex: none; width: 10px; height: 10px; background: var(--hi); border-radius: 2px; transform: rotate(45deg); }
-.ticker__thumb { position: relative; flex: none; height: var(--th); aspect-ratio: calc(var(--tw) / var(--th2)); }
+.ticker__thumb { position: relative; flex: none; height: var(--th); width: calc(var(--th) * var(--tw) / var(--th2)); } /* explicit width: Safari ignores aspect-ratio built from custom properties */
 .ticker__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
 .ticker__wire { overflow: hidden; border-radius: 12px; background: var(--white); color: rgb(0 0 0 / 0.72); }
 .ticker__wire, .ticker__wire svg { display: block; width: 100%; height: 100%; }
