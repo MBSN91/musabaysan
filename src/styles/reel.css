@@ -68,6 +68,7 @@ body :focus-visible { outline: 2px solid var(--hi); outline-offset: 4px; border-
 }
 .btn:active { transform: scale(0.97); }
 .btn--ink { background: var(--on-panel); color: var(--panel); }
+.btn--still { cursor: default; background: transparent; color: var(--on-panel); box-shadow: inset 0 0 0 2px var(--on-panel); } /* a label in the button's shape: the case is not open yet */
 
 /* text that rolls up to a copy of itself on hover */
 .roll { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; line-height: 1.2; }
@@ -78,6 +79,7 @@ body :focus-visible { outline: 2px solid var(--hi); outline-offset: 4px; border-
 	.u:hover { text-decoration-thickness: 2px; }
 	.btn:hover { background: #ecff5c; }
 	.btn--ink:hover { background: var(--on-panel); opacity: 0.88; }
+	.btn--still:hover { background: transparent; opacity: 1; }
 	.chapter__title a:hover, .cs__next a:hover strong { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
 }
 

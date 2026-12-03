@@ -6,6 +6,7 @@ import CaseCover from '../../../components/CaseCover.astro';
 import CaseStory from '../../../components/CaseStory.astro';
 import { cases } from '../../../data/content';
 import { isLocked } from '../../../data/lock';
+import { isSoon } from '../../../data/soon';
 import { forget, isUnlocked } from '../../../lib/lock';
 
 export const prerender = false;
@@ -22,7 +23,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 const c = cases[i];
-const next = cases[(i + 1) % cases.length];
+const open = cases.filter((x) => !isSoon(x.slug));
+const next = open[(open.findIndex((x) => x.slug === slug) + 1) % open.length];
 const shown = new Set(c.front.lines.map(([k]) => k));
 const facts = c.facts.filter(([k]) => !shown.has(k));
 ---

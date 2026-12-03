@@ -8,6 +8,7 @@ import SecBar from '../components/SecBar.astro';
 import Shot from '../components/Shot.astro';
 import { cases, home, contact, rollParts, numberLead, yearsOf } from '../data/content';
 import { isLocked } from '../data/lock';
+import { isSoon } from '../data/soon';
 import { tickerThumbs, type TickerThumb } from '../data/ticker';
 
 export const prerender = true;
@@ -66,16 +67,17 @@ const wireSvg = (name: string) => (wires[`../wire/${name}.svg`] as string) ?? ''
 		{cases.map((c, i) => {
 			const v = c.chapter.visual;
 			const band = numberLead(c.front.mast);
+			const soon = isSoon(c.slug);
 			return (
 				<article class:list={['chapter', { 'chapter--flip': i % 2 === 1 }]} data-chapter data-long={v.kind === 'screens' ? '' : undefined} style={`--panel:${c.field};--on-panel:${c.ink}`} aria-labelledby={`ch-${c.slug}`}>
 					<div class="chapter__panel" data-panel>
 						<div class="chapter__text" data-chapter-text>
-							<h3 id={`ch-${c.slug}`} class="chapter__title"><a href={`/work/${c.slug}/`} data-curtain={c.name}>{c.title}</a></h3>
-							<p class="chapter__meta">{c.name}, {yearsOf(c)}{isLocked(c.slug) && <span class="chapter__private">, private case</span>}</p>
+							<h3 id={`ch-${c.slug}`} class="chapter__title">{soon ? c.title : <a href={`/work/${c.slug}/`} data-curtain={c.name}>{c.title}</a>}</h3>
+							<p class="chapter__meta">{c.name}, {yearsOf(c)}{isLocked(c.slug) && <span class="chapter__private">, private case</span>}{soon && <span class="chapter__private">, coming soon</span>}</p>
 							<p class="chapter__body">{rollParts(c.chapter.body).map((p) => (p.roll ? <span data-roll>{p.text}</span> : p.text))}</p>
-							<a class="btn btn--ink" href={`/work/${c.slug}/`} data-curtain={c.name} data-magnetic>Read the case</a>
+							{soon ? <span class="btn btn--ink btn--still">Case coming soon</span> : <a class="btn btn--ink" href={`/work/${c.slug}/`} data-curtain={c.name} data-magnetic>Read the case</a>}
 						</div>
-						<div class:list={['chapter__visual', { 'chapter__visual--wide': v.kind === 'image' }]} data-cursor="view" data-tilt>
+						<div class:list={['chapter__visual', { 'chapter__visual--wide': v.kind === 'image' }]} data-cursor={soon ? undefined : 'view'} data-tilt>
 							<div class="chapter__tilt" data-tilt-target>
 								{v.kind === 'wire' && <Phone wire={v.wire} wireAlt={v.alt} />}
 								{v.kind === 'screens' && <Phone screens={v.screens} />}

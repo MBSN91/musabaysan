@@ -10,11 +10,14 @@ import CaseStory from '../../components/CaseStory.astro';
 import CaseLock from '../../components/CaseLock.astro';
 import { cases } from '../../data/content';
 import { isLocked } from '../../data/lock';
+import { isSoon } from '../../data/soon';
 
 export const prerender = true;
 
 export function getStaticPaths() {
-	return cases.map((c, i) => ({ params: { slug: c.slug }, props: { c, next: cases[(i + 1) % cases.length] } }));
+	// Coming-soon cases get no page (src/data/soon.ts), and the next-case link skips them.
+	const open = cases.filter((c) => !isSoon(c.slug));
+	return open.map((c, i) => ({ params: { slug: c.slug }, props: { c, next: open[(i + 1) % open.length] } }));
 }
 const { c, next } = Astro.props;
 const locked = isLocked(c.slug);
