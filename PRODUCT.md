@@ -35,7 +35,7 @@ Visitors arrive from CVs, LinkedIn and job applications. adidas can see the site
 - No em dashes in any copy.
 
 ## Evidence on Hand
-- ATHLIQ real screens: `public/img/athliq-*.webp` (from `~/Documents/ATHLIQ/store-assets/play`).
+- ATHLIQ real screens: `public/img/athliq/` (app captures of 1 and 2 Dec 2026 from the ATHLIQ marketing site sources, `~/Documents/athliq-website/docs/design/`, plus its workout film).
 - Happy Italy app comp `public/img/happy-italy.webp`; client websites `public/img/site-barber.webp`, `site-suits.webp`; portrait `public/img/musa.webp`.
 - Not Musa's claim (Musa, 15 Nov 2026): the bulk-scanning workaround and the 5 to 8 minutes to about 1.5 result were found and steered by his lead designer as a team effort. Keep it off the site; the adidas cover and sections built on it are to be replaced.
 - CV facts: 30,000+ store employees use the adidas app; store journey mapping got broken membership steps fixed within weeks; designing since 2013; own studio from 2014; Happy Italy 2020 to 2021; adidas since Aug 2021 (contractor, Manager UX Design from Jul 2022, now Digital Experience Designer); ATHLIQ in alpha with 20 active users.

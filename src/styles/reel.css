@@ -125,32 +125,6 @@ html.arriving .curtain { transform: translateY(0); visibility: visible; }
 .hero__foot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; margin-top: clamp(24px, 4svh, 44px); }
 .hero__lead { max-width: 44ch; font-size: var(--lead); line-height: 1.45; color: var(--soft); }
 
-/* the orbit: real work on two tilted rings, CSS 3D (motion in scripts/site.ts) */
-.orbit { position: absolute; inset: 0; z-index: 1; overflow: hidden; perspective: 1100px; perspective-origin: 50% 40%; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 120px); mask-image: linear-gradient(to bottom, transparent, #000 120px); } /* taste-skill-ignore: an alpha mask that fades the orbit out under the nav, not a visible gradient */
-.orbit__world { position: absolute; left: 50%; top: 48%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-10deg); }
-.orbit__tile { position: absolute; left: 0; top: 0; margin: 0; opacity: var(--o); transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z)) rotateX(10deg); will-change: transform, opacity; }
-.orbit__face { overflow: hidden; border-radius: 12px; background: var(--night); box-shadow: 0 24px 48px -18px rgb(0 0 0 / 0.6); } /* taste-skill-ignore: tiles float in depth, the shadow places them */
-.orbit__face img, .orbit__face video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.orbit__tile--phone .orbit__face, .orbit__tile--video .orbit__face, .orbit__tile--wire .orbit__face { width: clamp(78px, 7.6vw, 136px); aspect-ratio: 9 / 20; border-radius: clamp(10px, 1vw, 16px); }
-.orbit__tile--site .orbit__face { width: clamp(140px, 14vw, 250px); aspect-ratio: 16 / 10; border-radius: 8px; }
-.orbit__tile--comp .orbit__face { width: clamp(170px, 17vw, 300px); aspect-ratio: 620 / 361; overflow: visible; background: none; box-shadow: none; filter: drop-shadow(0 20px 28px rgb(0 0 0 / 0.45)); } /* taste-skill-ignore: the transparent comp floats in depth like the other tiles */
-.orbit__wire { width: 100%; height: 100%; background: var(--white); color: rgb(0 0 0 / 0.72); }
-.orbit__wire svg { width: 100%; height: 100%; stroke-width: 4; stroke-dasharray: 0 11; }
-.orbit__wire svg .t { stroke-dasharray: 0 16; opacity: 0.7; }
-.orbit__wire svg rect:first-child { display: none; }
-.orbit__label { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ink); opacity: 0; visibility: hidden; transition: opacity 0.25s var(--ease), visibility 0s 0.25s; }
-.orbit__rings { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; -webkit-mask-image: radial-gradient(ellipse 34% 30% at 50% 46%, transparent 70%, #000 100%); mask-image: radial-gradient(ellipse 34% 30% at 50% 46%, transparent 70%, #000 100%); } /* taste-skill-ignore: an alpha mask keeping the orbit lines off the words, not a visible gradient */
-.orbit__track { stroke: var(--line); stroke-width: 1; }
-.orbit__arc { stroke: var(--hi); stroke-width: 2; stroke-dasharray: 16 84; stroke-linecap: round; }
-.orbit__arc--1 { stroke: var(--green); stroke-dasharray: 24 76; }
-.orbit__arc--2 { stroke: var(--ink); opacity: 0.5; stroke-dasharray: 8 92; }
-:root[data-theme="light"] .orbit__face { box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.35); } /* taste-skill-ignore: tiles float in depth, the shadow places them */
-:root[data-theme="light"] .orbit__tile--wire .orbit__face { outline: 1px solid var(--line); }
-@media (hover: hover) and (pointer: fine) {
-	html.motion .orbit__tile { pointer-events: auto; }
-	.orbit__tile:hover .orbit__label { opacity: 1; visibility: visible; transition-delay: 0s; }
-}
-
 /* ---------- section bars and the frame (after ArtCraft's scroll progression) ---------- */
 .framed { position: relative; }
 .framed::before, .framed::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); pointer-events: none; } /* taste-skill-ignore: the frame lines are the page's ruler, not card borders */
@@ -179,11 +153,25 @@ html.arriving .curtain { transform: translateY(0); visibility: visible; }
 html.motion [data-hero-title] { visibility: hidden; animation: reveal-fallback 0s 2.5s forwards; }
 @keyframes reveal-fallback { to { visibility: visible; } }
 
-.ticker { position: relative; z-index: 3; overflow: hidden; padding: 22px 0; background: var(--ground-2); }
+/* the ticker carries the work (concept C): words and small pieces of real work, one moving line (motion in scripts/site.ts) */
+.ticker { --th: clamp(72px, 4.5vw + 58px, 124px); position: relative; z-index: 3; overflow: hidden; overflow: clip; overflow-y: visible; padding: 22px 0; background: var(--ground-2); } /* clip, not hidden: the hover caption may rise above the strip */
 .ticker__row { display: flex; width: max-content; }
 .ticker__set { display: flex; }
 .ticker__item { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font-size: clamp(1.125rem, 0.8rem + 1vw, 1.625rem); font-weight: 500; }
-.ticker__mark { width: 10px; height: 10px; background: var(--hi); border-radius: 2px; transform: rotate(45deg); }
+.ticker__mark { flex: none; width: 10px; height: 10px; background: var(--hi); border-radius: 2px; transform: rotate(45deg); }
+.ticker__thumb { position: relative; flex: none; height: var(--th); aspect-ratio: calc(var(--tw) / var(--th2)); }
+.ticker__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.ticker__wire { overflow: hidden; border-radius: 12px; background: var(--white); color: rgb(0 0 0 / 0.72); }
+.ticker__wire, .ticker__wire svg { display: block; width: 100%; height: 100%; }
+.ticker__wire svg { stroke-width: 5; stroke-dasharray: 0 12; }
+.ticker__wire svg .t { stroke-dasharray: 0 17; opacity: 0.7; }
+.ticker__wire svg rect:first-child { display: none; }
+.ticker__cap { position: absolute; left: 50%; bottom: calc(100% + 34px); padding: 8px 12px; border-radius: 10px; background: var(--ink); color: var(--ground); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; translate: -50% 6px; transition: opacity 0.2s var(--ease), translate 0.2s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+	.ticker__thumb:hover .ticker__cap { opacity: 1; translate: -50% 0; }
+}
+:root[data-theme="light"] .ticker__wire { outline: 1px solid var(--line); outline-offset: -1px; }
+html:not(.motion) .ticker { overflow-x: auto; scrollbar-width: none; }
 
 /* ---------- statement ---------- */
 .statement { padding: var(--section) var(--m); }
@@ -347,6 +335,8 @@ html.motion [data-mast] { visibility: hidden; animation: reveal-fallback 0s 2.5s
 .cs__lock-pic { overflow: hidden; border-radius: 16px; }
 .cs__lock-pic img { filter: blur(16px); opacity: 0.6; transform: scale(1.04); }
 .cs__shot .device { --h: min(72svh, 640px); }
+.pic--film { width: min(100%, 560px); overflow: hidden; border-radius: 20px; background: var(--ground-2); }
+.pic--film video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cs__next { padding: var(--section) var(--m); }
 .cs__next a { display: block; }
 .cs__next-label { display: block; font-weight: 600; color: var(--soft); }
@@ -386,8 +376,6 @@ html.motion .device .device__shot { opacity: 1; }
 	.bar__logo { width: 96px; }
 	.hero { min-height: calc(100svh - 72px); }
 	.hero__title { font-size: 11.6vw; }
-	.orbit__tile--desk { display: none; }
-	.orbit__world { top: 50%; }
 	.secbar { height: 42px; font-size: 13px; }
 	.secbar__meta { display: none; }
 	.chapter__panel { display: block; min-height: 0; padding: 72px var(--m) 0; }

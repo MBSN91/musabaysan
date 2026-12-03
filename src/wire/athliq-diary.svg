@@ -1,49 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 0 512 1138" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="6" y="6" width="628" height="1126" rx="44"/>
-<circle cx="322" cy="380" r="104"/>
-<circle cx="176" cy="596" r="40"/>
-<circle cx="320" cy="596" r="40"/>
-<circle cx="464" cy="596" r="40"/>
-<rect x="80" y="924" width="396" height="112" rx="22"/>
-<rect x="484" y="964" width="76" height="72" rx="22"/>
-<path d="M508 14H536" class="t" style="stroke-width:6px"/>
-<path d="M272 50H372" class="t" style="stroke-width:14px"/>
-<path d="M276 124H368" class="t" style="stroke-width:12px"/>
-<path d="M168 206H236" class="t" style="stroke-width:10px"/>
-<path d="M404 204H472" class="t" style="stroke-width:8px"/>
-<path d="M304 340H336" class="t" style="stroke-width:16px"/>
-<path d="M304 386H336" class="t" style="stroke-width:16px"/>
-<path d="M272 424H368" class="t" style="stroke-width:8px"/>
-<path d="M272 446H368" class="t" style="stroke-width:6px"/>
-<path d="M272 466H372" class="t" style="stroke-width:6px"/>
-<path d="M164 602H188" class="t" style="stroke-width:14px"/>
-<path d="M308 602H332" class="t" style="stroke-width:14px"/>
-<path d="M452 604H476" class="t" style="stroke-width:12px"/>
-<path d="M140 676H212" class="t" style="stroke-width:8px"/>
-<path d="M284 676H356" class="t" style="stroke-width:8px"/>
-<path d="M436 676H492" class="t" style="stroke-width:8px"/>
-<path d="M156 700H196" class="t" style="stroke-width:8px"/>
-<path d="M276 704H364" class="t" style="stroke-width:8px"/>
-<path d="M452 702H476" class="t" style="stroke-width:6px"/>
-<path d="M128 766H148" class="t" style="stroke-width:10px"/>
-<path d="M252 766H268" class="t" style="stroke-width:10px"/>
-<path d="M492 766H508" class="t" style="stroke-width:10px"/>
-<path d="M368 768H392" class="t" style="stroke-width:8px"/>
-<path d="M104 796H176" class="t" style="stroke-width:8px"/>
-<path d="M236 796H284" class="t" style="stroke-width:8px"/>
-<path d="M352 796H408" class="t" style="stroke-width:8px"/>
-<path d="M472 796H528" class="t" style="stroke-width:8px"/>
-<path d="M180 846H312" class="t" style="stroke-width:10px"/>
-<path d="M336 846H460" class="t" style="stroke-width:10px"/>
-<path d="M100 1068H128" class="t" style="stroke-width:12px"/>
-<path d="M204 1070H232" class="t" style="stroke-width:14px"/>
-<path d="M304 1068H336" class="t" style="stroke-width:12px"/>
-<path d="M408 1070H436" class="t" style="stroke-width:14px"/>
-<path d="M512 1070H540" class="t" style="stroke-width:14px"/>
-<path d="M88 1100H144" class="t" style="stroke-width:8px"/>
-<path d="M188 1098H244" class="t" style="stroke-width:6px"/>
-<path d="M288 1100H352" class="t" style="stroke-width:8px"/>
-<path d="M392 1098H452" class="t" style="stroke-width:6px"/>
-<path d="M504 1098H544" class="t" style="stroke-width:6px"/>
-<path d="M252 1120H388" class="t" style="stroke-width:6px"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1422" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="6" y="6" width="628" height="1410" rx="44"/>
+<rect x="36" y="464" width="68" height="68" rx="22"/>
+<rect x="36" y="584" width="68" height="68" rx="22"/>
+<rect x="36" y="696" width="68" height="72" rx="22"/>
+<rect x="36" y="816" width="68" height="72" rx="22"/>
+<rect x="36" y="944" width="68" height="68" rx="22"/>
+<rect x="36" y="1064" width="68" height="60" rx="22"/>
+<rect x="12" y="1132" width="616" height="108" rx="22"/>
+<rect x="16" y="1136" width="8" height="100" rx="4"/>
+<rect x="616" y="1136" width="8" height="100" rx="4"/>
+<rect x="440" y="1148" width="172" height="76" rx="22"/>
+<rect x="4" y="1288" width="632" height="104" rx="22"/>
+<rect x="16" y="1292" width="608" height="80" rx="22"/>
+<path d="M288 118H352" class="t" style="stroke-width:6px"/>
+<path d="M576 176H600" class="t" style="stroke-width:12px"/>
+<path d="M156 182H396" class="t" style="stroke-width:14px"/>
+<path d="M100 262H164" class="t" style="stroke-width:14px"/>
+<path d="M40 276H88" class="t" style="stroke-width:16px"/>
+<path d="M284 268H372" class="t" style="stroke-width:12px"/>
+<path d="M396 268H500" class="t" style="stroke-width:12px"/>
+<path d="M520 268H604" class="t" style="stroke-width:12px"/>
+<path d="M280 294H600" class="t" style="stroke-width:6px"/>
+<path d="M100 300H232" class="t" style="stroke-width:8px"/>
+<path d="M68 380H120" class="t" style="stroke-width:8px"/>
+<path d="M208 382H284" class="t" style="stroke-width:10px"/>
+<path d="M340 380H452" class="t" style="stroke-width:8px"/>
+<path d="M492 382H600" class="t" style="stroke-width:10px"/>
+<path d="M120 470H188" class="t" style="stroke-width:10px"/>
+<path d="M560 498H600" class="t" style="stroke-width:16px"/>
+<path d="M476 498H504" class="t" style="stroke-width:14px"/>
+<path d="M280 498H300" class="t" style="stroke-width:10px"/>
+<path d="M336 498H432" class="t" style="stroke-width:10px"/>
+<path d="M120 502H188" class="t" style="stroke-width:10px"/>
+<path d="M196 502H272" class="t" style="stroke-width:10px"/>
+<path d="M248 528H292" class="t" style="stroke-width:12px"/>
+<path d="M120 530H236" class="t" style="stroke-width:10px"/>
+<path d="M120 608H200" class="t" style="stroke-width:12px"/>
+<path d="M560 618H600" class="t" style="stroke-width:16px"/>
+<path d="M476 618H504" class="t" style="stroke-width:14px"/>
+<path d="M352 618H432" class="t" style="stroke-width:10px"/>
+<path d="M172 634H224" class="t" style="stroke-width:10px"/>
+<path d="M232 634H276" class="t" style="stroke-width:10px"/>
+<path d="M124 636H164" class="t" style="stroke-width:8px"/>
+<path d="M120 720H276" class="t" style="stroke-width:12px"/>
+<path d="M560 732H600" class="t" style="stroke-width:16px"/>
+<path d="M476 730H504" class="t" style="stroke-width:14px"/>
+<path d="M336 732H432" class="t" style="stroke-width:12px"/>
+<path d="M172 748H256" class="t" style="stroke-width:12px"/>
+<path d="M264 748H300" class="t" style="stroke-width:12px"/>
+<path d="M124 750H164" class="t" style="stroke-width:10px"/>
+<path d="M120 826H300" class="t" style="stroke-width:10px"/>
+<path d="M560 852H600" class="t" style="stroke-width:16px"/>
+<path d="M476 850H504" class="t" style="stroke-width:14px"/>
+<path d="M336 852H432" class="t" style="stroke-width:12px"/>
+<path d="M120 854H272" class="t" style="stroke-width:10px"/>
+<path d="M280 856H304" class="t" style="stroke-width:12px"/>
+<path d="M184 880H220" class="t" style="stroke-width:12px"/>
+<path d="M120 882H176" class="t" style="stroke-width:6px"/>
+<path d="M120 950H272" class="t" style="stroke-width:10px"/>
+<path d="M560 978H600" class="t" style="stroke-width:16px"/>
+<path d="M476 978H504" class="t" style="stroke-width:14px"/>
+<path d="M172 980H292" class="t" style="stroke-width:12px"/>
+<path d="M352 978H432" class="t" style="stroke-width:10px"/>
+<path d="M124 982H164" class="t" style="stroke-width:10px"/>
+<path d="M124 1008H168" class="t" style="stroke-width:12px"/>
+<path d="M120 1086H260" class="t" style="stroke-width:10px"/>
+<path d="M560 1098H600" class="t" style="stroke-width:16px"/>
+<path d="M476 1098H504" class="t" style="stroke-width:14px"/>
+<path d="M336 1098H432" class="t" style="stroke-width:10px"/>
+<path d="M120 1114H268" class="t" style="stroke-width:10px"/>
+<path d="M276 1114H308" class="t" style="stroke-width:10px"/>
+<path d="M36 1186H112" class="t" style="stroke-width:16px"/>
+<path d="M132 1176H288" class="t" style="stroke-width:12px"/>
+<path d="M132 1202H220" class="t" style="stroke-width:10px"/>
+<path d="M484 1290H516" class="t" style="stroke-width:14px"/>
+<path d="M564 1286H584" class="t" style="stroke-width:10px"/>
+<path d="M404 1292H440" class="t" style="stroke-width:12px"/>
+<path d="M40 1302H268" class="t" style="stroke-width:14px"/>
+<path d="M580 1296H596" class="t" style="stroke-width:8px"/>
+<path d="M404 1328H440" class="t" style="stroke-width:8px"/>
+<path d="M484 1328H612" class="t" style="stroke-width:8px"/>
 </svg>

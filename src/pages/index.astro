@@ -4,20 +4,24 @@
 // Every fact comes from Musa's CV or facts he confirmed. Slots mark shots Musa still has to make.
 import Site from '../layouts/Site.astro';
 import Phone from '../components/Phone.astro';
-import Orbit from '../components/Orbit.astro';
 import SecBar from '../components/SecBar.astro';
 import Shot from '../components/Shot.astro';
 import { cases, home, contact, rollParts, numberLead, yearsOf } from '../data/content';
 import { isLocked } from '../data/lock';
+import { tickerThumbs, type TickerThumb } from '../data/ticker';
 
 export const prerender = true;
 
 const { hero, sites, how, years, about } = home;
 const email = contact.email;
+
+// The ticker set: each line followed by its piece of work (src/data/ticker.ts); leftover thumbs close the set.
+const tickerSet: { text?: string; thumb?: TickerThumb }[] = Array.from({ length: Math.max(home.ticker.length, tickerThumbs.length) }, (_, i) => ({ text: home.ticker[i], thumb: tickerThumbs[i] }));
+const wires = import.meta.glob('../wire/*.svg', { as: 'raw', eager: true });
+const wireSvg = (name: string) => (wires[`../wire/${name}.svg`] as string) ?? '';
 ---
 <Site title={home.seo.title} description={home.seo.description}>
 	<section class="hero" data-hero>
-		<Orbit />
 		<div class="hero__center">
 			<h1 class="hero__title" data-hero-title>
 				{hero.lines.map((l) => <span class="hero__line"><span class="hero__in">{l}</span></span>)}
@@ -31,7 +35,20 @@ const email = contact.email;
 			<div class="ticker__row" data-ticker-row>
 				{[0, 1].map(() => (
 					<div class="ticker__set">
-						{home.ticker.map((t) => <span class="ticker__item">{t}<i class="ticker__mark"></i></span>)}
+						{tickerSet.map((t) => (
+							<span class="ticker__item">
+								{t.text}{t.text && <i class="ticker__mark"></i>}
+								{t.thumb && (
+									<Fragment>
+										<span class:list={['ticker__thumb', { 'ticker__thumb--wire': !!t.thumb.wire }]} style={`--tw:${t.thumb.w};--th2:${t.thumb.h}`} data-ticker-thumb>
+											{t.thumb.wire ? <span class="ticker__wire" set:html={wireSvg(t.thumb.wire)} /> : <img src={t.thumb.img} alt="" width={t.thumb.w} height={t.thumb.h} loading="lazy" fetchpriority="low" decoding="async" />}
+											<span class="ticker__cap">{t.thumb.label}</span>
+										</span>
+										<i class="ticker__mark"></i>
+									</Fragment>
+								)}
+							</span>
+						))}
 					</div>
 				))}
 			</div>

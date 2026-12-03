@@ -1,4 +1,6 @@
-// The hero orbit: a field of real work circling the headline (after getartcraft.com's hero, studied with
+// No longer rendered (3 Dec 2026): the hero now carries its work in the ticker (src/data/ticker.ts).
+// Kept because the CMS still holds these tiles and scripts/pull-content.mjs maps them.
+// The hero orbit was: a field of real work circling the headline (after getartcraft.com's hero, studied with
 // Craft Anything). Every tile is Musa's own work, spread across projects so no single product leads:
 // ATHLIQ (at most five), adidas only as a redrawn wireframe, Happy Italy, and client websites.
 // ring 0 is the wide outer ring, ring 1 the inner ring; `a` is the start angle in degrees (0 = nearest
@@ -34,7 +36,7 @@ export const tiles: Tile[] = [
 	{ kind: 'phone', src: '/img/orbit/athliq-recovery.webp', label: 'ATHLIQ, recovery', ring: 1, a: 309, y: -26, desk: true },
 ];
 
-// Ring geometry, shared by the static layout (Orbit.astro) and the motion (scripts/site.ts).
+// Ring geometry of the former orbit.
 // rx and rz in vw, speed in degrees per second.
 export const rings = [
 	{ rx: 50, rz: 30, speed: 2.2 },

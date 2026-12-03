@@ -1,13 +1,26 @@
 ---
 // Renders one visual: a sketch/shipped device, a real image, or a slot for a photo Musa still has to make.
 // Slots are drawn in the page's sketch language with the shot spec, so the preview shows what goes where.
+// An 'image' whose file is an MP4 or WebM plays as a muted loop (no CMS change needed: upload the video as
+// the image file). It plays while in view (scripts/site.ts, [data-film]); with reduced motion it stays on
+// its first frame and gets controls. A poster is used when `<name>-poster.webp` sits next to it in public/.
+import { existsSync } from 'node:fs';
 import Device from './Device.astro';
 import type { Shot as ShotT } from '../data/work';
 interface Props { shot: ShotT; eager?: boolean }
 const { shot, eager = false } = Astro.props;
+const isFilm = shot.kind === 'image' && /\.(mp4|webm)$/i.test(shot.img);
+const poster = isFilm && shot.kind === 'image' ? shot.img.replace(/\.(mp4|webm)$/i, '-poster.webp') : '';
+const hasPoster = !!poster && existsSync(`public${poster}`);
+const filmRatio = shot.kind === 'image' && shot.w > 0 && shot.h > 0 ? `${shot.w} / ${shot.h}` : '4 / 5';
 ---
 {shot.kind === 'device' && <Device wire={shot.wire} img={shot.img} alt={shot.alt} eager={eager} />}
-{shot.kind === 'image' && (
+{shot.kind === 'image' && isFilm && (
+	<figure class="pic pic--film" style={`aspect-ratio:${filmRatio}`}>
+		<video data-film src={`${shot.img}#t=0.001`} poster={hasPoster ? poster : undefined} muted loop playsinline preload="metadata" aria-label={shot.alt}></video>
+	</figure>
+)}
+{shot.kind === 'image' && !isFilm && (
 	<figure class="pic"><img src={shot.img} alt={shot.alt} width={shot.w} height={shot.h} loading={eager ? 'eager' : 'lazy'} decoding="async" /></figure>
 )}
 {shot.kind === 'slot' && (

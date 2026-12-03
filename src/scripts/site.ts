@@ -5,7 +5,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { SplitText } from 'gsap/SplitText';
-import { rings } from '../data/orbit';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
@@ -234,6 +233,17 @@ plots.forEach((p) => {
 	}));
 });
 
+/* ---------- films in case sections (Shot.astro): play while in view; reduced motion keeps the first frame with controls ---------- */
+const films = $$<HTMLVideoElement>('[data-film]');
+if (!motion) films.forEach((v) => { v.controls = true; });
+else if (films.length) {
+	const io = new IntersectionObserver((es) => es.forEach((e) => {
+		const v = e.target as HTMLVideoElement;
+		if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+	}), { threshold: 0.35 });
+	films.forEach((v) => io.observe(v));
+}
+
 /* ---------- reduced motion: final states only ---------- */
 if (!motion) {
 	plots.forEach((p) => { if (!p.el.hasAttribute('data-sketch-only')) setState(p, 'shipped'); });
@@ -252,92 +262,32 @@ if (!motion) {
 			gsap.to(heroTitle, { opacity: 0, ease: 'power1.in', scrollTrigger: { trigger: hero, start: '20% top', end: '85% top', scrub: true } });
 		}
 
-		/* hero orbit: real work on two tilted rings turns around the headline; tiles fly in from deep
-		   behind after the words build, and scrolling dollies the camera through them (after ArtCraft) */
-		const orbit = $('[data-orbit]');
-		if (orbit && hero) {
-			const world = $('[data-orbit-world]', orbit)!;
-			const arcs = $$<SVGElement>('[data-arc]', orbit);
-			const vids = $$<HTMLVideoElement>('[data-tile-video]', orbit);
-			const items = $$('[data-tile]', orbit)
-				.filter((el) => getComputedStyle(el).display !== 'none')
-				.map((el) => ({ el, ring: Number(el.dataset.ring), a: Number(el.dataset.a), y: Number(el.dataset.y), wire: el.classList.contains('orbit__tile--wire'), k: 0, q: 1, w: 0, h: 0, bob: Math.random() * 6.28 }));
-			const cam = { z: 0, spread: 1 };
-			const PERSP = 1100;
-			const TILT = (10 * Math.PI) / 180;
-			// the words' box and the perspective origin, relative to the ring centre (measured, not animated)
-			const words = { l: 0, r: 0, t: 0, b: 0, py: 0 };
-			const measure = () => {
-				const o = world.getBoundingClientRect();
-				const box = [$('[data-hero-title]', hero), $('[data-hero-foot]', hero)].map((e) => e!.getBoundingClientRect());
-				const pad = 18;
-				words.l = Math.min(...box.map((b) => b.left)) - o.left - pad;
-				words.r = Math.max(...box.map((b) => b.right)) - o.left + pad;
-				words.t = Math.min(...box.map((b) => b.top)) - o.top - pad;
-				words.b = Math.max(...box.map((b) => b.bottom)) - o.top + pad;
-				words.py = orbit.getBoundingClientRect().top + orbit.clientHeight * 0.4 - o.top;
-				items.forEach((it) => { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; });
-			};
-			measure();
-			window.addEventListener('resize', measure);
-			let running = true;
-			const t0 = performance.now();
-			const tick = () => {
-				if (!running) return;
-				const t = (performance.now() - t0) / 1000;
-				const W = innerWidth / 100, H = innerHeight / 100;
-				for (const it of items) {
-					const r = rings[it.ring];
-					const ang = ((it.a + r.speed * t) * Math.PI) / 180;
-					const x = r.rx * W * Math.sin(ang) * cam.spread;
-					const z = r.rz * W * Math.cos(ang) * cam.spread + cam.z - (1 - it.k) * 2200;
-					const y = it.y * H * cam.spread + Math.sin(t * 0.7 + it.bob) * 6;
-					// where the tile lands on screen: the world's tilt, then perspective from the origin
-					const yc = y * Math.cos(TILT) + z * Math.sin(TILT);
-					const zc = z * Math.cos(TILT) - y * Math.sin(TILT);
-					const s = PERSP / Math.max(1, PERSP - zc);
-					const sx = x * s, sy = words.py + (yc - words.py) * s;
-					const hw = (it.w * s) / 2, hh = (it.h * s) / 2;
-					// tiles go quiet while they pass behind the words: a clean dim, no veil over them
-					const hit = sx + hw > words.l && sx - hw < words.r && sy + hh > words.t && sy - hh < words.b;
-					it.q += ((hit ? (root.dataset.theme === 'light' ? 0.08 : 0.2) : 1) - it.q) * 0.12;
-					let o = (it.wire ? 0.9 : 0.3 + 0.7 * ((Math.cos(ang) + 1) / 2)) * it.k * it.q;
-					if (zc > PERSP * 0.4) o *= Math.max(0, 1 - (zc - PERSP * 0.4) / (PERSP * 0.35));
-					it.el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(10deg)`;
-					it.el.style.opacity = o.toFixed(3);
-					it.el.style.visibility = o < 0.01 ? 'hidden' : '';
-				}
-				arcs.forEach((a) => { a.style.strokeDashoffset = String(-((Number(a.dataset.speed) * t) / 360) * 100); });
-			};
-			gsap.ticker.add(tick);
-			const d1 = arriving ? 1.1 : 0.55;
-			gsap.to(items, { k: 1, duration: 2.2, ease: 'expo.out', stagger: { each: 0.06, from: 'random' }, delay: d1 });
-			gsap.from($$('.orbit__rings g', orbit), { scale: 0.6, opacity: 0, transformOrigin: '50% 50%', duration: 2, ease: EASE, stagger: 0.15, delay: d1 });
-			const play = (on: boolean) => vids.forEach((v) => (on ? v.play().catch(() => {}) : v.pause()));
-			gsap.delayedCall(d1 + 1.2, () => running && play(true));
-			ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onToggle: (self) => { running = self.isActive; play(self.isActive); } });
-			gsap.to(cam, { z: 1600, spread: 1.35, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-			if (fine) {
-				gsap.set(world, { rotationX: -10 });
-				const rx = gsap.quickTo(world, 'rotationX', { duration: 1.4, ease: 'power3' });
-				const ry = gsap.quickTo(world, 'rotationY', { duration: 1.4, ease: 'power3' });
-				hero.addEventListener('pointermove', (e) => { ry((e.clientX / innerWidth - 0.5) * 10); rx(-10 - (e.clientY / innerHeight - 0.5) * 6); });
-			}
-		}
-
-		/* ticker: always running, faster with scroll speed, reverses with scroll direction */
+		/* ticker: carries the work (concept C). Always running at about 46 px/s, faster with scroll speed,
+		   reverses with scroll direction; it eases to a stop while a piece of work is hovered, so its caption
+		   can be read. The pieces rise in after the headline. */
 		const row = $('[data-ticker-row]');
 		if (row) {
-			const loop = gsap.to(row, { xPercent: -50, ease: 'none', duration: 36, repeat: -1 });
-			loop.totalTime(36 * 50);
+			const dur = Math.max(30, row.scrollWidth / 2 / 46);
+			const loop = gsap.to(row, { xPercent: -50, ease: 'none', duration: dur, repeat: -1 });
+			loop.totalTime(dur * 50);
+			let held = false;
+			let dir = 1;
 			ScrollTrigger.create({
 				onUpdate: (self) => {
+					dir = self.direction;
+					if (held) return;
 					const speed = 1 + Math.min(Math.abs(self.getVelocity()) / 350, 7);
 					gsap.timeline({ overwrite: true })
 						.to(loop, { timeScale: self.direction * speed, duration: 0.2 })
 						.to(loop, { timeScale: self.direction, duration: 1.2, ease: 'power2.out' });
 				},
 			});
+			const thumbs = $$('[data-ticker-thumb]', row);
+			if (fine) thumbs.forEach((t) => {
+				t.addEventListener('pointerenter', () => { held = true; gsap.to(loop, { timeScale: 0, duration: 0.45, ease: 'power2.out', overwrite: true }); });
+				t.addEventListener('pointerleave', () => { held = false; gsap.to(loop, { timeScale: dir, duration: 0.6, ease: 'power2.in', overwrite: true }); });
+			});
+			gsap.from(thumbs, { y: 28, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.05, delay: arriving ? 1.3 : 0.8 });
 		}
 
 		/* statement: words light up as you read */

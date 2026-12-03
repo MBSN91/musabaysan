@@ -124,21 +124,21 @@ export const cases: Case[] = [
 			title: 'Designed and built by me',
 			lines: [['Years', '2025 to now'], ['Platform', 'iOS and Android'], ['Active users', '20']],
 			star: {
-				kind: 'device', wire: 'athliq-today', img: '/img/athliq-today.webp', alt: 'ATHLIQ home screen with a day score of 88 built from protein, sleep and steps',
+				kind: 'device', wire: 'athliq-today', img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session',
 				notes: [
-					{ text: 'One score for the day', x: 50, y: 41, side: 'r' },
-					{ text: 'Protein, sleep, steps', x: 75, y: 62, side: 'r' },
-					{ text: 'Today’s workout, one tap', x: 94, y: 80, side: 'r' },
+					{ text: 'Calories, sleep, steps', x: 87, y: 26.5, side: 'r' },
+					{ text: 'Day score, recovery and load', x: 30, y: 37.6, side: 'r' },
+					{ text: 'Her trainer, one tap away', x: 88, y: 70, side: 'r' },
 				],
 			},
 		},
 		chapter: {
 			body: 'An app for personal trainers and their clients: onboarding, training plans, live workout tracking and one score for the day. React Native, Dutch interface, in alpha with [20] active users.',
 			visual: { kind: 'screens', screens: [
-				{ img: '/img/athliq-today.webp', alt: 'ATHLIQ home screen with a day score of 88 built from protein, sleep and steps' },
-				{ img: '/img/athliq-diary.webp', alt: 'ATHLIQ diary with calories and macros for the day' },
-				{ img: '/img/athliq-player.webp', alt: 'ATHLIQ workout player for a full body schema with a superset of goblet squats' },
-				{ img: '/img/athliq-recovery.webp', alt: 'ATHLIQ recovery screen with sleep, day and load scores' },
+				{ img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session' },
+				{ img: '/img/athliq/athliq-food.webp', alt: 'ATHLIQ food logging: breakfast with the calories and macros left for the day, and recent foods to add in one tap' },
+				{ img: '/img/athliq/athliq-player.webp', alt: 'ATHLIQ workout player on a bent-over barbell row: the goal per set, her record, a tip from the coach character Hera, and steppers for weight and reps' },
+				{ img: '/img/athliq/athliq-recovery.webp', alt: 'ATHLIQ recovery screen: a strong day with recovery at 80, then sleep, resting heart rate, heart rate variability, stress and training load' },
 			] },
 		},
 		sections: [
@@ -147,21 +147,21 @@ export const cases: Case[] = [
 				body: [
 					'Clients use ATHLIQ between sets: one hand, sweaty fingers, half their attention. The workout player keeps the next exercise, the reps and the weight in thumb reach.',
 				],
-				shot: { kind: 'device', wire: 'athliq-player', img: '/img/athliq-player.webp', alt: 'ATHLIQ workout player for a full body schema with a superset of goblet squats' },
+				shot: { kind: 'device', wire: 'athliq-player', img: '/img/athliq/athliq-player.webp', alt: 'ATHLIQ workout player on a bent-over barbell row: the goal per set, her record, a tip from the coach character Hera, and steppers for weight and reps' },
 			},
 			{
 				heading: 'One number for the day',
 				body: [
-					'The day score combines protein, sleep and steps into one number, so a client knows in a second how the day is going. Each part opens its own detail.',
+					'The day score shows in one number how much of today’s plan a client has done. Recovery and training load from the watch sit right under it, and each opens a screen that starts with a verdict in plain words before the numbers.',
 				],
-				shot: { kind: 'device', wire: 'athliq-recovery', img: '/img/athliq-recovery.webp', alt: 'ATHLIQ recovery screen with sleep, day and load scores' },
+				shot: { kind: 'device', wire: 'athliq-recovery', img: '/img/athliq/athliq-recovery.webp', alt: 'ATHLIQ recovery screen: a strong day with recovery at 80, then sleep, resting heart rate, heart rate variability, stress and training load' },
 			},
 			{
 				heading: 'Designed in Figma, built in code',
 				body: [
 					'I designed the flows and screens, then built them myself in React Native and Expo, from the first sketch to the test release. Design decisions get tested in the real app, not in a prototype.',
 				],
-				shot: { kind: 'slot', label: 'Screen recording: workout player', spec: '9:16, 1080 × 1920, 12 to 15 s, muted loop plus poster', ratio: '9 / 16' },
+				shot: { kind: 'image', img: '/img/athliq/athliq-workout-film.mp4', alt: 'Film of an ATHLIQ workout: the workout intro, then the player on a bent-over barbell row with Hera’s tip lifting out', w: 1080, h: 1350 },
 			},
 		],
 	},
