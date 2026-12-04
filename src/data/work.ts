@@ -50,12 +50,12 @@ export const cases: Case[] = [
 		slug: 'adidas-store-app',
 		name: 'adidas store app',
 		title: 'Seven store apps became one',
-		summary: 'adidas store staff ran their day on seven separate apps. Since 2021 I have worked on the one app that replaced them, with developers, product owners and UX designers: I designed the first label printing on a phone, led the research with store staff in 2023, designed the product filters and worked on moving online orders into the app, which now runs in 1,300 stores in 45 countries.',
+		summary: 'adidas store staff ran their day on seven separate apps. Since 2021 my part has been the move from seven apps to one, with developers, product owners and UX designers: I led the research with store staff in 2023, designed the product filters and worked on moving online orders into the app, which now runs in 1,300 stores in 45 countries.',
 		field: 'var(--lime)',
 		ink: '#000000',
 		facts: [
 			['Role', 'UX designer on contract from 2021, in the store app team since 2022: Manager UX Design, now Digital Experience Designer'],
-			['My parts', 'The first version of label printing, the 2023 research with store staff (led, with UX colleagues), the product filters, the component library (with the developers and retail UX designers), order handling (part of the team), the feedback loop (pushed for it)'],
+			['My parts', 'Merging seven store apps into one, the 2023 research with store staff (led, with UX colleagues), the product filters, the component library (with the developers and retail UX designers), order handling (part of the team), the feedback loop (pushed for it)'],
 			['Worked with', 'Product owners, developers, retail UX designers, digital champions in stores, markets'],
 			['Platform', 'iPhone and iPad, all markets'],
 			['Years', '2021 to now'],
@@ -68,7 +68,7 @@ export const cases: Case[] = [
 			star: { kind: 'device', wire: 'adidas-bulkscan', alt: 'Redrawn wireframe of a store app screen: an online order with its progress from picking to hand-over, and the items still to pick', caption: 'Redrawn as a wireframe. The real screens are confidential.' },
 		},
 		chapter: {
-			body: 'Seven store apps became one, used by [30,000]+ adidas store employees in [1,300] stores. My parts: the first label printing on a phone, the 2023 research with store staff, the product filters, and order handling on one phone.',
+			body: 'Seven store apps became one, used by [30,000]+ adidas store employees in [1,300] stores. My part was the move from seven apps to one: the 2023 research with store staff, the product filters, and order handling on one phone.',
 			visual: { kind: 'wire', wire: 'adidas-bulkscan', alt: 'Redrawn wireframe of a store app screen: an online order with its progress from picking to hand-over, and the items still to pick', note: 'Redrawn as a wireframe. The real screens are confidential.' },
 		},
 		// Private case (src/data/locked.json). This repo is public, so the story lives only in the CMS;
