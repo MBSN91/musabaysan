@@ -22,6 +22,12 @@ export type HelixProject = {
 	href?: string;
 	/** Shown right of the caption instead of the counter (e.g. "Coming soon", "Private case"). */
 	note?: string;
+	/**
+	 * locked: the cover shows only as a grid of dots with a lock (password-protected case).
+	 * soon: a tape with tapeText runs across the dimmed cover (no case page yet).
+	 */
+	state?: 'locked' | 'soon';
+	tapeText?: string;
 };
 
 export interface HelixRibbonHeroProps {
@@ -133,6 +139,20 @@ const CSS = [
 	'.hrh-cap span:last-child{color:var(--hrh-ac)}',
 	'a.hrh-card:focus-visible{outline:2px solid var(--hrh-ac);outline-offset:6px;border-radius:12px}',
 	'@media (hover:hover) and (pointer:fine){a.hrh-card:hover .hrh-card-img img{transform:scale(1.04)}a.hrh-card:hover .hrh-cap span:first-child{text-decoration:underline;text-underline-offset:.2em}}',
+	'.hrh-card-img--locked{background:#000}',
+	'.hrh-card-img--locked img.hrh-dots{filter:grayscale(1) contrast(1.25) brightness(1.15);-webkit-mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));-webkit-mask-size:7px 7px;mask-size:7px 7px;transition:opacity .45s cubic-bezier(.16,1,.3,1)}',
+	'.hrh-card-img--locked img.hrh-dots-sm{--hrh-r:1.15px}',
+	'.hrh-card-img--locked img.hrh-dots-lg{--hrh-r:2.1px;opacity:0}',
+	'.hrh-lock{position:absolute;left:50%;top:50%;width:min(64px,24%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--hrh-ac);display:grid;place-items:center}',
+	'.hrh-lock svg{width:42%;height:42%;overflow:visible}',
+	'.hrh-lock path,.hrh-lock rect{fill:none;stroke:var(--on-hi,#000);stroke-width:2.4;stroke-linecap:round}',
+	'.hrh-lock .hrh-shackle-open{opacity:0}',
+	'.hrh-lock path{transition:opacity .25s ease}',
+	'@media (hover:hover) and (pointer:fine){a.hrh-card:hover .hrh-dots-sm{opacity:0}a.hrh-card:hover .hrh-dots-lg{opacity:1}a.hrh-card:hover .hrh-shackle{opacity:0}a.hrh-card:hover .hrh-shackle-open{opacity:1}a.hrh-card:hover .hrh-card-img--locked img{transform:none}}',
+	'.hrh-card-img--soon img{filter:brightness(.5) saturate(.8)}',
+	'.hrh-tape{position:absolute;left:-12%;right:-12%;top:50%;height:clamp(26px,13%,40px);margin-top:calc(clamp(26px,13%,40px) / -2);background:var(--hrh-ac);color:var(--on-hi,#000);transform:rotate(-9deg);overflow:hidden;display:flex;align-items:center}',
+	'.hrh-tape-run{display:flex;flex:none;white-space:nowrap;font-family:var(--hrh-head);font-size:clamp(11px,1.2vw,17px);line-height:1;text-transform:uppercase}',
+	'.hrh-tape-run span{padding-right:1.6em}',
 	'@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}',
 	'@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
 	'@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
@@ -441,6 +461,7 @@ export default function HelixRibbonHero({
 		// GSAP is loaded in the browser only: Netlify prerenders on Node 18, which cannot import
 		// gsap/ScrollTrigger (CommonJS) by name during the static render.
 		let st: { progress: number; kill: () => void } | null = null;
+		const tapes: { kill: () => void }[] = [];
 		let dead = false;
 		Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, s]) => {
 			if (dead) return;
@@ -448,6 +469,8 @@ export default function HelixRibbonHero({
 			g.gsap.registerPlugin(ST);
 			st = ST.create({ trigger: root, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
 			ST.refresh();
+			// coming-soon tape: one seamless loop (the run holds the text twice over), still under reduced motion
+			if (!reduced) root.querySelectorAll('.hrh-tape-run').forEach((run) => tapes.push(g.gsap.to(run, { xPercent: -50, duration: 14, ease: 'none', repeat: -1 })));
 		});
 		const target = () => (st ? clamp01(st.progress) : 0);
 		let raf = 0;
@@ -479,7 +502,7 @@ export default function HelixRibbonHero({
 		draw(true);
 		root.setAttribute('data-ready', 'true');
 		raf = requestAnimationFrame(tick);
-		return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st?.kill(); };
+		return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st?.kill(); tapes.forEach((tw) => tw.kill()); };
 	}, [ready, reduced, greeting, name, ribbon.length, tiles.length]);
 
 	const letters = (text: string, delay0: number) =>
@@ -554,7 +577,24 @@ export default function HelixRibbonHero({
 					{tiles.map((pr, i) => {
 						const inner = (
 							<>
-								<div className="hrh-card-img"><img src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} /></div>
+								{pr.state === 'locked' ? (
+									<div className="hrh-card-img hrh-card-img--locked">
+										<img className="hrh-dots hrh-dots-sm" src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} />
+										<img className="hrh-dots hrh-dots-lg" src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} />
+										<span className="hrh-lock" aria-hidden="true">
+											<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path className="hrh-shackle" d="M8 11V8a4 4 0 0 1 8 0v3" /><path className="hrh-shackle-open" d="M8 11V8a4 4 0 0 1 7.7-1.5" /></svg>
+										</span>
+									</div>
+								) : pr.state === 'soon' ? (
+									<div className="hrh-card-img hrh-card-img--soon">
+										<img src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} />
+										<div className="hrh-tape" aria-hidden="true">
+											<div className="hrh-tape-run">{Array.from({ length: 8 }, (_, k) => <span key={k}>{pr.tapeText ?? 'Coming soon'}</span>)}</div>
+										</div>
+									</div>
+								) : (
+									<div className="hrh-card-img"><img src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} /></div>
+								)}
 								<div className="hrh-cap" style={{ opacity: 0 }}>
 									<span>{pr.title}</span>
 									<span>{pr.note ?? i + 1 + '/' + tiles.length}</span>

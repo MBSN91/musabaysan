@@ -269,6 +269,38 @@ else if (films.length) {
 	films.forEach((v) => io.observe(v));
 }
 
+/* ---------- private case unlock (concept L2): check the password without leaving the page; a right one swells
+   the dot field to solid accent, then the full case opens. Without script or with reduced motion the form posts as usual. ---------- */
+const lockForm = $<HTMLFormElement>('[data-lock-form]');
+if (lockForm && motion) {
+	const dots = $('[data-lock-dots]');
+	const input = $<HTMLInputElement>('input[type=password]', lockForm);
+	const err = $('[data-lock-error]', lockForm);
+	let busy = false;
+	lockForm.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		if (busy) return;
+		busy = true;
+		try {
+			const res = await fetch(lockForm.action, { method: 'POST', body: new FormData(lockForm), credentials: 'same-origin' });
+			if (res.ok && /\/full\/?$/.test(new URL(res.url).pathname)) {
+				if (dots) await gsap.to(dots, { '--r': '5.2px', '--fade': '-40%', opacity: 1, duration: 0.8, ease: 'power2.in' });
+				location.href = res.url;
+				return;
+			}
+			if (err) err.hidden = false;
+			input?.setAttribute('aria-invalid', 'true');
+			input?.setAttribute('aria-describedby', 'lock-error');
+			if (input) gsap.fromTo(input, { x: -6 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.35)' });
+			input?.select();
+		} catch {
+			lockForm.submit();
+		} finally {
+			busy = false;
+		}
+	});
+}
+
 /* ---------- reduced motion: final states only ---------- */
 if (!motion) {
 	plots.forEach((p) => { if (!p.el.hasAttribute('data-sketch-only')) setState(p, 'shipped'); });
