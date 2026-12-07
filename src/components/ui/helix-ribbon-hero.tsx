@@ -132,7 +132,7 @@ const CSS = [
 	'.hrh-lens-strip{position:absolute;left:0;top:12%;height:76%;display:flex;gap:6%;width:400%;filter:saturate(.7) brightness(.9) blur(.4px)}',
 	'.hrh-lens-strip img{height:100%;width:auto;aspect-ratio:3/2;border-radius:6%;object-fit:cover}',
 	'.hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}',
-	'.hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}',
+	'.hrh-foot{position:absolute;left:0;right:0;bottom:var(--hrh-bars,0px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}',
 	'.hrh-bio{margin:0;max-width:30em;font-size:var(--lead,clamp(16px,1.3vw,20px));font-weight:500;line-height:1.45;color:var(--soft,#a6a6a6)}',
 	'.hrh-end{display:flex;align-items:center;gap:28px}',
 	'.hrh-hint{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--soft,#a6a6a6)}',
@@ -175,7 +175,9 @@ const px = (v: number) => v.toFixed(2) + 'px';
 const prefersReduced = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function HelixRibbonHero({
-	height = '100svh',
+	// lvh: the stage fills the screen with the browser bars hidden too (svh left a band of page under it on
+	// iPhone Safari and Brave once the bars slid away); the bottom content keeps clear of the bars with --hrh-bars
+	height = '100lvh',
 	screens = 5,
 	greeting,
 	name,
@@ -263,12 +265,19 @@ export default function HelixRibbonHero({
 		const cards = Array.from(grid.querySelectorAll(':scope > .hrh-card')) as HTMLElement[];
 		const n = ribbon.length;
 		const S = HELIX.slices;
-		const L = { axis: -1e9, me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0, titleH: 0 };
+		const L = { axis: -1e9, me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0, titleH: 0, bars: 0 };
 
 		const layout = () => {
 			const W = stage.clientWidth, H = stage.clientHeight;
 			if (!W || !H) return;
 			L.W = W; L.H = H;
+			// how much of the stage the browser bars can cover (0 on desktop): measured once, it does not change on scroll
+			const probe = document.createElement('div');
+			probe.style.cssText = 'position:absolute;visibility:hidden;height:100svh;width:0';
+			stage.appendChild(probe);
+			L.bars = Math.max(0, Math.round(H - probe.offsetHeight));
+			probe.remove();
+			stage.style.setProperty('--hrh-bars', L.bars + 'px');
 			const mobile = W < 720;
 			const g = parseFloat(getComputedStyle(foot).paddingLeft) || 24;
 			L.g = g;
@@ -448,9 +457,9 @@ export default function HelixRibbonHero({
 			}
 
 			const scrollY = gridScroll(p);
-			const avail = H - L.top - L.g;
+			const avail = H - L.bars - L.top - L.g;
 			const landY = H * 0.4;
-			const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH;
+			const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.bars - L.g - L.gridH;
 			const baseY = landY + (endY - landY) * scrollY;
 			const gt = gridTitleRef.current;
 			if (gt) {
