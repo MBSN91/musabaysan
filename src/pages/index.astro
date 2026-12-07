@@ -19,7 +19,9 @@ const cvHref = '/cv/musa-baysan-cv.pdf';
 const hasCv = existsSync(process.cwd() + '/public' + cvHref); // the build runs from the repo root
 
 ---
-<Site title={home.seo.title} description={home.seo.description}>
+<Site title={home.seo.title} description={home.seo.description} barInk="var(--ink)">
+	{/* The site bar lies over the top of the hero (barInk), so the stage starts at the top of the page and its
+	    first screen is whole: intro, buttons and figure used to sit a bar's height below the fold. */}
 	<HelixRibbonHero
 		client:load
 		greeting={hero.lines[0]}
@@ -36,6 +38,7 @@ const hasCv = existsSync(process.cwd() + '/public' + cvHref); // the build runs 
 		projects={helixProjects}
 		count={`( ${helixProjects.slice(0, 6).length} cases )`}
 		gridTitle="Case studies"
+		clearTopSelector=".bar"
 		bio={hero.lead}
 		cta={{ label: hero.cta, href: `mailto:${email}` }}
 		cta2={hasCv ? { label: 'Download CV', href: cvHref, download: 'Musa-Baysan-CV.pdf' } : undefined}

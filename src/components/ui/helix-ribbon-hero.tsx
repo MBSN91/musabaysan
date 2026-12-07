@@ -9,7 +9,7 @@
  * Changes against the original: the site's tokens instead of the red field and Anton/Inter Tight (black
  * ground, ink and accent from the site tokens, Russo One for the headline, Tomorrow for the rest, both self-hosted, no
  * Google Fonts); the headline metrics come from props (measured for Russo One), not Anton's; mixed-case
- * lines get room for descenders; no own nav (the site bar sits above the stage); grid cards are links once
+ * lines get room for descenders; no own nav (the site bar lies over the top of the stage); grid cards are links once
  * they have landed, with a note in place of the counter for cases that are not open.
  */
 import * as React from 'react';
@@ -44,6 +44,10 @@ export interface HelixRibbonHeroProps {
 	gridTitle?: string;
 	bio?: string;
 	cta?: { label: string; href: string };
+	/** An element that lies over the top of the stage (the site bar): the headline starts below it. */
+	clearTopSelector?: string;
+	/** Where this matches, the stage is position: sticky instead of a ScrollTrigger pin (touch screens: no smoother). */
+	stickyQuery?: string;
 	/** Second, outlined button next to the CTA (e.g. a CV download). */
 	cta2?: { label: string; href: string; download?: string };
 	scrollHint?: string;
@@ -105,7 +109,17 @@ export function gridScroll(p: number) {
 const CSS = [
 	'.hrh-root{position:relative;width:100%;isolation:isolate;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
 	'.hrh-root img{max-width:none;display:block}',
-	'.hrh-stage{position:relative;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:var(--m,clamp(16px,2.2vw,32px));font-family:var(--hrh-body)}',
+	'.hrh-stage{position:relative;height:var(--hrh-h);color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:var(--m,clamp(16px,2.2vw,32px));font-family:var(--hrh-body)}',
+	// Touch screens (no ScrollSmoother there): the stage sticks natively, and its box is a little taller than the
+	// large viewport, because some browsers report that shorter than the screen with their bars away (Brave iOS: 42px).
+	'.hrh-root[data-pin=sticky] .hrh-stage{position:sticky;top:0;height:calc(var(--hrh-h) + var(--hrh-extra,0px))}',
+	// two clip layers (behind and in front of the figure); the frame inside is the layout box: the SMALL viewport,
+	// so everything that must be seen fits above the browser bars at load and never re-lays out when they move
+	'.hrh-layer{position:absolute;inset:0;overflow:hidden}',
+	'.hrh-frame{position:absolute;left:0;top:0;width:100%;height:100%;height:min(100%,100svh)}',
+	// the figure stands on the bottom of what is visible: sticky to the viewport's bottom edge, so it rides the
+	// browser bar as it slides (no gap under it, never covered by it). Without bars it sits on the stage's bottom.
+	'.hrh-rail{position:absolute;inset:0;display:flex;align-items:flex-end;pointer-events:none}',
 	'.hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}',
 	'.hrh-scene,.hrh-head{position:absolute;left:50%;top:50%;width:0;height:0}',
 	'.hrh-scene{transform-style:preserve-3d}',
@@ -118,8 +132,8 @@ const CSS = [
 	'.hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.16,1,.3,1) both}',
 	'.hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.16,1,.3,1) .32s both}',
 	'.hrh-port img{width:100%;height:100%;object-fit:cover}',
-	'@media (min-width:720px){.hrh-root[data-figure] .hrh-bio{max-width:23em}}',
-	'.hrh-me{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none}',
+	'.hrh-root[data-figure]:not([data-narrow]) .hrh-bio{max-width:23em}',
+	'.hrh-me{position:sticky;bottom:0;flex:none;transform-origin:50% 100%;pointer-events:none}',
 	'.hrh-me-in{position:absolute;inset:0}',
 	// the blue light behind him, up and to the left, where the rim light on his hair comes from
 	'.hrh-me-glow{position:absolute;left:-8%;top:-24%;width:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgb(47 107 255/.85) 0,rgb(47 107 255/.42) 16%,rgb(47 107 255/.14) 38%,rgb(47 107 255/0) 68%);filter:blur(6px);pointer-events:none}',
@@ -132,12 +146,12 @@ const CSS = [
 	'.hrh-lens-strip{position:absolute;left:0;top:12%;height:76%;display:flex;gap:6%;width:400%;filter:saturate(.7) brightness(.9) blur(.4px)}',
 	'.hrh-lens-strip img{height:100%;width:auto;aspect-ratio:3/2;border-radius:6%;object-fit:cover}',
 	'.hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}',
-	'.hrh-foot{position:absolute;left:0;right:0;bottom:var(--hrh-bars,0px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}',
+	'.hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}',
 	'.hrh-bio{margin:0;max-width:30em;font-size:var(--lead,clamp(16px,1.3vw,20px));font-weight:500;line-height:1.45;color:var(--soft,#a6a6a6)}',
-	'.hrh-end{display:flex;align-items:center;gap:28px}',
+	'.hrh-end{display:flex;flex-direction:column;align-items:flex-end;gap:16px}',
 	'.hrh-hint{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--soft,#a6a6a6)}',
 	'.hrh-ctas{display:flex;flex-wrap:wrap;gap:12px}',
-	'.hrh-cta--ghost{background:transparent;color:var(--hrh-fg);box-shadow:inset 0 0 0 2px currentColor}',
+	'.hrh-cta.hrh-cta--ghost{background:var(--hrh-bg);color:var(--hrh-fg);box-shadow:inset 0 0 0 2px currentColor}',
 	'.hrh-cta{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:999px;background:var(--hrh-ac);color:var(--on-hi,#000);font-weight:600;text-decoration:none;white-space:nowrap}',
 	'.hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hrh-ac-text,var(--hrh-ac))}',
 	'.hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}',
@@ -167,7 +181,10 @@ const CSS = [
 	'@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}',
 	'@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
 	'@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
-	'@media (max-width:719px){.hrh-foot{flex-direction:column;align-items:flex-start}.hrh-hint{display:none}.hrh-cap{flex-direction:column;gap:6px;padding-top:10px;font-size:11px;line-height:1.1}}',
+	'.hrh-root[data-narrow] .hrh-foot{flex-direction:column;align-items:flex-start;gap:18px}',
+	'.hrh-root[data-narrow] .hrh-hint{display:none}',
+	'.hrh-root[data-narrow] .hrh-cta{height:48px;padding:0 22px}',
+	'.hrh-root[data-narrow] .hrh-cap{flex-direction:column;gap:6px;padding-top:10px;font-size:11px;line-height:1.1}',
 	'@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-me-in,.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}',
 ].join('\n');
 
@@ -175,8 +192,7 @@ const px = (v: number) => v.toFixed(2) + 'px';
 const prefersReduced = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function HelixRibbonHero({
-	// lvh: the stage fills the screen with the browser bars hidden too (svh left a band of page under it on
-	// iPhone Safari and Brave once the bars slid away); the bottom content keeps clear of the bars with --hrh-bars
+	// lvh: the stage's box covers the screen with the browser bars away; the layout inside uses the small viewport
 	height = '100lvh',
 	screens = 5,
 	greeting,
@@ -189,6 +205,8 @@ export default function HelixRibbonHero({
 	bio,
 	cta,
 	cta2,
+	clearTopSelector,
+	stickyQuery = '(hover: none), (pointer: coarse)',
 	scrollHint = 'Scroll',
 	background = 'var(--ground, #000000)',
 	foreground = 'var(--ink, #FFFFFF)',
@@ -218,6 +236,7 @@ export default function HelixRibbonHero({
 	const footRef = React.useRef<HTMLDivElement | null>(null);
 	const gridRef = React.useRef<HTMLDivElement | null>(null);
 	const gridTitleRef = React.useRef<HTMLHeadingElement | null>(null);
+	const frameRef = React.useRef<HTMLDivElement | null>(null);
 	const ribbon = projects.slice(0, 12).reverse();
 	const tiles = projects.slice(0, 6);
 	const [ready, setReady] = React.useState(false);
@@ -253,7 +272,12 @@ export default function HelixRibbonHero({
 	React.useEffect(() => {
 		const root = rootRef.current, stage = stageRef.current, view = viewRef.current, group = groupRef.current, screw = screwRef.current;
 		const l1 = l1Ref.current, l2 = l2Ref.current, port = portRef.current, countEl = countRef.current, foot = footRef.current, grid = gridRef.current;
-		if (!ready || !root || !stage || !view || !group || !screw || !l1 || !l2 || !port || !countEl || !foot || !grid) return;
+		const frame = frameRef.current;
+		if (!ready || !root || !stage || !frame || !view || !group || !screw || !l1 || !l2 || !port || !countEl || !foot || !grid) return;
+		const sticky = !!window.matchMedia && window.matchMedia(stickyQuery).matches;
+		if (sticky) { root.setAttribute('data-pin', 'sticky'); root.style.setProperty('--hrh-extra', '64px'); }
+		else { root.removeAttribute('data-pin'); root.style.removeProperty('--hrh-extra'); }
+		const frames = Array.from(stage.querySelectorAll<HTMLElement>('.hrh-frame'));
 		const slices = Array.from(screw.children) as HTMLDivElement[];
 		const viewB = viewBackRef.current, groupB = groupBackRef.current, screwB = screwBackRef.current;
 		const slicesB = screwB ? (Array.from(screwB.children) as HTMLDivElement[]) : [];
@@ -265,20 +289,16 @@ export default function HelixRibbonHero({
 		const cards = Array.from(grid.querySelectorAll(':scope > .hrh-card')) as HTMLElement[];
 		const n = ribbon.length;
 		const S = HELIX.slices;
-		const L = { axis: -1e9, me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0, titleH: 0, bars: 0 };
+		const L = { axis: -1e9, me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0, titleH: 0, gx0: 0 };
 
 		const layout = () => {
-			const W = stage.clientWidth, H = stage.clientHeight;
+			const W = frame.clientWidth, H = frame.clientHeight;
 			if (!W || !H) return;
 			L.W = W; L.H = H;
-			// how much of the stage the browser bars can cover (0 on desktop): measured once, it does not change on scroll
-			const probe = document.createElement('div');
-			probe.style.cssText = 'position:absolute;visibility:hidden;height:100svh;width:0';
-			stage.appendChild(probe);
-			L.bars = Math.max(0, Math.round(H - probe.offsetHeight));
-			probe.remove();
-			stage.style.setProperty('--hrh-bars', L.bars + 'px');
-			const mobile = W < 720;
+			// the narrow composition (text block on top, figure under it): phones, and portrait screens such as a
+			// tablet held upright, where the wide composition would lay the intro text over the figure
+			const mobile = W < 720 || W < H * 0.85;
+			if (mobile) root.setAttribute('data-narrow', ''); else root.removeAttribute('data-narrow');
 			const g = parseFloat(getComputedStyle(foot).paddingLeft) || 24;
 			L.g = g;
 			// helix
@@ -322,14 +342,17 @@ export default function HelixRibbonHero({
 			const f = Math.min(((mobile ? 0.9 : 0.8) * W) / bw, ((me ? (mobile ? 0.22 : 0.3) : mobile ? 0.36 : 0.47) * H) / bh);
 			const capH = cap * f;
 			const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015);
-			const topY = me ? -H / 2 + H * (mobile ? 0.13 : 0.11) : H * (mobile ? -0.08 : -0.06) - (bh * f) / 2;
+			// the site bar lies over the top of the stage at load: the headline starts below it
+			const clear = clearTopSelector ? ((document.querySelector(clearTopSelector) as HTMLElement | null)?.offsetHeight ?? 0) : 0;
+			const topY = me ? -H / 2 + Math.max(H * (mobile ? 0.13 : 0.11), clear + H * (mobile ? 0.04 : 0.03)) : H * (mobile ? -0.08 : -0.06) - (bh * f) / 2;
 			if (me && figure) {
 				const k = 1;
 				const hS = H * (mobile ? 0.5 : 0.66), wS = hS / figure.ratio;
 				// desktop: right of the bio; phone: centred, the bio moves up under the headline
 				const cx = mobile ? 0 : W * 0.1;
 				L.axis = cx;
-				L.me = { k, w: wS, h: hS, x: W / 2 + cx - wS / 2, y: H + hS * 0.03 - hS };
+				// y: how far the figure's box drops below the bottom edge it stands on
+				L.me = { k, w: wS, h: hS, x: W / 2 + cx - wS / 2, y: hS * 0.03 };
 				me.style.width = px(L.me.w); me.style.height = px(L.me.h);
 			}
 			const place = (el: HTMLElement, x: number, capTop: number) => {
@@ -350,6 +373,18 @@ export default function HelixRibbonHero({
 			const bioEl = foot.querySelector<HTMLElement>('.hrh-bio');
 			// (top, not transform: the bio's fade-in animation owns its transform)
 			if (bioEl) { bioEl.style.position = 'relative'; bioEl.style.top = '0px'; bioEl.style.top = me && mobile ? px(H / 2 + baseline2 + 22 + chh + 20 - (foot.offsetTop + bioEl.offsetTop)) : ''; }
+			// phone: the buttons follow the intro text (at the bottom they sat on his face), and the figure takes
+			// the room that is left under them, so his hair never runs into the text on short screens
+			const endEl = foot.querySelector<HTMLElement>('.hrh-end');
+			if (endEl) { endEl.style.position = 'relative'; endEl.style.top = me && mobile && bioEl ? bioEl.style.top : ''; }
+			if (me && figure && mobile && bioEl) {
+				const gap = parseFloat(getComputedStyle(foot).rowGap) || 0;
+				const bioBottom = H / 2 + baseline2 + 22 + chh + 20 + bioEl.offsetHeight + (endEl && endEl.offsetHeight ? gap + endEl.offsetHeight : 0);
+				const hS = Math.max(H * 0.3, Math.min(L.me.h, (H - bioBottom - 6) / 0.95));
+				const wS = hS / figure.ratio;
+				L.me = { k: 1, w: wS, h: hS, x: W / 2 - wS / 2, y: hS * 0.03 };
+				me.style.width = px(wS); me.style.height = px(hS);
+			}
 			// grid
 			const cols = mobile ? 2 : 3;
 			const gx = mobile ? 12 : Math.round(g * 0.6);
@@ -359,12 +394,16 @@ export default function HelixRibbonHero({
 			L.th = L.tw / 1.5;
 			const capRow = mobile ? 48 : 26;
 			const rows = Math.ceil(tiles.length / cols);
+			L.top = mobile ? 16 : g * 0.6;
 			// the heading sits above the first row and lands with it
 			const gt = gridTitleRef.current;
 			L.titleH = gt ? gt.offsetHeight + (mobile ? 20 : Math.round(g * 0.7)) : 0;
+			// short screens (small phones, laptops): the cards shrink until heading and all rows fit the screen
+			const fitTh = (H - L.top - g - L.titleH - rows * capRow - (rows - 1) * gy) / rows;
+			if (fitTh < L.th && fitTh > 48) { L.th = fitTh; L.tw = fitTh * 1.5; }
 			L.gridH = L.titleH + rows * (L.th + capRow) + (rows - 1) * gy;
-			L.top = mobile ? 16 : g * 0.6;
-			L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: L.titleH + Math.floor(i / cols) * (L.th + capRow + gy) }));
+			L.gx0 = (W - (cols * L.tw + (cols - 1) * gx)) / 2;
+			L.slot = tiles.map((_, i) => ({ x: L.gx0 + (i % cols) * (L.tw + gx), y: L.titleH + Math.floor(i / cols) * (L.th + capRow + gy) }));
 			cards.forEach((c) => {
 				const img = c.firstElementChild as HTMLElement;
 				img.style.width = px(L.tw); img.style.height = px(L.th);
@@ -457,16 +496,16 @@ export default function HelixRibbonHero({
 			}
 
 			const scrollY = gridScroll(p);
-			const avail = H - L.bars - L.top - L.g;
+			const avail = H - L.top - L.g;
 			const landY = H * 0.4;
-			const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.bars - L.g - L.gridH;
+			const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH;
 			const baseY = landY + (endY - landY) * scrollY;
 			const gt = gridTitleRef.current;
 			if (gt) {
 				const tt = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, 0);
 				gt.style.visibility = tt > 0 ? 'visible' : 'hidden';
 				gt.style.opacity = String(Math.min(1, tt * 1.5));
-				gt.style.transform = 'translate(' + px(L.g) + ',' + px(baseY + (1 - tt) * 40) + ')';
+				gt.style.transform = 'translate(' + px(L.gx0) + ',' + px(baseY + (1 - tt) * 40) + ')';
 			}
 			for (let i = 0; i < cards.length; i++) {
 				const el = cards[i];
@@ -516,7 +555,9 @@ export default function HelixRibbonHero({
 			if (dead) return;
 			const ST = s.ScrollTrigger;
 			g.gsap.registerPlugin(ST);
-			st = ST.create({ trigger: root, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
+			st = ST.create(sticky
+				? { trigger: root, start: 'top top', end: () => '+=' + Math.max(1, root.offsetHeight - stage.offsetHeight) }
+				: { trigger: root, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
 			ST.refresh();
 			// coming-soon tape: one seamless loop (the run holds the text twice over), still under reduced motion
 			if (!reduced) root.querySelectorAll('.hrh-tape-run').forEach((run) => tapes.push(g.gsap.to(run, { xPercent: -50, duration: 14, ease: 'none', repeat: -1 })));
@@ -543,7 +584,20 @@ export default function HelixRibbonHero({
 		});
 		io.observe(root);
 		const ro = new ResizeObserver(() => layout());
-		ro.observe(stage);
+		ro.observe(frame);
+		// Sticky mode trusts the browser's viewport units, with two guards for browsers that report them wrong:
+		// a small viewport taller than what is visible at load (fit the frame to what is visible), and a large
+		// viewport shorter than the screen with the bars away (grow the clip box). Both are rare and one-off.
+		let lastW = window.innerWidth;
+		const fitViewport = () => {
+			if (!sticky) return;
+			if (window.innerWidth !== lastW) { lastW = window.innerWidth; frames.forEach((fr) => (fr.style.height = '')); stage.style.height = ''; }
+			if (window.scrollY < 2 && window.innerHeight < frame.clientHeight - 2) frames.forEach((fr) => (fr.style.height = px(window.innerHeight)));
+			if (window.innerHeight > stage.offsetHeight) stage.style.height = px(window.innerHeight);
+		};
+		fitViewport();
+		window.addEventListener('resize', fitViewport);
+		window.visualViewport?.addEventListener('resize', fitViewport);
 		// measure again once every font is in (Safari can report the fallback width first)
 		document.fonts?.ready.then(() => !dead && layout());
 		layout();
@@ -551,8 +605,12 @@ export default function HelixRibbonHero({
 		draw(true);
 		root.setAttribute('data-ready', 'true');
 		raf = requestAnimationFrame(tick);
-		return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st?.kill(); tapes.forEach((tw) => tw.kill()); };
-	}, [ready, reduced, greeting, name, ribbon.length, tiles.length]);
+		return () => {
+			dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st?.kill(); tapes.forEach((tw) => tw.kill());
+			window.removeEventListener('resize', fitViewport);
+			window.visualViewport?.removeEventListener('resize', fitViewport);
+		};
+	}, [ready, reduced, greeting, name, ribbon.length, tiles.length, clearTopSelector, stickyQuery]);
 
 	const letters = (text: string, delay0: number) =>
 		Array.from(text).map((c, i) => (
@@ -562,7 +620,7 @@ export default function HelixRibbonHero({
 		));
 	const firstWord = greeting.split(' ')[0];
 	const restWords = greeting.slice(firstWord.length);
-	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-ac-text': 'var(--hi-text, ' + accent + ')', '--hrh-head': headFont, '--hrh-body': bodyFont } as React.CSSProperties;
+	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-ac-text': 'var(--hi-text, ' + accent + ')', '--hrh-head': headFont, '--hrh-body': bodyFont, '--hrh-h': height } as React.CSSProperties;
 
 	type DivRef = React.MutableRefObject<HTMLDivElement | null>;
 	const helixView = (vRef: DivRef, gRef: DivRef, sRef: DivRef) => (
@@ -585,8 +643,9 @@ export default function HelixRibbonHero({
 		<section ref={rootRef} className={'hrh-root' + (className ? ' ' + className : '')} data-figure={figure ? '' : undefined} style={{ height: 'calc(' + height + ' * ' + (screens + 1) + ')', ...vars }} aria-label={greeting + ' ' + name}>
 			<style>{CSS}</style>
 			{/* nav target "Work": scrolling here lands the story on its closing grid */}
-			<span id="work" aria-hidden="true" style={{ position: 'absolute', left: 0, bottom: height, width: 1, height: 1 }} />
-			<div ref={stageRef} className="hrh-stage" style={{ height, width: '100%' }}>
+			<span id="work" aria-hidden="true" style={{ position: 'absolute', left: 0, bottom: 'calc(' + height + ' + var(--hrh-extra, 0px))', width: 1, height: 1 }} />
+			<div ref={stageRef} className="hrh-stage" style={{ width: '100%' }}>
+				<div className="hrh-layer"><div className="hrh-frame">
 				{/* the headline is plain 2D, under the ribbon: WebKit can paint a 3D-placed line flat at its unprojected size */}
 				<div className="hrh-head">
 					<h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + ' ' + name}>
@@ -601,8 +660,9 @@ export default function HelixRibbonHero({
 				{/* the figure is a flat layer between two copies of the ribbon (back half, front half), so the cases
 				    turn around it; flat because WebKit paints 3D-placed layers at their unprojected size */}
 				{figure && helixView(viewBackRef, groupBackRef, screwBackRef)}
+				</div></div>
 				{figure && (
-					<div ref={meRef} className="hrh-me">
+					<div className="hrh-rail"><div ref={meRef} className="hrh-me">
 						<div className="hrh-me-in">
 							<div className="hrh-me-glow" aria-hidden="true" />
 							<img src={figure.src} srcSet={figure.srcSet} sizes="(max-width: 719px) 640px, 66vh" alt={figure.alt} draggable={false} />
@@ -615,8 +675,9 @@ export default function HelixRibbonHero({
 								</div>
 							))}
 						</div>
-					</div>
+					</div></div>
 				)}
+				<div className="hrh-layer"><div ref={frameRef} className="hrh-frame">
 				{helixView(viewRef, groupRef, screwRef)}
 
 				{count && (
@@ -673,6 +734,7 @@ export default function HelixRibbonHero({
 						)}
 					</div>
 				</div>
+				</div></div>
 			</div>
 		</section>
 	);
