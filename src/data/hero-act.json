@@ -1,0 +1,29 @@
+{
+	"first": "/img/hero/musa-act-first.webp",
+	"mask": "/img/hero/musa-act-mask.png",
+	"box": [
+		0.0875,
+		0.3778337531486146,
+		0.7125,
+		0.3904282115869018
+	],
+	"cols": 5,
+	"count": 19,
+	"slide": 15,
+	"sets": [
+		{
+			"src": "/img/hero/musa-act-960.avif",
+			"fallback": "/img/hero/musa-act-960.webp",
+			"w": 960,
+			"cw": 684,
+			"ch": 372
+		},
+		{
+			"src": "/img/hero/musa-act-640.avif",
+			"fallback": "/img/hero/musa-act-640.webp",
+			"w": 640,
+			"cw": 456,
+			"ch": 248
+		}
+	]
+}

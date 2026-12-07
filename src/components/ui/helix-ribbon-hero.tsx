@@ -66,7 +66,17 @@ export interface HelixRibbonHeroProps {
 	 * reflect the work. Replaces the small portrait beside the headline. ratio = height / width;
 	 * lenses are ellipses in fractions of the image.
 	 */
-	figure?: { src: string; srcSet?: string; alt: string; ratio: number; lenses?: { cx: number; cy: number; rx: number; ry: number }[] };
+	figure?: {
+		src: string; srcSet?: string; alt: string; ratio: number; lenses?: { cx: number; cy: number; rx: number; ry: number }[];
+		/**
+		 * A short move on load that ends in `src` (the hand slides the sunglasses down). The photo is hidden where
+		 * the pose changes (mask) and a patch takes its place: `first` is the start pose, `sets` are sprite sheets of
+		 * the frames in between (cols per row, count cells, the slide ends at cell `slide`). box = the patch's place in
+		 * fractions of the image. All of it is cut to fit `src` by a script outside the repo (src/data/hero-act.json):
+		 * rebuild it when the photo changes. Not played under reduced motion.
+		 */
+		act?: { first: string; mask: string; box: number[]; cols: number; count: number; slide: number; sets: { src: string; fallback?: string; w: number; cw: number; ch: number }[] };
+	};
 	className?: string;
 }
 
@@ -140,6 +150,13 @@ const CSS = [
 	'.hrh-me-in img{position:relative}',
 	'.hrh-me img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}',
 	'.hrh-root[data-ready=true] .hrh-me-in{animation:hrh-me 1.1s cubic-bezier(.16,1,.3,1) .25s both}',
+	// The move on load (figure.act). While it runs the photo is hidden where the pose changes (a soft mask, so no
+	// edge shows) and a patch lies there: an <img> of the start pose, then the frames in between on the canvas.
+	'.hrh-act{position:absolute;visibility:hidden;pointer-events:none}',
+	'.hrh-act canvas,.hrh-me .hrh-act img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill}',
+	'.hrh-root[data-act] .hrh-act{visibility:visible}',
+	// (no child combinator in this sheet: React escapes ">" in a server-rendered <style>, which breaks hydration)
+	'.hrh-root[data-act=on] .hrh-me-pic{-webkit-mask-image:var(--hrh-act-mask);mask-image:var(--hrh-act-mask);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}',
 	'@keyframes hrh-me{from{transform:translateY(24%);filter:blur(10px);opacity:0}to{transform:none;filter:blur(0);opacity:1}}',
 	'.hrh-lens{position:absolute;overflow:hidden;border-radius:50%;mix-blend-mode:screen;opacity:0}',
 	'.hrh-glare{position:absolute;inset:0;border-radius:50%;background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.35),transparent 45%)}',
@@ -241,15 +258,22 @@ export default function HelixRibbonHero({
 	const tiles = projects.slice(0, 6);
 	const [ready, setReady] = React.useState(false);
 	const [reduced, setReduced] = React.useState(false);
+	// the move on load plays only when its start patch and mask are in before the hero shows, and only once
+	const [act, setAct] = React.useState(false);
+	const actPlayed = React.useRef(false);
 
 	React.useEffect(() => {
-		setReduced(prefersReduced());
-		let live = true;
-		const go = () => live && setReady(true);
+		const calm = prefersReduced();
+		setReduced(calm);
+		let live = true, gone = false, armed = false;
+		const go = () => { if (!live || gone) return; gone = true; setAct(armed); setReady(true); };
 		const t = window.setTimeout(go, 2500);
 		const fonts = document.fonts;
-		if (fonts) Promise.all([fonts.load('400 100px ' + headFont), fonts.load('600 13px ' + bodyFont)]).catch(() => undefined).then(go);
-		else go();
+		const type = fonts ? Promise.all([fonts.load('400 100px ' + headFont), fonts.load('600 13px ' + bodyFont)]).catch(() => undefined) : Promise.resolve();
+		const pre = (src: string) => { const im = new Image(); im.src = src; return im.decode(); };
+		const a = figure?.act;
+		const arm = a && !calm ? Promise.all([pre(a.first), pre(a.mask)]).then(() => { armed = true; }, () => undefined) : Promise.resolve();
+		Promise.all([type, arm]).then(go);
 		return () => { live = false; window.clearTimeout(t); };
 	}, []);
 
@@ -278,6 +302,11 @@ export default function HelixRibbonHero({
 		if (sticky) { root.setAttribute('data-pin', 'sticky'); root.style.setProperty('--hrh-extra', '64px'); }
 		else { root.removeAttribute('data-pin'); root.style.removeProperty('--hrh-extra'); }
 		const frames = Array.from(stage.querySelectorAll<HTMLElement>('.hrh-frame'));
+		// the move on load: start pose until the frames are in and he has risen (set before the figure first paints)
+		const A = act && !reduced && !actPlayed.current && meRef.current ? figure?.act ?? null : null;
+		const t0 = performance.now();
+		const actS = { lens: A ? 0 : 1 };
+		if (A) root.setAttribute('data-act', 'on'); else root.removeAttribute('data-act');
 		const slices = Array.from(screw.children) as HTMLDivElement[];
 		const viewB = viewBackRef.current, groupB = groupBackRef.current, screwB = screwBackRef.current;
 		const slicesB = screwB ? (Array.from(screwB.children) as HTMLDivElement[]) : [];
@@ -450,7 +479,8 @@ export default function HelixRibbonHero({
 				// the lenses catch the ribbon while it passes
 				const glow = calm ? 0 : Math.sin(Math.PI * clamp01(hx.t)) ;
 				me.querySelectorAll<HTMLElement>('.hrh-lens').forEach((lens) => {
-					lens.style.opacity = (0.1 + 0.45 * glow).toFixed(3);
+					// (not during the move on load: the lenses are somewhere else then)
+					lens.style.opacity = ((0.1 + 0.45 * glow) * actS.lens).toFixed(3);
 					const strip = lens.firstElementChild as HTMLElement;
 					strip.style.transform = 'translate3d(' + (-((hx.spin / (Math.PI * 2)) * 50) % 50).toFixed(3) + '%,0,0) scaleX(-1)';
 				});
@@ -551,10 +581,57 @@ export default function HelixRibbonHero({
 		let st: { progress: number; kill: () => void } | null = null;
 		const tapes: { kill: () => void }[] = [];
 		let dead = false;
+		let actTimers: number[] = [];
 		Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, s]) => {
 			if (dead) return;
 			const ST = s.ScrollTrigger;
 			g.gsap.registerPlugin(ST);
+			const me = meRef.current;
+			const patch = me?.querySelector<HTMLElement>('.hrh-act'), cv = patch?.querySelector('canvas'), first = patch?.querySelector('img');
+			const ctx = cv?.getContext('2d');
+			if (A && me && patch && cv && first && ctx) {
+				const gsap = g.gsap;
+				const done = () => { actPlayed.current = true; root.removeAttribute('data-act'); tapes.push(gsap.to(actS, { lens: 1, duration: 0.6, ease: 'power1.out' })); };
+				const dpr = window.devicePixelRatio || 1;
+				// frames for the size he is drawn at: the small sheet on phones, the large one on big or dense screens
+				const set = A.sets.find((x) => (me.offsetWidth * dpr >= 1000 ? x.w > 640 : x.w <= 640)) ?? A.sets[0];
+				const sheet = new Image();
+				const load = (src: string) => { sheet.src = src; return sheet.decode(); };
+				const wait = (ms: number, v: boolean) => new Promise<boolean>((res) => actTimers.push(window.setTimeout(() => res(v), ms)));
+				const sheetIn = load(set.src).catch(() => (set.fallback ? load(set.fallback) : Promise.reject(new Error('no frames')))).then(() => true, () => false);
+				// he rises first (the CSS entrance: 0.25 s delay, 1.1 s, settled by about 1 s) and holds long enough for the
+				// glasses-on pose to register; slow frames just keep the glasses on longer
+				Promise.all([Promise.race([sheetIn, wait(8000, false)]), wait(Math.max(0, 1500 - (performance.now() - t0)), true)]).then(([ok]) => {
+					if (dead) return;
+					const tl = gsap.timeline({ onComplete: done });
+					tapes.push(tl);
+					if (!ok) {
+						// no frames (offline, blocked): the start pose cross-fades into the photo
+						tl.add(() => root.setAttribute('data-act', 'out')).to(first, { opacity: 0, duration: 0.45, ease: 'power1.inOut' });
+						return;
+					}
+					cv.width = Math.min(set.cw, Math.round(patch.offsetWidth * dpr));
+					cv.height = Math.round((cv.width * set.ch) / set.cw);
+					ctx.imageSmoothingQuality = 'high';
+					const clock = { i: 0 };
+					let shown = -1;
+					const show = () => {
+						const k = Math.max(0, Math.min(A.count - 1, Math.round(clock.i)));
+						if (k === shown) return;
+						shown = k;
+						ctx.clearRect(0, 0, cv.width, cv.height);
+						ctx.drawImage(sheet, (k % A.cols) * set.cw, Math.floor(k / A.cols) * set.ch, set.cw, set.ch, 0, 0, cv.width, cv.height);
+					};
+					show();
+					// the slide eases in and out; then the fingers settle, the last cells fade into the photo, and the
+					// canvas gives way to the real photo underneath (a short focus pull, the frames are a little softer)
+					tl.to(first, { opacity: 0, duration: 0.12, ease: 'none' }, 0)
+						.to(clock, { i: A.slide, duration: 0.8, ease: 'power2.inOut', onUpdate: show }, 0)
+						.to(clock, { i: A.count - 1, duration: 0.3, ease: 'none', onUpdate: show })
+						.add(() => root.setAttribute('data-act', 'out'), '+=0.06')
+						.to(cv, { opacity: 0, duration: 0.22, ease: 'power1.out' });
+				});
+			}
 			st = ST.create(sticky
 				? { trigger: root, start: 'top top', end: () => '+=' + Math.max(1, root.offsetHeight - stage.offsetHeight) }
 				: { trigger: root, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
@@ -607,10 +684,12 @@ export default function HelixRibbonHero({
 		raf = requestAnimationFrame(tick);
 		return () => {
 			dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st?.kill(); tapes.forEach((tw) => tw.kill());
+			actTimers.forEach((id) => window.clearTimeout(id)); actTimers = [];
+			root.querySelectorAll<HTMLElement>('.hrh-act canvas,.hrh-act img').forEach((el) => (el.style.opacity = ''));
 			window.removeEventListener('resize', fitViewport);
 			window.visualViewport?.removeEventListener('resize', fitViewport);
 		};
-	}, [ready, reduced, greeting, name, ribbon.length, tiles.length, clearTopSelector, stickyQuery]);
+	}, [ready, reduced, act, greeting, name, ribbon.length, tiles.length, clearTopSelector, stickyQuery]);
 
 	const letters = (text: string, delay0: number) =>
 		Array.from(text).map((c, i) => (
@@ -620,7 +699,7 @@ export default function HelixRibbonHero({
 		));
 	const firstWord = greeting.split(' ')[0];
 	const restWords = greeting.slice(firstWord.length);
-	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-ac-text': 'var(--hi-text, ' + accent + ')', '--hrh-head': headFont, '--hrh-body': bodyFont, '--hrh-h': height } as React.CSSProperties;
+	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-ac-text': 'var(--hi-text, ' + accent + ')', '--hrh-head': headFont, '--hrh-body': bodyFont, '--hrh-h': height, '--hrh-act-mask': figure?.act ? 'url(' + figure.act.mask + ')' : undefined } as React.CSSProperties;
 
 	type DivRef = React.MutableRefObject<HTMLDivElement | null>;
 	const helixView = (vRef: DivRef, gRef: DivRef, sRef: DivRef) => (
@@ -665,7 +744,13 @@ export default function HelixRibbonHero({
 					<div className="hrh-rail"><div ref={meRef} className="hrh-me">
 						<div className="hrh-me-in">
 							<div className="hrh-me-glow" aria-hidden="true" />
-							<img src={figure.src} srcSet={figure.srcSet} sizes="(max-width: 719px) 640px, 66vh" alt={figure.alt} draggable={false} />
+							<img className="hrh-me-pic" src={figure.src} srcSet={figure.srcSet} sizes="(max-width: 719px) 640px, 66vh" alt={figure.alt} draggable={false} />
+							{figure.act && (
+								<div className="hrh-act" aria-hidden="true" style={{ left: figure.act.box[0] * 100 + '%', top: figure.act.box[1] * 100 + '%', width: figure.act.box[2] * 100 + '%', height: figure.act.box[3] * 100 + '%' }}>
+									<canvas />
+									<img src={figure.act.first} alt="" draggable={false} />
+								</div>
+							)}
 							{(figure.lenses ?? []).map((l, i) => (
 								<div key={i} className="hrh-lens" aria-hidden="true" style={{ left: (l.cx - l.rx) * 100 + '%', top: (l.cy - l.ry) * 100 + '%', width: l.rx * 200 + '%', height: l.ry * 200 + '%' }}>
 									<div className="hrh-lens-strip">
