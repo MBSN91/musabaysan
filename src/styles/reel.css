@@ -224,15 +224,39 @@ html[data-theme-vt="active"]::view-transition-group(root) { animation-duration: 
 /* ---------- 2013 to now ---------- */
 .years { padding: 0; }
 .years__title { padding: 0 var(--m); font-size: var(--h2); }
-.years__frame { margin: clamp(40px, 5vw, 72px) var(--m) 0; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
-html.motion .years__frame { overflow: hidden; }
-.years__track { display: flex; gap: clamp(32px, 4vw, 72px); width: max-content; }
-.years__track li { width: min(340px, 78vw); scroll-snap-align: start; }
-.years__year { display: block; font-family: var(--head); font-size: clamp(3.5rem, 1.6rem + 4.6vw, 6.5rem); line-height: 1; color: var(--hi); font-variant-numeric: tabular-nums; }
-.years__track h3 { margin-top: 20px; font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); line-height: 1.1; }
-.years__track p { margin-top: 12px; color: var(--soft); }
-.years__bar { margin-top: 48px; height: 2px; background: var(--line); }
-.years__fill { display: block; height: 100%; background: var(--hi); transform: scaleX(1); transform-origin: left; }
+/* arc timeline. Plain list first (no script, reduced motion); html.motion turns it into the pinned arc */
+.arc { --spacing: 22deg; --r: clamp(9rem, 30vw, 26rem); position: relative; margin: clamp(40px, 5vw, 72px) var(--m) 0; }
+.arc__ring, .arc__wheel { display: none; }
+.arc__steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 40px clamp(32px, 4vw, 72px); }
+.arc__year { display: block; font-family: var(--head); font-size: clamp(3rem, 1.6rem + 3.6vw, 5.5rem); line-height: 1; color: var(--hi); font-variant-numeric: tabular-nums; }
+.arc__steps h3 { margin-top: 16px; font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); line-height: 1.1; }
+.arc__steps p { margin-top: 12px; color: var(--soft); max-width: 26em; }
+html.motion .arc { height: min(66svh, 640px); margin-top: clamp(16px, 2.5vw, 40px); overflow: hidden; }
+html.motion .arc__ring { display: block; position: absolute; top: 50%; left: calc(24% - var(--r) * 2); width: calc(var(--r) * 2); height: calc(var(--r) * 2); transform: translateY(-50%); border: 1px solid var(--line); border-radius: 50%; }
+html.motion .arc__wheel { display: block; position: absolute; top: 50%; left: calc(24% - var(--r)); width: 0; height: 0; }
+.arc__mark { position: absolute; left: 0; top: 0; transform: rotate(calc(var(--i) * var(--spacing))) translateX(var(--r)); }
+.arc__dot { position: absolute; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--line); transform: translate(-50%, -50%); transition: background-color .2s; }
+.arc__num { position: absolute; left: clamp(18px, 2vw, 28px); top: 0; padding: 0 4px; transform: translateY(-50%); transform-origin: 0 50%; font-family: var(--head); font-size: clamp(2.5rem, 1rem + 4vw, 5.5rem); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; background: none; border: 0; cursor: pointer; transition: color .2s; }
+.arc__mark.is-on .arc__dot { background: var(--hi); }
+.arc__mark.is-on .arc__num { color: var(--hi); }
+html.motion .arc__steps { display: block; position: absolute; left: 56%; right: 0; top: 50%; transform: translateY(-50%); }
+html.motion .arc__steps li { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-50%); opacity: 0; visibility: hidden; filter: blur(4px); transition: opacity .35s cubic-bezier(.23,1,.32,1), transform .35s cubic-bezier(.23,1,.32,1), filter .35s, visibility 0s .35s; }
+html.motion .arc__steps li.is-before { transform: translateY(calc(-50% - 24px)); }
+html.motion .arc__steps li.is-after { transform: translateY(calc(-50% + 24px)); }
+html.motion .arc__steps li.is-on { opacity: 1; visibility: visible; filter: none; transform: translateY(-50%); transition-delay: 0s; }
+html.motion .arc__year { display: none; }
+html.motion .arc__steps h3 { margin: 0; font-family: var(--head); font-weight: 400; font-size: clamp(2rem, 1rem + 2.8vw, 4.25rem); line-height: 1; text-wrap: balance; }
+html.motion .arc__steps p { margin-top: 16px; font-size: var(--lead, 1.125rem); }
+@media (max-width: 719px) {
+	html.motion .arc { --r: clamp(8rem, 44vw, 12rem); height: min(72svh, 620px); }
+	html.motion .arc__ring { top: 34%; left: calc(40% - var(--r) * 2); }
+	html.motion .arc__wheel { top: 34%; left: calc(40% - var(--r)); }
+	html.motion .arc__steps { left: 0; top: auto; bottom: 8px; transform: none; }
+	html.motion .arc__steps li { top: auto; bottom: 0; transform: none; }
+	html.motion .arc__steps li.is-before { transform: translateY(-24px); }
+	html.motion .arc__steps li.is-after { transform: translateY(24px); }
+	html.motion .arc__steps li.is-on { transform: none; }
+}
 
 /* ---------- about ---------- */
 .about { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; padding: 0 var(--m) var(--section); }
@@ -361,7 +385,6 @@ html.motion .device .device__shot { opacity: 1; }
 	.sites__pics { margin-top: 40px; }
 	.how__text { margin-top: 8px; }
 	.how__visual { margin-top: 32px; }
-	.years__track li { width: min(300px, 74vw); }
 	.about__letter { margin-top: 48px; }
 	.note { display: none; }
 	.cs__facts { grid-template-columns: 1fr 1fr; row-gap: 24px; }

@@ -64,13 +64,23 @@ const email = contact.email;
 	<section class="years framed" id="years" aria-labelledby="years-title">
 		<SecBar n={2} label={years.bar.label} meta={years.bar.meta} />
 		<h2 id="years-title" class="years__title" data-grow>{years.title}</h2>
-		<div class="years__frame" data-track-frame>
-			<ol class="years__track" data-track>
+		{/* Arc timeline (after Devsloka UI's Arc Scroll Steps): pinned, the years orbit an arc and the active
+		    step swaps in beside it. Without script or with reduced motion it is a plain list. */}
+		<div class="arc" data-arc style={`--n:${years.items.length}`}>
+			<div class="arc__ring" aria-hidden="true"></div>
+			<div class="arc__wheel" data-arc-wheel aria-hidden="true">
+				{years.items.map((t, i) => (
+					<div class="arc__mark" data-arc-mark style={`--i:${i}`}>
+						<span class="arc__dot"></span>
+						<button type="button" class="arc__num" tabindex="-1" data-arc-go={i}>{t.year}</button>
+					</div>
+				))}
+			</div>
+			<ol class="arc__steps">
 				{years.items.map((t) => (
-					<li><span class="years__year">{t.year}</span><h3>{t.title}</h3><p>{t.text}</p></li>
+					<li data-arc-step><span class="arc__year">{t.year}</span><h3>{t.title}</h3><p>{t.text}</p></li>
 				))}
 			</ol>
-			<div class="years__bar" aria-hidden="true"><span class="years__fill" data-track-fill></span></div>
 		</div>
 	</section>
 

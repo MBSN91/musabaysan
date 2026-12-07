@@ -358,17 +358,47 @@ if (!motion) {
 			gsap.fromTo(w, { xPercent: i % 2 ? -28 : 28 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: w, start: 'top bottom', end: 'top 35%', scrub: true } });
 		});
 
-		/* 2013 to now: pinned, the track runs sideways and the bar fills */
-		const track = $('[data-track]');
-		const frame = $('[data-track-frame]');
-		const fill = $('[data-track-fill]');
-		mm.add('(min-width: 901px)', () => {
-			if (!track || !frame) return;
-			const dist = () => Math.max(0, track.scrollWidth - frame.clientWidth);
-			const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: frame.closest('section'), start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.5, invalidateOnRefresh: true } });
-			tl.to(track, { x: () => -dist() }, 0);
-			if (fill) tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1 }, 0);
-		});
+		/* 2013 to now: pinned arc. The years orbit the arc with the scroll; the step closest to the slot is
+		   active and its title swaps in (after Devsloka UI's Arc Scroll Steps). */
+		const arc = $('[data-arc]');
+		if (arc) {
+			const wheel = $('[data-arc-wheel]', arc)!;
+			const marks = $$('[data-arc-mark]', arc);
+			const stepEls = $$('[data-arc-step]', arc);
+			const n = stepEls.length;
+			const spacing = 22;
+			const per = () => innerHeight * 0.55;
+			let active = -1;
+			const state = { p: 0 };
+			const paint = () => {
+				const p = state.p;
+				wheel.style.transform = `rotate(${(-p * spacing).toFixed(3)}deg)`;
+				marks.forEach((m, i) => {
+					const d = Math.min(Math.abs(p - i), 2);
+					const num = m.lastElementChild as HTMLElement;
+					num.style.transform = `translateY(-50%) scale(${(d < 1 ? 1 - 0.38 * d : 0.62).toFixed(3)})`;
+					num.style.opacity = (d < 1 ? 1 - 0.72 * d : 0.28 * (2 - d)).toFixed(3);
+				});
+				const next = Math.max(0, Math.min(n - 1, Math.round(p)));
+				if (next === active) return;
+				active = next;
+				stepEls.forEach((el, i) => {
+					el.classList.toggle('is-on', i === active);
+					el.classList.toggle('is-before', i < active);
+					el.classList.toggle('is-after', i > active);
+				});
+				marks.forEach((m, i) => m.classList.toggle('is-on', i === active));
+			};
+			paint();
+			const st = ScrollTrigger.create({
+				trigger: arc.closest('section'), start: 'top top', end: () => `+=${per() * (n - 1)}`, pin: true, invalidateOnRefresh: true,
+				onUpdate: (self) => gsap.to(state, { p: self.progress * (n - 1), duration: 0.5, ease: 'power3.out', overwrite: true, onUpdate: paint }),
+			});
+			$$<HTMLButtonElement>('[data-arc-go]', arc).forEach((btn) => btn.addEventListener('click', () => {
+				const y = st.start + (Number(btn.dataset.arcGo) / Math.max(1, n - 1)) * (st.end - st.start) + 1;
+				if (smoother) smoother.scrollTo(y, true); else window.scrollTo({ top: y, behavior: 'smooth' });
+			}));
+		}
 
 		/* about: the portrait opens up */
 		const portrait = $('[data-portrait]');
