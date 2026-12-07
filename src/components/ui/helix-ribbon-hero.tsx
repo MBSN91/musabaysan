@@ -13,8 +13,6 @@
  * they have landed, with a note in place of the counter for cases that are not open.
  */
 import * as React from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export type HelixProject = {
 	/** Image, 3:2. */
@@ -363,9 +361,18 @@ export default function HelixRibbonHero({
 
 		// The stage is pinned by ScrollTrigger, not position: sticky: the site's ScrollSmoother moves the page
 		// with a transform, which breaks sticky. Progress comes from the same trigger.
-		gsap.registerPlugin(ScrollTrigger);
-		const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
-		const target = () => clamp01(st.progress);
+		// GSAP is loaded in the browser only: Netlify prerenders on Node 18, which cannot import
+		// gsap/ScrollTrigger (CommonJS) by name during the static render.
+		let st: { progress: number; kill: () => void } | null = null;
+		let dead = false;
+		Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, s]) => {
+			if (dead) return;
+			const ST = s.ScrollTrigger;
+			g.gsap.registerPlugin(ST);
+			st = ST.create({ trigger: root, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
+			ST.refresh();
+		});
+		const target = () => (st ? clamp01(st.progress) : 0);
 		let raf = 0;
 		let last = performance.now();
 		let visible = true;
@@ -393,8 +400,7 @@ export default function HelixRibbonHero({
 		draw(true);
 		root.setAttribute('data-ready', 'true');
 		raf = requestAnimationFrame(tick);
-		ScrollTrigger.refresh();
-		return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st.kill(); };
+		return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st?.kill(); };
 	}, [ready, reduced, greeting, name, ribbon.length, tiles.length]);
 
 	const letters = (text: string, delay0: number) =>
