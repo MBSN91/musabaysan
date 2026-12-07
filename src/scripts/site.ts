@@ -25,10 +25,33 @@ const syncTheme = () => {
 	themeMeta?.setAttribute('content', light ? '#ffffff' : '#000000');
 };
 syncTheme();
-toggle?.addEventListener('click', () => {
+// The new theme is revealed as a circle growing from the button (View Transitions API, after Magic UI's
+// Animated Theme Toggler). Percent coordinates on ::view-transition-new(root): px values land wrong on
+// fractional display scales in Chrome. Without the API, or with reduced motion, the theme switches at once.
+const flipTheme = () => {
 	root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
 	try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
 	syncTheme();
+};
+let flipping = false;
+toggle?.addEventListener('click', () => {
+	const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+	if (flipping) return;
+	if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return flipTheme();
+	const W = innerWidth, H = innerHeight;
+	const b = toggle.getBoundingClientRect();
+	const x = b.left + b.width / 2, y = b.top + b.height / 2;
+	const r = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
+	const at = `${(x / W) * 100}% ${(y / H) * 100}%`;
+	const clip = [`circle(0% at ${at})`, `circle(${(r / (Math.hypot(W, H) / Math.SQRT2)) * 100}% at ${at})`];
+	flipping = true;
+	root.dataset.themeVt = 'active';
+	root.style.setProperty('--theme-vt-from', clip[0]);
+	const vt = doc.startViewTransition(flipTheme);
+	vt.ready.then(() => {
+		root.animate({ clipPath: clip }, { duration: 560, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' });
+	}).catch(() => {});
+	vt.finished.finally(() => { flipping = false; delete root.dataset.themeVt; root.style.removeProperty('--theme-vt-from'); }).catch(() => {});
 });
 
 /* ---------- rolling numbers ---------- */
@@ -251,46 +274,7 @@ if (!motion) {
 	plots.forEach((p) => { if (!p.el.hasAttribute('data-sketch-only')) setState(p, 'shipped'); });
 } else {
 	const start = () => {
-		/* hero: each line rises out of its own mask as one piece (crisp, no per-letter 3D), then the
-		   headline drifts up and fades as you scroll. The letter stretch lives on in the footer (Say hi.) */
-		const heroTitle = $('[data-hero-title]');
-		const hero = $('[data-hero]');
 		const arriving = root.classList.contains('arriving');
-		if (heroTitle && hero) {
-			gsap.set(heroTitle, { visibility: 'visible' });
-			gsap.from($$('.hero__in', heroTitle), { yPercent: 135, duration: 1.1, ease: EASE, stagger: 0.12, delay: arriving ? 0.7 : 0.15 });
-			gsap.from('[data-hero-foot] > *', { y: 28, opacity: 0, duration: 1, ease: EASE, stagger: 0.1, delay: arriving ? 1.1 : 0.6 });
-			gsap.to(heroTitle, { y: () => -0.12 * innerHeight, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
-			gsap.to(heroTitle, { opacity: 0, ease: 'power1.in', scrollTrigger: { trigger: hero, start: '20% top', end: '85% top', scrub: true } });
-		}
-
-		/* ticker: carries the work (concept C). Always running at about 46 px/s, faster with scroll speed,
-		   reverses with scroll direction; it eases to a stop while a piece of work is hovered, so its caption
-		   can be read. The pieces rise in after the headline. */
-		const row = $('[data-ticker-row]');
-		if (row) {
-			const dur = Math.max(30, row.scrollWidth / 2 / 46);
-			const loop = gsap.to(row, { xPercent: -50, ease: 'none', duration: dur, repeat: -1 });
-			loop.totalTime(dur * 50);
-			let held = false;
-			let dir = 1;
-			ScrollTrigger.create({
-				onUpdate: (self) => {
-					dir = self.direction;
-					if (held) return;
-					const speed = 1 + Math.min(Math.abs(self.getVelocity()) / 350, 7);
-					gsap.timeline({ overwrite: true })
-						.to(loop, { timeScale: self.direction * speed, duration: 0.2 })
-						.to(loop, { timeScale: self.direction, duration: 1.2, ease: 'power2.out' });
-				},
-			});
-			const thumbs = $$('[data-ticker-thumb]', row);
-			if (fine) thumbs.forEach((t) => {
-				t.addEventListener('pointerenter', () => { held = true; gsap.to(loop, { timeScale: 0, duration: 0.45, ease: 'power2.out', overwrite: true }); });
-				t.addEventListener('pointerleave', () => { held = false; gsap.to(loop, { timeScale: dir, duration: 0.6, ease: 'power2.in', overwrite: true }); });
-			});
-			gsap.from(thumbs, { y: 28, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.05, delay: arriving ? 1.3 : 0.8 });
-		}
 
 		/* statement: words light up as you read */
 		const words = $('[data-words]');

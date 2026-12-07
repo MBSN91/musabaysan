@@ -1,6 +1,6 @@
 /**
  * HelixRibbonHero, adapted for musabaysan.nl (from Kedhar's 21st.dev component, 3 Dec 2026).
- * Preview-only test (src/pages/lab/helix.astro); the live hero stays as it is until Musa picks it.
+ * The home hero since 7 Dec 2026 (src/pages/index.astro), approved by Musa.
  *
  * The headline lands letter by letter beside a small portrait. Scrolling pulls the two lines apart while
  * a ribbon of real work, bent around a helix, rises through the screen. When it has gone, the six cases
@@ -13,6 +13,8 @@
  * they have landed, with a note in place of the counter for cases that are not open.
  */
 import * as React from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export type HelixProject = {
 	/** Image, 3:2. */
@@ -89,14 +91,14 @@ export function gridScroll(p: number) {
 const CSS = [
 	'.hrh-root{position:relative;width:100%;isolation:isolate}',
 	'.hrh-root img{max-width:none;display:block}',
-	'.hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:var(--m,clamp(16px,2.2vw,32px));font-family:var(--hrh-body)}',
+	'.hrh-stage{position:relative;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:var(--m,clamp(16px,2.2vw,32px));font-family:var(--hrh-body)}',
 	'.hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}',
 	'.hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}',
 	'.hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}',
 	'.hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}',
 	'.hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--hrh-head);font-weight:400;line-height:1;letter-spacing:-0.015em}',
 	'.hrh-ch{display:inline-block}',
-	'.hrh-port{position:absolute;left:0;top:0;overflow:hidden;border-radius:12px;background:#131313}',
+	'.hrh-port{position:absolute;left:0;top:0;overflow:hidden;border-radius:12px;background:var(--ground-2,#131313)}',
 	'.hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}',
 	'.hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.16,1,.3,1) both}',
 	'.hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.16,1,.3,1) .32s both}',
@@ -106,11 +108,12 @@ const CSS = [
 	'.hrh-bio{margin:0;max-width:30em;font-size:var(--lead,clamp(16px,1.3vw,20px));font-weight:500;line-height:1.45;color:var(--soft,#a6a6a6)}',
 	'.hrh-end{display:flex;align-items:center;gap:28px}',
 	'.hrh-hint{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--soft,#a6a6a6)}',
-	'.hrh-cta{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:999px;background:var(--hrh-ac);color:#000;font-weight:600;text-decoration:none;white-space:nowrap}',
+	'.hrh-cta{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:999px;background:var(--hrh-ac);color:var(--on-hi,#000);font-weight:600;text-decoration:none;white-space:nowrap}',
 	'.hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hrh-ac)}',
 	'.hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}',
 	'.hrh-card{position:absolute;left:0;top:0;opacity:0;visibility:hidden;color:inherit;text-decoration:none}',
-	'.hrh-card-img{position:relative;overflow:hidden;border-radius:12px;background:#131313}',
+	'.hrh-card-img{position:relative;overflow:hidden;border-radius:12px;background:var(--ground-2,#131313)}',
+	'.hrh-card-img::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line,transparent);pointer-events:none}',
 	'.hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.16,1,.3,1)}',
 	'.hrh-cap{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1}',
 	'.hrh-cap span:last-child{color:var(--hrh-ac)}',
@@ -138,9 +141,9 @@ export default function HelixRibbonHero({
 	bio,
 	cta,
 	scrollHint = 'Scroll',
-	background = '#000000',
-	foreground = '#FFFFFF',
-	accent = '#E1FB15',
+	background = 'var(--ground, #000000)',
+	foreground = 'var(--ink, #FFFFFF)',
+	accent = 'var(--hi, #E1FB15)',
 	headFont = '"Russo One", "Tomorrow", system-ui, sans-serif',
 	bodyFont = '"Tomorrow", system-ui, sans-serif',
 	headCap = 0.7,
@@ -358,11 +361,11 @@ export default function HelixRibbonHero({
 			}
 		};
 
-		const target = () => {
-			const r = root.getBoundingClientRect();
-			const run = r.height - stage.offsetHeight;
-			return run > 0 ? clamp01(-r.top / run) : 0;
-		};
+		// The stage is pinned by ScrollTrigger, not position: sticky: the site's ScrollSmoother moves the page
+		// with a transform, which breaks sticky. Progress comes from the same trigger.
+		gsap.registerPlugin(ScrollTrigger);
+		const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
+		const target = () => clamp01(st.progress);
 		let raf = 0;
 		let last = performance.now();
 		let visible = true;
@@ -390,7 +393,8 @@ export default function HelixRibbonHero({
 		draw(true);
 		root.setAttribute('data-ready', 'true');
 		raf = requestAnimationFrame(tick);
-		return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+		ScrollTrigger.refresh();
+		return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); st.kill(); };
 	}, [ready, reduced, greeting, name, ribbon.length, tiles.length]);
 
 	const letters = (text: string, delay0: number) =>

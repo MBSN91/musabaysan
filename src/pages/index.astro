@@ -9,52 +9,28 @@ import Shot from '../components/Shot.astro';
 import { cases, home, contact, rollParts, numberLead, yearsOf } from '../data/content';
 import { isLocked } from '../data/lock';
 import { isSoon } from '../data/soon';
-import { tickerThumbs, type TickerThumb } from '../data/ticker';
+import HelixRibbonHero from '../components/ui/helix-ribbon-hero';
+import { helixProjects } from '../data/helix';
 
 export const prerender = true;
 
 const { hero, sites, how, years, about } = home;
 const email = contact.email;
 
-// The ticker set: each line followed by its piece of work (src/data/ticker.ts); leftover thumbs close the set.
-const tickerSet: { text?: string; thumb?: TickerThumb }[] = Array.from({ length: Math.max(home.ticker.length, tickerThumbs.length) }, (_, i) => ({ text: home.ticker[i], thumb: tickerThumbs[i] }));
-const wires = import.meta.glob('../wire/*.svg', { as: 'raw', eager: true });
-const wireSvg = (name: string) => (wires[`../wire/${name}.svg`] as string) ?? '';
 ---
 <Site title={home.seo.title} description={home.seo.description}>
-	<section class="hero" data-hero>
-		<div class="hero__center">
-			<h1 class="hero__title" data-hero-title>
-				{hero.lines.map((l) => <span class="hero__line"><span class="hero__in">{l}</span></span>)}
-			</h1>
-			<div class="hero__foot" data-hero-foot>
-				<p class="hero__lead">{hero.lead}</p>
-				<a class="btn" href={`mailto:${email}`} data-magnetic>{hero.cta}</a>
-			</div>
-		</div>
-		<div class="ticker" aria-hidden="true">
-			<div class="ticker__row" data-ticker-row>
-				{[0, 1].map(() => (
-					<div class="ticker__set">
-						{tickerSet.map((t) => (
-							<span class="ticker__item">
-								{t.text}{t.text && <i class="ticker__mark"></i>}
-								{t.thumb && (
-									<Fragment>
-										<span class:list={['ticker__thumb', { 'ticker__thumb--wire': !!t.thumb.wire }]} style={`--tw:${t.thumb.w};--th2:${t.thumb.h}`} data-ticker-thumb>
-											{t.thumb.wire ? <span class="ticker__wire" set:html={wireSvg(t.thumb.wire)} /> : <img src={t.thumb.img} alt="" width={t.thumb.w} height={t.thumb.h} loading="eager" fetchpriority="low" decoding="async" />}
-											<span class="ticker__cap">{t.thumb.label}</span>
-										</span>
-										<i class="ticker__mark"></i>
-									</Fragment>
-								)}
-							</span>
-						))}
-					</div>
-				))}
-			</div>
-		</div>
-	</section>
+	<HelixRibbonHero
+		client:load
+		greeting={hero.lines[0]}
+		name={hero.lines[1]}
+		portrait={about.portrait.img}
+		portraitAlt={about.portrait.alt}
+		projects={helixProjects}
+		count={`( ${helixProjects.slice(0, 6).length} cases )`}
+		bio={hero.lead}
+		cta={{ label: hero.cta, href: `mailto:${email}` }}
+		scrollHint="Scroll to see the work"
+	/>
 
 	<section class="statement framed" aria-label="In short">
 		<p data-words>{home.statement}</p>
