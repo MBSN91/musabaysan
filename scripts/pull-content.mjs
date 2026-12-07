@@ -81,7 +81,8 @@ const shot = (s) => {
 };
 
 const colours = {
-	lime: { field: 'var(--lime)', ink: '#000000' },
+	// the CMS option is still called 'lime'; since the 7 Dec 2026 palette it means the accent (electric blue)
+	lime: { field: 'var(--accent)', ink: 'var(--on-accent)' },
 	green: { field: 'var(--green)', ink: '#000000' },
 	light: { field: 'var(--panel-3)', ink: 'var(--on-panel-3)' },
 };
