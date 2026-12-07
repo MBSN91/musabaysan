@@ -196,7 +196,7 @@ html[data-theme-vt="active"]::view-transition-group(root) { animation-duration: 
 /* ---------- small-business sites ---------- */
 .sites { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; padding: var(--section) var(--m) 0; }
 .sites__text { grid-column: 1 / 5; }
-.sites__text h3 { font-size: var(--h3); }
+.sites__text h2, .sites__text h3 { font-size: var(--h3); }
 .sites__text p { margin-top: 24px; max-width: 44ch; }
 .sites__pics { grid-column: 6 / 13; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: start; }
 .sites__pic:nth-child(2) { margin-top: clamp(48px, 8vw, 140px); }

@@ -3,12 +3,9 @@
 // Content comes from src/data/content.ts (the CMS when connected, else the built-in defaults).
 // Every fact comes from Musa's CV or facts he confirmed. Slots mark shots Musa still has to make.
 import Site from '../layouts/Site.astro';
-import Phone from '../components/Phone.astro';
 import SecBar from '../components/SecBar.astro';
 import Shot from '../components/Shot.astro';
-import { cases, home, contact, rollParts, numberLead, yearsOf } from '../data/content';
-import { isLocked } from '../data/lock';
-import { isSoon } from '../data/soon';
+import { home, contact } from '../data/content';
 import HelixRibbonHero from '../components/ui/helix-ribbon-hero';
 import { helixProjects } from '../data/helix';
 
@@ -36,40 +33,12 @@ const email = contact.email;
 		<p data-words>{home.statement}</p>
 	</section>
 
-	<section class="work" id="work" aria-labelledby="work-title">
-		<SecBar n={1} label={home.work.bar.label} meta={home.work.bar.meta} />
-		<h2 id="work-title" class="work__title" data-split>{home.work.title}</h2>
-
-		{cases.map((c, i) => {
-			const v = c.chapter.visual;
-			const band = numberLead(c.front.mast);
-			const soon = isSoon(c.slug);
-			return (
-				<article class:list={['chapter', { 'chapter--flip': i % 2 === 1 }]} data-chapter data-long={v.kind === 'screens' ? '' : undefined} style={`--panel:${c.field};--on-panel:${c.ink}`} aria-labelledby={`ch-${c.slug}`}>
-					<div class="chapter__panel" data-panel>
-						<div class="chapter__text" data-chapter-text>
-							<h3 id={`ch-${c.slug}`} class="chapter__title">{soon ? c.title : <a href={`/work/${c.slug}/`} data-curtain={c.name}>{c.title}</a>}</h3>
-							<p class="chapter__meta">{c.name}, {yearsOf(c)}{isLocked(c.slug) && <span class="chapter__private">, private case</span>}{soon && <span class="chapter__private">, coming soon</span>}</p>
-							<p class="chapter__body">{rollParts(c.chapter.body).map((p) => (p.roll ? <span data-roll>{p.text}</span> : p.text))}</p>
-							{soon ? <span class="btn btn--ink btn--still">Case coming soon</span> : <a class="btn btn--ink" href={`/work/${c.slug}/`} data-curtain={c.name} data-magnetic>Read the case</a>}
-						</div>
-						<div class:list={['chapter__visual', { 'chapter__visual--wide': v.kind === 'image' }]} data-cursor={soon ? undefined : 'view'} data-tilt>
-							<div class="chapter__tilt" data-tilt-target>
-								{v.kind === 'wire' && <Phone wire={v.wire} wireAlt={v.alt} />}
-								{v.kind === 'screens' && <Phone screens={v.screens} />}
-								{v.kind === 'image' && <img class="chapter__pic" data-pic src={v.img} alt={v.alt} width={v.w} height={v.h} loading="lazy" decoding="async" />}
-							</div>
-							{v.kind === 'wire' && v.note && <p class="chapter__note">{v.note}</p>}
-						</div>
-						<p class="chapter__band" data-band aria-hidden="true">{band ? <Fragment><span data-roll>{band.num}</span>{band.rest}</Fragment> : c.front.mast}</p>
-					</div>
-				</article>
-			);
-		})}
-
+	<!-- "Selected work" (the case chapters) left the home page on 7 Dec 2026: the helix hero's grid opens the cases now. -->
+	<section class="work" id="sites" aria-labelledby="sites-title">
+		<SecBar n={1} label="Websites" meta="From my own studio" />
 		<article class="sites" aria-labelledby="sites-title">
 			<div class="sites__text">
-				<h3 id="sites-title" data-wipe>{sites.title}</h3>
+				<h2 id="sites-title" data-wipe>{sites.title}</h2>
 				<p>{sites.text}</p>
 			</div>
 			<div class="sites__pics">

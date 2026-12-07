@@ -418,6 +418,8 @@ export default function HelixRibbonHero({
 	return (
 		<section ref={rootRef} className={'hrh-root' + (className ? ' ' + className : '')} style={{ height: 'calc(' + height + ' * ' + (screens + 1) + ')', ...vars }} aria-label={greeting + ' ' + name}>
 			<style>{CSS}</style>
+			{/* nav target "Work": scrolling here lands the story on its closing grid */}
+			<span id="work" aria-hidden="true" style={{ position: 'absolute', left: 0, bottom: height, width: 1, height: 1 }} />
 			<div ref={stageRef} className="hrh-stage" style={{ height, width: '100%' }}>
 				{/* the headline is plain 2D, under the ribbon: WebKit can paint a 3D-placed line flat at its unprojected size */}
 				<div className="hrh-head">

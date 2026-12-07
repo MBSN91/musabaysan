@@ -11,7 +11,7 @@ export const helixProjects: HelixProject[] = [
 	{ src: I + 'happy-italy-app.webp', title: 'Happy Italy app', href: '/work/happy-italy-app/' },
 	{ src: I + 'happy-italy-website.webp', title: 'Happy Italy website', href: '/work/happy-italy-website/' },
 	{ src: I + 'athliq.webp', title: 'ATHLIQ', note: 'Coming soon' },
-	{ src: I + 'websites.webp', title: 'Websites', href: '#sites-title' },
+	{ src: I + 'websites.webp', title: 'Websites', href: '#sites' },
 	{ src: I + 'r-glowtect.webp', title: 'Glowtect' },
 	{ src: I + 'r-happy-system.webp', title: 'Happy Italy design system' },
 	{ src: I + 'r-suits.webp', title: 'Made-to-measure suits' },
