@@ -141,7 +141,12 @@ window.addEventListener('pageshow', (e) => {
 /* ---------- smooth scrolling ---------- */
 // A page can opt out with a [data-no-smoother] element (the helix test pins with position: sticky,
 // which ScrollSmoother's transform would break; the helix smooths its own scroll).
-const smoother = motion && !document.querySelector('[data-no-smoother]')
+// Not on touch screens: even with smoothTouch off, ScrollSmoother proxies the scroll, so every pin is moved by a
+// transform written on the scroll event. On iOS that lands a frame or more behind the native scroll, so the pinned
+// hero and timeline slid with the page and snapped back (the stutter on iPhone, 7 Dec 2026). Without it, pins
+// use position: fixed, which the browser keeps in step with the finger.
+const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+const smoother = motion && !touch && !document.querySelector('[data-no-smoother]')
 	? ScrollSmoother.create({ wrapper: '#smooth-wrapper', content: '#smooth-content', smooth: 1.1, effects: true, smoothTouch: false })
 	: null;
 
