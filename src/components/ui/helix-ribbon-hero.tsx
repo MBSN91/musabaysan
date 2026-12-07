@@ -146,7 +146,7 @@ const CSS = [
 	'.hrh-card-img--locked img.hrh-dots{filter:grayscale(1) contrast(1.25) brightness(1.15);-webkit-mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));-webkit-mask-size:7px 7px;mask-size:7px 7px;transition:opacity .45s cubic-bezier(.16,1,.3,1)}',
 	'.hrh-card-img--locked img.hrh-dots-sm{--hrh-r:1.15px}',
 	'.hrh-card-img--locked img.hrh-dots-lg{--hrh-r:2.1px;opacity:0}',
-	'.hrh-dotfx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;color:var(--hrh-ac)}',
+	'.hrh-dotfx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;color:var(--lime,#E1FB15)}',
 	'.hrh-lock{position:absolute;left:50%;top:50%;width:min(64px,24%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--hrh-ac);display:grid;place-items:center}',
 	'.hrh-lock svg{width:42%;height:42%;overflow:visible}',
 	'.hrh-lock path,.hrh-lock rect{fill:none;stroke:var(--on-hi,#000);stroke-width:2.4;stroke-linecap:round}',

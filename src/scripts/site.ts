@@ -274,7 +274,7 @@ else if (films.length) {
    the dot field to solid accent, then the full case opens. Without script or with reduced motion the form posts as usual. ---------- */
 const lockFxEl = $<HTMLCanvasElement>('[data-lock-fx]');
 // the dots light up under the pointer and send a ring out with every typed letter; kept faint over the text
-const lockFx = lockFxEl ? dotField(lockFxEl, { pitch: 7, reach: 46, host: lockFxEl.parentElement!, weight: (x, _y, w) => Math.min(1, Math.max(0.12, (x / w - 0.42) / 0.3)) }) : null;
+const lockFx = lockFxEl ? dotField(lockFxEl, { pitch: 7, reach: 46, halo: '#000', host: lockFxEl.parentElement!, weight: (x, _y, w) => Math.min(1, Math.max(0.12, (x / w - 0.42) / 0.3)) }) : null;
 const lockForm = $<HTMLFormElement>('[data-lock-form]');
 if (lockFx && lockForm) {
 	const pw = $<HTMLInputElement>('input[type=password]', lockForm);
