@@ -515,7 +515,12 @@ if (!motion) {
 					defaults: { ease: 'none' },
 					scrollTrigger: { trigger: cover, start: 'top top', end: () => `+=${Math.round(innerHeight * 0.9)}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
 				});
-				beat.to(chars, { scaleY: 2.4, yPercent: -24, opacity: 0, transformOrigin: '50% 100%', stagger: { each: 0.02, from: 'center' }, duration: 0.7 }, 0)
+				// the letters stretch from the centre out, but the word fades as one, so it never reads with a hole
+				// in it (centre letter gone first read as "ADI LUB")
+				// explicit start values: the centre letter's tween starts at 0 and would otherwise record its
+				// position mid-intro (it stayed sunk below the line)
+				beat.fromTo(chars, { scaleY: 1, yPercent: 0 }, { scaleY: 2.4, yPercent: -24, transformOrigin: '50% 100%', immediateRender: false, stagger: { each: 0.02, from: 'center' }, duration: 0.7 }, 0)
+					.to(mastText, { opacity: 0, duration: 0.55, ease: 'power1.in' }, 0.1)
 					.to(lineEls, { opacity: 0, y: 28, duration: 0.35, stagger: 0.05 }, 0)
 					.to(star, { x: dx, y: dy, scale: sketchOnly ? 1.1 : 1.14, duration: 1 }, 0)
 					.to(tilt, { rotationX: 0, rotationY: 0, rotationZ: 0, duration: 1 }, 0)

@@ -117,6 +117,9 @@ const CSS = [
 	'@media (min-width:720px){.hrh-root[data-figure] .hrh-bio{max-width:23em}}',
 	'.hrh-me{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none}',
 	'.hrh-me-in{position:absolute;inset:0}',
+	// the lime light behind him, up and to the left, where the rim light on his hair comes from
+	'.hrh-me-glow{position:absolute;left:-8%;top:-24%;width:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgb(225 251 21/.85) 0,rgb(225 251 21/.42) 16%,rgb(225 251 21/.14) 38%,rgb(225 251 21/0) 68%);filter:blur(6px);pointer-events:none}',
+	'.hrh-me-in img{position:relative}',
 	'.hrh-me img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}',
 	'.hrh-root[data-ready=true] .hrh-me-in{animation:hrh-me 1.1s cubic-bezier(.16,1,.3,1) .25s both}',
 	'@keyframes hrh-me{from{transform:translateY(24%);filter:blur(10px);opacity:0}to{transform:none;filter:blur(0);opacity:1}}',
@@ -555,6 +558,7 @@ export default function HelixRibbonHero({
 				{figure && (
 					<div ref={meRef} className="hrh-me">
 						<div className="hrh-me-in">
+							<div className="hrh-me-glow" aria-hidden="true" />
 							<img src={figure.src} srcSet={figure.srcSet} sizes="(max-width: 719px) 640px, 66vh" alt={figure.alt} draggable={false} />
 							{(figure.lenses ?? []).map((l, i) => (
 								<div key={i} className="hrh-lens" aria-hidden="true" style={{ left: (l.cx - l.rx) * 100 + '%', top: (l.cy - l.ry) * 100 + '%', width: l.rx * 200 + '%', height: l.ry * 200 + '%' }}>

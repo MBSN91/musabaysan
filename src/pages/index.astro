@@ -11,7 +11,7 @@ import { helixProjects } from '../data/helix';
 
 export const prerender = true;
 
-const { hero, sites, how, years, about } = home;
+const { hero, how, years, about } = home;
 const email = contact.email;
 
 ---
@@ -41,28 +41,12 @@ const email = contact.email;
 	</section>
 
 	<!-- "Selected work" (the case chapters) left the home page on 7 Dec 2026: the helix hero's grid opens the cases now. -->
-	<section class="work" id="sites" aria-labelledby="sites-title">
-		<SecBar n={1} label="Websites" meta="From my own studio" />
-		<article class="sites" aria-labelledby="sites-title">
-			<div class="sites__text">
-				<h2 id="sites-title" data-wipe>{sites.title}</h2>
-				<p>{sites.text}</p>
-			</div>
-			<div class="sites__pics">
-				{sites.items.map((s, i) => (
-					<figure class="sites__pic" data-speed={i % 2 ? '1.08' : '0.94'}>
-						<img src={s.img} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
-						<figcaption>{s.name}</figcaption>
-					</figure>
-				))}
-			</div>
-		</article>
-	</section>
+	<!-- "Websites" (home.sites) left the home page on 7 Dec 2026: the studio sites ride the helix already. The data stays in the CMS. -->
 
 	<!-- "How I work" (home.how) is hidden since 3 Dec 2026 on Musa's request; the data stays in the CMS. -->
 
 	<section class="years framed" id="years" aria-labelledby="years-title">
-		<SecBar n={2} label={years.bar.label} meta={years.bar.meta} />
+		<SecBar n={1} label={years.bar.label} meta={years.bar.meta} />
 		<h2 id="years-title" class="years__title" data-grow>{years.title}</h2>
 		{/* Arc timeline (after Devsloka UI's Arc Scroll Steps): pinned, the years orbit an arc and the active
 		    step swaps in beside it. Without script or with reduced motion it is a plain list. */}
@@ -85,7 +69,7 @@ const email = contact.email;
 	</section>
 
 	<section class="about framed" id="about" aria-labelledby="about-title">
-		<SecBar n={3} label={about.bar.label} meta={about.bar.meta} />
+		<SecBar n={2} label={about.bar.label} meta={about.bar.meta} />
 		<figure class="about__portrait" data-portrait>
 			<img src={about.portrait.img} alt={about.portrait.alt} width={about.portrait.w} height={about.portrait.h} loading="lazy" decoding="async" />
 		</figure>
