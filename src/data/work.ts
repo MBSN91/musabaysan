@@ -51,8 +51,8 @@ export const cases: Case[] = [
 		name: 'adidas store app',
 		title: 'Seven store apps became one',
 		summary: 'adidas store staff ran their day on seven separate apps. Since 2021 my part has been the move from seven apps to one, with developers, product owners and UX designers: I led the research with store staff in 2023, designed the product filters and worked on moving online orders into the app, which now runs in 1,300 stores in 45 countries.',
-		field: 'var(--lime)',
-		ink: '#000000',
+		field: 'var(--accent)',
+		ink: 'var(--on-accent)',
 		facts: [
 			['Role', 'UX designer on contract from 2021, in the store app team since 2022: Manager UX Design, now Digital Experience Designer'],
 			['My parts', 'Merging seven store apps into one, the 2023 research with store staff (led, with UX colleagues), the product filters, the component library (with the developers and retail UX designers), order handling (part of the team), the feedback loop (pushed for it)'],
@@ -297,8 +297,8 @@ export const cases: Case[] = [
 		name: 'Happy Italy website',
 		title: 'Three ways to order became one button',
 		summary: 'When I started in 2020, Happy Italy’s website had no analytics. Once I measured it, 86% of visitors came on a phone and half of all visits ended within ten seconds. I researched, designed and built the chain’s new website in Webflow around ordering, the menu and hiring, and in its first 16 weeks the vacancy pages took 704 applications.',
-		field: 'var(--lime)',
-		ink: '#000000',
+		field: 'var(--accent)',
+		ink: 'var(--on-accent)',
 		facts: [
 			['Role', 'UX designer: research, the design in Figma and the build in Webflow'],
 			['Worked with', 'Management, HR and restaurant stakeholders'],

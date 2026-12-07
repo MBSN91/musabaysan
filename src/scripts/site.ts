@@ -23,7 +23,7 @@ const themeMeta = $<HTMLMetaElement>('meta[name="theme-color"]');
 const syncTheme = () => {
 	const light = root.dataset.theme === 'light';
 	toggle?.setAttribute('aria-pressed', String(light));
-	themeMeta?.setAttribute('content', light ? '#ffffff' : '#000000');
+	themeMeta?.setAttribute('content', light ? '#D8CBB3' : '#1E1E1C');
 };
 syncTheme();
 // The new theme is revealed as a circle growing from the button (View Transitions API, after Magic UI's
@@ -103,7 +103,14 @@ const fitType = () => $$('[data-fit]').forEach((el) => {
 fitType();
 document.fonts?.ready.then(fitType);
 let fitTimer = 0;
+// Phones fire resize whenever the browser bar slides in or out while scrolling. Refreshing every trigger then
+// re-measured the pins mid-scroll and the page jumped back (the stutter on iPhone, 7 Dec 2026), so only a
+// change in width (rotation, a real window resize) refits and refreshes.
+let lastW = innerWidth;
+ScrollTrigger.config({ ignoreMobileResize: true });
 window.addEventListener('resize', () => {
+	if (innerWidth === lastW) return;
+	lastW = innerWidth;
 	clearTimeout(fitTimer);
 	fitTimer = window.setTimeout(() => { fitType(); ScrollTrigger.refresh(); }, 150);
 });
@@ -274,7 +281,7 @@ else if (films.length) {
    the dot field to solid accent, then the full case opens. Without script or with reduced motion the form posts as usual. ---------- */
 const lockFxEl = $<HTMLCanvasElement>('[data-lock-fx]');
 // the dots light up under the pointer and send a ring out with every typed letter; kept faint over the text
-const lockFx = lockFxEl ? dotField(lockFxEl, { pitch: 7, reach: 46, halo: '#000', host: lockFxEl.parentElement!, weight: (x, _y, w) => Math.min(1, Math.max(0.12, (x / w - 0.42) / 0.3)) }) : null;
+const lockFx = lockFxEl ? dotField(lockFxEl, { pitch: 7, reach: 46, halo: '#1E1E1C', host: lockFxEl.parentElement!, weight: (x, _y, w) => Math.min(1, Math.max(0.12, (x / w - 0.42) / 0.3)) }) : null;
 const lockForm = $<HTMLFormElement>('[data-lock-form]');
 if (lockFx && lockForm) {
 	const pw = $<HTMLInputElement>('input[type=password]', lockForm);
@@ -539,7 +546,7 @@ if (!motion) {
 		}
 
 		/* section bars: the rule draws in, ticks land on the frame lines, the bar holds the top while you
-		   are in its section and the next one takes over; the lime foot fills with your progress */
+		   are in its section and the next one takes over; the accent foot fills with your progress */
 		$$('[data-secbar]').forEach((bar) => {
 			const sec = bar.parentElement!;
 			const spacer = sec.parentElement?.classList.contains('pin-spacer') ? sec.parentElement : null;

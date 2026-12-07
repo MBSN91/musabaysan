@@ -7,7 +7,7 @@
  * drop into a captioned grid, and each card opens its case.
  *
  * Changes against the original: the site's tokens instead of the red field and Anton/Inter Tight (black
- * ground, white ink, lime accent, Russo One for the headline, Tomorrow for the rest, both self-hosted, no
+ * ground, ink and accent from the site tokens, Russo One for the headline, Tomorrow for the rest, both self-hosted, no
  * Google Fonts); the headline metrics come from props (measured for Russo One), not Anton's; mixed-case
  * lines get room for descenders; no own nav (the site bar sits above the stage); grid cards are links once
  * they have landed, with a note in place of the counter for cases that are not open.
@@ -40,6 +40,8 @@ export interface HelixRibbonHeroProps {
 	/** Up to twelve ride the ribbon; the first six fill the closing grid. */
 	projects: HelixProject[];
 	count?: string;
+	/** Heading above the closing grid (e.g. "Case studies"). */
+	gridTitle?: string;
 	bio?: string;
 	cta?: { label: string; href: string };
 	scrollHint?: string;
@@ -117,8 +119,8 @@ const CSS = [
 	'@media (min-width:720px){.hrh-root[data-figure] .hrh-bio{max-width:23em}}',
 	'.hrh-me{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none}',
 	'.hrh-me-in{position:absolute;inset:0}',
-	// the lime light behind him, up and to the left, where the rim light on his hair comes from
-	'.hrh-me-glow{position:absolute;left:-8%;top:-24%;width:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgb(225 251 21/.85) 0,rgb(225 251 21/.42) 16%,rgb(225 251 21/.14) 38%,rgb(225 251 21/0) 68%);filter:blur(6px);pointer-events:none}',
+	// the blue light behind him, up and to the left, where the rim light on his hair comes from
+	'.hrh-me-glow{position:absolute;left:-8%;top:-24%;width:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgb(47 107 255/.85) 0,rgb(47 107 255/.42) 16%,rgb(47 107 255/.14) 38%,rgb(47 107 255/0) 68%);filter:blur(6px);pointer-events:none}',
 	'.hrh-me-in img{position:relative}',
 	'.hrh-me img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}',
 	'.hrh-root[data-ready=true] .hrh-me-in{animation:hrh-me 1.1s cubic-bezier(.16,1,.3,1) .25s both}',
@@ -133,20 +135,21 @@ const CSS = [
 	'.hrh-end{display:flex;align-items:center;gap:28px}',
 	'.hrh-hint{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--soft,#a6a6a6)}',
 	'.hrh-cta{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:999px;background:var(--hrh-ac);color:var(--on-hi,#000);font-weight:600;text-decoration:none;white-space:nowrap}',
-	'.hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hrh-ac)}',
+	'.hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hrh-ac-text,var(--hrh-ac))}',
 	'.hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}',
+	'.hrh-gridtitle{position:absolute;left:0;top:0;margin:0;font-family:var(--hrh-head);font-weight:400;font-size:clamp(2.25rem,1rem + 4vw,4.5rem);line-height:.95;letter-spacing:-.01em;text-transform:none;visibility:hidden;will-change:transform,opacity}',
 	'.hrh-card{position:absolute;left:0;top:0;opacity:0;visibility:hidden;color:inherit;text-decoration:none}',
 	'.hrh-card-img{position:relative;overflow:hidden;border-radius:12px;background:var(--ground-2,#131313);outline:1px solid var(--line,transparent);outline-offset:-1px}',
 	'.hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.16,1,.3,1)}',
 	'.hrh-cap{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1}',
-	'.hrh-cap span:last-child{color:var(--hrh-ac)}',
+	'.hrh-cap span:last-child{color:var(--hrh-ac-text,var(--hrh-ac))}',
 	'a.hrh-card:focus-visible{outline:2px solid var(--hrh-ac);outline-offset:6px;border-radius:12px}',
 	'@media (hover:hover) and (pointer:fine){a.hrh-card:hover .hrh-card-img img{transform:scale(1.04)}a.hrh-card:hover .hrh-cap span:first-child{text-decoration:underline;text-underline-offset:.2em}}',
-	'.hrh-card-img--locked{background:#000}',
-	'.hrh-card-img--locked img.hrh-dots{filter:grayscale(1) contrast(1.25) brightness(1.15);-webkit-mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));-webkit-mask-size:7px 7px;mask-size:7px 7px;transition:opacity .45s cubic-bezier(.16,1,.3,1)}',
+	'.hrh-card-img--locked{background:#141413}',
+	'.hrh-card-img--locked img.hrh-dots{filter:grayscale(1) contrast(2.4) brightness(1.25);-webkit-mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));-webkit-mask-size:7px 7px;mask-size:7px 7px;transition:opacity .45s cubic-bezier(.16,1,.3,1)}',
 	'.hrh-card-img--locked img.hrh-dots-sm{--hrh-r:1.15px}',
 	'.hrh-card-img--locked img.hrh-dots-lg{--hrh-r:2.1px;opacity:0}',
-	'.hrh-dotfx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;color:var(--lime,#E1FB15)}',
+	'.hrh-dotfx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;color:var(--accent,#2F6BFF)}',
 	'.hrh-lock{position:absolute;left:50%;top:50%;width:min(64px,24%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--hrh-ac);display:grid;place-items:center}',
 	'.hrh-lock svg{width:42%;height:42%;overflow:visible}',
 	'.hrh-lock path,.hrh-lock rect{fill:none;stroke:var(--on-hi,#000);stroke-width:2.4;stroke-linecap:round}',
@@ -176,12 +179,13 @@ export default function HelixRibbonHero({
 	portraitAlt,
 	projects,
 	count,
+	gridTitle,
 	bio,
 	cta,
 	scrollHint = 'Scroll',
 	background = 'var(--ground, #000000)',
 	foreground = 'var(--ink, #FFFFFF)',
-	accent = 'var(--hi, #E1FB15)',
+	accent = 'var(--hi, #2F6BFF)',
 	headFont = '"Russo One", "Tomorrow", system-ui, sans-serif',
 	bodyFont = '"Tomorrow", system-ui, sans-serif',
 	headCap = 0.7,
@@ -206,6 +210,7 @@ export default function HelixRibbonHero({
 	const meRef = React.useRef<HTMLDivElement | null>(null);
 	const footRef = React.useRef<HTMLDivElement | null>(null);
 	const gridRef = React.useRef<HTMLDivElement | null>(null);
+	const gridTitleRef = React.useRef<HTMLHeadingElement | null>(null);
 	const ribbon = projects.slice(0, 12).reverse();
 	const tiles = projects.slice(0, 6);
 	const [ready, setReady] = React.useState(false);
@@ -231,7 +236,7 @@ export default function HelixRibbonHero({
 		import('../../scripts/dotfield').then(({ dotField }) => {
 			if (dead) return;
 			grid.querySelectorAll<HTMLCanvasElement>('.hrh-dotfx').forEach((c) => {
-				const f = dotField(c, { pitch: 7, reach: 34, life: 900, halo: '#000', host: c.closest('.hrh-card') as HTMLElement });
+				const f = dotField(c, { pitch: 7, reach: 34, life: 900, halo: '#1E1E1C', host: c.closest('.hrh-card') as HTMLElement });
 				if (f) fields.push(f);
 			});
 		});
@@ -250,10 +255,10 @@ export default function HelixRibbonHero({
 		const groups = twin ? [group, groupB!] : [group];
 		const screws = twin ? [screw, screwB!] : [screw];
 		const side = new Int8Array(slices.length); // 1 = this slice is drawn in front of the figure
-		const cards = Array.from(grid.children) as HTMLElement[];
+		const cards = Array.from(grid.querySelectorAll(':scope > .hrh-card')) as HTMLElement[];
 		const n = ribbon.length;
 		const S = HELIX.slices;
-		const L = { axis: -1e9, me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0 };
+		const L = { axis: -1e9, me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0, titleH: 0 };
 
 		const layout = () => {
 			const W = stage.clientWidth, H = stage.clientHeight;
@@ -340,9 +345,12 @@ export default function HelixRibbonHero({
 			L.th = L.tw / 1.5;
 			const capRow = mobile ? 48 : 26;
 			const rows = Math.ceil(tiles.length / cols);
-			L.gridH = rows * (L.th + capRow) + (rows - 1) * gy;
+			// the heading sits above the first row and lands with it
+			const gt = gridTitleRef.current;
+			L.titleH = gt ? gt.offsetHeight + (mobile ? 20 : Math.round(g * 0.7)) : 0;
+			L.gridH = L.titleH + rows * (L.th + capRow) + (rows - 1) * gy;
 			L.top = mobile ? 16 : g * 0.6;
-			L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: Math.floor(i / cols) * (L.th + capRow + gy) }));
+			L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: L.titleH + Math.floor(i / cols) * (L.th + capRow + gy) }));
 			cards.forEach((c) => {
 				const img = c.firstElementChild as HTMLElement;
 				img.style.width = px(L.tw); img.style.height = px(L.th);
@@ -439,6 +447,13 @@ export default function HelixRibbonHero({
 			const landY = H * 0.4;
 			const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH;
 			const baseY = landY + (endY - landY) * scrollY;
+			const gt = gridTitleRef.current;
+			if (gt) {
+				const tt = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, 0);
+				gt.style.visibility = tt > 0 ? 'visible' : 'hidden';
+				gt.style.opacity = String(Math.min(1, tt * 1.5));
+				gt.style.transform = 'translate(' + px(L.g) + ',' + px(baseY + (1 - tt) * 40) + ')';
+			}
 			for (let i = 0; i < cards.length; i++) {
 				const el = cards[i];
 				const slot = L.slot[i];
@@ -533,7 +548,7 @@ export default function HelixRibbonHero({
 		));
 	const firstWord = greeting.split(' ')[0];
 	const restWords = greeting.slice(firstWord.length);
-	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-head': headFont, '--hrh-body': bodyFont } as React.CSSProperties;
+	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-ac-text': 'var(--hi-text, ' + accent + ')', '--hrh-head': headFont, '--hrh-body': bodyFont } as React.CSSProperties;
 
 	type DivRef = React.MutableRefObject<HTMLDivElement | null>;
 	const helixView = (vRef: DivRef, gRef: DivRef, sRef: DivRef) => (
@@ -595,6 +610,7 @@ export default function HelixRibbonHero({
 				)}
 
 				<div ref={gridRef} className="hrh-grid">
+					{gridTitle && <h2 ref={gridTitleRef} className="hrh-gridtitle">{gridTitle}</h2>}
 					{tiles.map((pr, i) => {
 						const inner = (
 							<>

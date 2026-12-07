@@ -24,7 +24,7 @@ const nav = [
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
-		<meta name="theme-color" content="#000000" />
+		<meta name="theme-color" content="#1E1E1C" />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
@@ -39,7 +39,7 @@ const nav = [
 				var d = document.documentElement, t = null, m = false;
 				try { t = localStorage.getItem('theme'); } catch (e) {}
 				d.dataset.theme = t === 'light' ? 'light' : 'dark';
-				if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
+				if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#D8CBB3');
 				try { m = !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 				if (m) {
 					d.classList.add('motion');

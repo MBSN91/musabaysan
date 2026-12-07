@@ -16,7 +16,7 @@ export type DotFieldOptions = {
 	weight?: (x: number, y: number, w: number, h: number) => number;
 	/** element that receives pointer events (defaults to the canvas's parent) */
 	host?: HTMLElement;
-	/** dark ring under each lit dot, so lime still reads over white halftone (the case covers are white) */
+	/** dark ring under each lit dot, so the accent still reads over light halftone (the case covers are white) */
 	halo?: string;
 };
 
@@ -39,7 +39,7 @@ export function dotField(canvas: HTMLCanvasElement, opts: DotFieldOptions = {}):
 	const weight = opts.weight ?? (() => 1);
 	const halo = opts.halo;
 
-	let w = 0, h = 0, cols = 0, rows = 0, colour = '#E1FB15';
+	let w = 0, h = 0, cols = 0, rows = 0, colour = '#2F6BFF';
 	let lit = new Map<number, { t: number; k: number }>(); // cell -> lit at, strength
 	const rings: { x: number; y: number; t: number; k: number }[] = [];
 	let last: { x: number; y: number } | null = null;
