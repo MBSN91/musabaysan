@@ -35,7 +35,7 @@ export const home: Home = {
 	},
 	hero: {
 		lines: ['I design apps', 'and build them.'],
-		lead: 'Musa Baysan, UX designer in Breda. Store apps, my own app, web shops and websites, from research on the shop floor through Figma to working code.',
+		lead: 'Musa Baysan, UX designer in Breda. I design apps and websites for the people who use them and the goals the business is measured on, from research to working code.',
 		cta: 'Email me',
 	},
 	ticker: ['Research on the shop floor', 'Flows and design systems in Figma', 'Apps in React Native', 'Sites in Astro', 'iPhone, iPad and web'],

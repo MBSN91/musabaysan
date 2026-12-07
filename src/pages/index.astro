@@ -8,11 +8,15 @@ import Shot from '../components/Shot.astro';
 import { home, contact } from '../data/content';
 import HelixRibbonHero from '../components/ui/helix-ribbon-hero';
 import { helixProjects } from '../data/helix';
+import { existsSync } from 'node:fs';
 
 export const prerender = true;
 
 const { hero, how, years, about } = home;
 const email = contact.email;
+// Public CV (no phone, address or case password). The button shows once the PDF is in public/cv/.
+const cvHref = '/cv/musa-baysan-cv.pdf';
+const hasCv = existsSync(process.cwd() + '/public' + cvHref); // the build runs from the repo root
 
 ---
 <Site title={home.seo.title} description={home.seo.description}>
@@ -34,6 +38,7 @@ const email = contact.email;
 		gridTitle="Case studies"
 		bio={hero.lead}
 		cta={{ label: hero.cta, href: `mailto:${email}` }}
+		cta2={hasCv ? { label: 'Download CV', href: cvHref, download: 'Musa-Baysan-CV.pdf' } : undefined}
 		scrollHint="Scroll to see the work"
 	/>
 

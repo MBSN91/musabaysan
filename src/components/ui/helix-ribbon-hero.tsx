@@ -44,6 +44,8 @@ export interface HelixRibbonHeroProps {
 	gridTitle?: string;
 	bio?: string;
 	cta?: { label: string; href: string };
+	/** Second, outlined button next to the CTA (e.g. a CV download). */
+	cta2?: { label: string; href: string; download?: string };
 	scrollHint?: string;
 	background?: string;
 	foreground?: string;
@@ -134,6 +136,8 @@ const CSS = [
 	'.hrh-bio{margin:0;max-width:30em;font-size:var(--lead,clamp(16px,1.3vw,20px));font-weight:500;line-height:1.45;color:var(--soft,#a6a6a6)}',
 	'.hrh-end{display:flex;align-items:center;gap:28px}',
 	'.hrh-hint{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--soft,#a6a6a6)}',
+	'.hrh-ctas{display:flex;flex-wrap:wrap;gap:12px}',
+	'.hrh-cta--ghost{background:transparent;color:var(--hrh-fg);box-shadow:inset 0 0 0 2px currentColor}',
 	'.hrh-cta{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:999px;background:var(--hrh-ac);color:var(--on-hi,#000);font-weight:600;text-decoration:none;white-space:nowrap}',
 	'.hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hrh-ac-text,var(--hrh-ac))}',
 	'.hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}',
@@ -182,6 +186,7 @@ export default function HelixRibbonHero({
 	gridTitle,
 	bio,
 	cta,
+	cta2,
 	scrollHint = 'Scroll',
 	background = 'var(--ground, #000000)',
 	foreground = 'var(--ink, #FFFFFF)',
@@ -651,7 +656,12 @@ export default function HelixRibbonHero({
 					{bio && <p className="hrh-bio hrh-fade">{bio}</p>}
 					<div className="hrh-end hrh-fade">
 						<span className="hrh-hint">{scrollHint}</span>
-						{cta && <a className="hrh-cta" href={cta.href}>{cta.label}</a>}
+						{(cta || cta2) && (
+							<div className="hrh-ctas">
+								{cta2 && <a className="hrh-cta hrh-cta--ghost" href={cta2.href} download={cta2.download}>{cta2.label}</a>}
+								{cta && <a className="hrh-cta" href={cta.href}>{cta.label}</a>}
+							</div>
+						)}
 					</div>
 				</div>
 			</div>
