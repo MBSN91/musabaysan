@@ -77,9 +77,10 @@ export const home: Home = {
 		title: 'About',
 		portrait: { img: '/img/musa-portrait.webp', alt: 'Musa Baysan, black-and-white portrait', w: 1086, h: 1448 },
 		paragraphs: [
-			'I studied Communication & Multimedia Design and started as a digital designer. From 2014 I ran my own studio, doing research, UX and UI for small businesses. Since 2021 I have been at adidas, where I design the app store employees work with every day.',
-			'I work close to the code. I prototype in it, and I build my own products, like ATHLIQ, from the first sketch to release.',
-			'My best insights come from the shop floor.',
+			'I design for two sides at once: the person on the other end, and the goals the business is measured on. A guest ordering at the table, a member at the till, an employee halfway through a task, a trainer planning a client\'s week. The setting changes, the job doesn\'t: find out what people actually do, make the next step obvious, and check that it moves the numbers that matter.',
+			'I studied Communication & Multimedia Design and started as a digital designer, making campaigns, print, social and motion. From 2014 my own studio did research, UX and UI for small businesses: websites, web shops and booking. At Happy Italy I designed the website and a loyalty and ordering app, from a survey of 90+ guests to a design system for the developers. Since 2021 I have been at adidas, on the app 30,000+ store employees work with and on how members are served in our stores.',
+			'I work close to the code. I prototype in it, and I designed and built ATHLIQ, an app, portal and backend for personal trainers and their clients, now in testing. AI is part of my toolkit: I work with AI agents in research, prototyping and documentation, so an idea reaches real people fast.',
+			'My best insights come from watching people use what we made.',
 		],
 	},
 };
