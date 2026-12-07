@@ -252,12 +252,11 @@ export default function HelixRibbonHero({
 			const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015);
 			const topY = me ? -H / 2 + H * (mobile ? 0.13 : 0.11) : H * (mobile ? -0.08 : -0.06) - (bh * f) / 2;
 			if (me && figure) {
-				// the figure stands on the helix axis (depth -R), so it is sized up by what the perspective takes away
-				const k = (L.persp + L.R) / L.persp;
+				const k = 1;
 				const hS = H * (mobile ? 0.5 : 0.66), wS = hS / figure.ratio;
 				// desktop: right of the bio; phone: centred, the bio moves up under the headline
 				const cx = mobile ? 0 : W * 0.1;
-				L.me = { k, w: wS * k, h: hS * k, x: cx * k - (wS * k) / 2, y: (H / 2 + hS * 0.03 - hS) * k };
+				L.me = { k, w: wS, h: hS, x: W / 2 + cx - wS / 2, y: H + hS * 0.03 - hS };
 				me.style.width = px(L.me.w); me.style.height = px(L.me.h);
 			}
 			const place = (el: HTMLElement, x: number, capTop: number) => {
@@ -330,7 +329,7 @@ export default function HelixRibbonHero({
 			if (me) {
 				const zoom = calm ? 1 : 1 + 0.07 * easeInOut(seg(p, 0, 0.5));
 				const sink = calm ? 0 : easeInOut(seg(p, 0.36, 0.52));
-				me.style.transform = 'translate3d(' + px(L.me.x) + ',' + px(L.me.y + sink * L.me.h * 1.05) + ',' + px(-L.R) + ') scale(' + zoom.toFixed(4) + ')';
+				me.style.transform = 'translate3d(' + px(L.me.x) + ',' + px(L.me.y + sink * L.me.h * 1.05) + ',0) scale(' + zoom.toFixed(4) + ')';
 				me.style.opacity = calm ? String(out) : String(1 - seg(p, 0.44, 0.52));
 				me.style.visibility = (calm ? out <= 0 : p >= 0.52) ? 'hidden' : '';
 				// the lenses catch the ribbon while it passes
@@ -478,6 +477,22 @@ export default function HelixRibbonHero({
 					</div>
 					<div ref={l2Ref} className="hrh-line" aria-hidden="true">{letters(name, 0.3)}</div>
 				</div>
+				{/* flat, behind the ribbon: WebKit paints 3D-placed layers at their unprojected size */}
+				{figure && (
+					<div ref={meRef} className="hrh-me">
+						<div className="hrh-me-in">
+							<img src={figure.src} srcSet={figure.srcSet} sizes="(max-width: 719px) 640px, 66vh" alt={figure.alt} draggable={false} />
+							{(figure.lenses ?? []).map((l, i) => (
+								<div key={i} className="hrh-lens" aria-hidden="true" style={{ left: (l.cx - l.rx) * 100 + '%', top: (l.cy - l.ry) * 100 + '%', width: l.rx * 200 + '%', height: l.ry * 200 + '%' }}>
+									<div className="hrh-lens-strip">
+										{[...tiles, ...tiles].map((pr, j) => <img key={j} src={pr.src} alt="" loading="lazy" />)}
+									</div>
+									<div className="hrh-glare" />
+								</div>
+							))}
+						</div>
+					</div>
+				)}
 				<div ref={viewRef} className="hrh-view">
 					<div className="hrh-scene">
 						<div ref={groupRef} className="hrh-group" aria-hidden="true" style={{ visibility: 'hidden' }}>
@@ -489,21 +504,6 @@ export default function HelixRibbonHero({
 								)}
 							</div>
 						</div>
-						{figure && (
-							<div ref={meRef} className="hrh-me">
-								<div className="hrh-me-in">
-									<img src={figure.src} srcSet={figure.srcSet} sizes="(max-width: 719px) 640px, 66vh" alt={figure.alt} draggable={false} />
-									{(figure.lenses ?? []).map((l, i) => (
-										<div key={i} className="hrh-lens" aria-hidden="true" style={{ left: (l.cx - l.rx) * 100 + '%', top: (l.cy - l.ry) * 100 + '%', width: l.rx * 200 + '%', height: l.ry * 200 + '%' }}>
-											<div className="hrh-lens-strip">
-												{[...tiles, ...tiles].map((pr, j) => <img key={j} src={pr.src} alt="" loading="lazy" />)}
-											</div>
-											<div className="hrh-glare" />
-										</div>
-									))}
-								</div>
-							</div>
-						)}
 					</div>
 				</div>
 
