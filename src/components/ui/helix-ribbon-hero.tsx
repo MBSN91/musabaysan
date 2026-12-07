@@ -87,17 +87,18 @@ export function gridScroll(p: number) {
 // #endregion
 
 const CSS = [
-	'.hrh-root{position:relative;width:100%;isolation:isolate}',
+	'.hrh-root{position:relative;width:100%;isolation:isolate;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
 	'.hrh-root img{max-width:none;display:block}',
 	'.hrh-stage{position:relative;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:var(--m,clamp(16px,2.2vw,32px));font-family:var(--hrh-body)}',
 	'.hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}',
-	'.hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}',
+	'.hrh-scene,.hrh-head{position:absolute;left:50%;top:50%;width:0;height:0}',
+	'.hrh-scene{transform-style:preserve-3d}',
 	'.hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}',
 	'.hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}',
 	'.hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--hrh-head);font-weight:400;line-height:1;letter-spacing:-0.015em}',
 	'.hrh-ch{display:inline-block}',
 	'.hrh-port{position:absolute;left:0;top:0;overflow:hidden;border-radius:12px;background:var(--ground-2,#131313)}',
-	'.hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}',
+	'.hrh-root:not([data-ready=true]) .hrh-head,.hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}',
 	'.hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.16,1,.3,1) both}',
 	'.hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.16,1,.3,1) .32s both}',
 	'.hrh-port img{width:100%;height:100%;object-fit:cover}',
@@ -217,7 +218,7 @@ export default function HelixRibbonHero({
 				el.style.transform = 'rotateY(' + ((a * 180) / Math.PI).toFixed(3) + 'deg) translate3d(' + px(-sw / 2 - 1) + ',' + px(y - L.ch / 2 + dy / 2) + ',' + px(L.R) + ') skewY(' + (-skew).toFixed(3) + 'deg)' + (back ? ' translateX(' + px(sw + 2) + ') rotateY(180deg)' : '');
 			}
 			// headline, measured at 100px and fitted; enlarged by what the perspective takes away
-			L.zHead = -L.R * 0.45;
+			L.zHead = 0;
 			const s = L.persp / (L.persp - L.zHead);
 			l1.style.fontSize = '100px'; l2.style.fontSize = '100px';
 			const w1 = l1.offsetWidth, w2 = l2.offsetWidth;
@@ -394,6 +395,8 @@ export default function HelixRibbonHero({
 		io.observe(root);
 		const ro = new ResizeObserver(() => layout());
 		ro.observe(stage);
+		// measure again once every font is in (Safari can report the fallback width first)
+		document.fonts?.ready.then(() => !dead && layout());
 		layout();
 		cur = target();
 		draw(true);
@@ -416,16 +419,19 @@ export default function HelixRibbonHero({
 		<section ref={rootRef} className={'hrh-root' + (className ? ' ' + className : '')} style={{ height: 'calc(' + height + ' * ' + (screens + 1) + ')', ...vars }} aria-label={greeting + ' ' + name}>
 			<style>{CSS}</style>
 			<div ref={stageRef} className="hrh-stage" style={{ height, width: '100%' }}>
+				{/* the headline is plain 2D, under the ribbon: WebKit can paint a 3D-placed line flat at its unprojected size */}
+				<div className="hrh-head">
+					<h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + ' ' + name}>
+						<span data-lead="" style={{ display: 'inline-block' }}>{letters(firstWord + ' ', 0.08)}</span>
+						{letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045)}
+					</h1>
+					<div ref={portRef} className="hrh-port">
+						<img src={portrait} alt={portraitAlt} width={480} height={600} draggable={false} />
+					</div>
+					<div ref={l2Ref} className="hrh-line" aria-hidden="true">{letters(name, 0.3)}</div>
+				</div>
 				<div ref={viewRef} className="hrh-view">
 					<div className="hrh-scene">
-						<h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + ' ' + name}>
-							<span data-lead="" style={{ display: 'inline-block' }}>{letters(firstWord + ' ', 0.08)}</span>
-							{letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045)}
-						</h1>
-						<div ref={portRef} className="hrh-port">
-							<img src={portrait} alt={portraitAlt} width={480} height={600} draggable={false} />
-						</div>
-						<div ref={l2Ref} className="hrh-line" aria-hidden="true">{letters(name, 0.3)}</div>
 						<div ref={groupRef} className="hrh-group" aria-hidden="true" style={{ visibility: 'hidden' }}>
 							<div ref={screwRef} className="hrh-screw">
 								{ribbon.flatMap((pr, i) =>
