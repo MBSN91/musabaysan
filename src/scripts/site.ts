@@ -562,7 +562,9 @@ if (!motion) {
 			const ticks = $$('.secbar__tick', bar);
 			// ScrollSmoother moves the page with a transform, which stops position: sticky; pin instead.
 			// A section that pins itself (the timeline) already carries its bar.
-			if (smoother) bar.classList.add('secbar--pinned');
+			// Without the smoother (touch screens) the bar is sticky, except in a section that pins itself: when that
+			// pin lets go, a sticky bar slides down to the section's foot and covered the last timeline step.
+			if (smoother || spacer) bar.classList.add('secbar--pinned');
 			if (smoother && !spacer && !bar.closest('.end')) {
 				ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => `bottom top+=${bar.offsetHeight}`, pin: bar, pinSpacing: false, refreshPriority: -1 });
 			}
