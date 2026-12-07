@@ -75,7 +75,7 @@ export const home: Home = {
 	about: {
 		bar: { label: 'Profile', meta: 'Breda, the Netherlands' },
 		title: 'About',
-		portrait: { img: '/img/musa.webp', alt: 'Musa Baysan in a white T-shirt, outdoors in evening sun', w: 900, h: 900 },
+		portrait: { img: '/img/musa-portrait.webp', alt: 'Musa Baysan, black-and-white portrait', w: 1086, h: 1448 },
 		paragraphs: [
 			'I studied Communication & Multimedia Design and started as a digital designer. From 2014 I ran my own studio, doing research, UX and UI for small businesses. Since 2021 I have been at adidas, where I design the app store employees work with every day.',
 			'I work close to the code. I prototype in it, and I build my own products, like ATHLIQ, from the first sketch to release.',

@@ -262,7 +262,7 @@ html.motion .arc__steps p { margin-top: 20px; max-width: 24em; font-size: clamp(
 /* ---------- about ---------- */
 .about { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; padding: 0 var(--m) var(--section); }
 .about__portrait { grid-column: 1 / 6; overflow: hidden; border-radius: 18px; }
-.about__portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 80%; }
+.about__portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; }
 .about__letter { grid-column: 7 / 13; }
 .about__letter h2 { font-size: var(--h2); margin-bottom: 36px; }
 .about__letter p { font-size: var(--lead); line-height: 1.5; max-width: 40ch; }
