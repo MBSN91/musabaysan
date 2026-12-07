@@ -366,8 +366,12 @@ if (!motion) {
 			const marks = $$('[data-arc-mark]', arc);
 			const stepEls = $$('[data-arc-step]', arc);
 			const n = stepEls.length;
-			const spacing = 22;
-			const per = () => innerHeight * 0.55;
+			const spacing = parseFloat(getComputedStyle(arc).getPropertyValue('--spacing')) || 20; // same angle as the CSS marks
+			const per = () => innerHeight * 0.7;
+			// the stage fills the screen under the section title while pinned
+			const fit = () => { arc.style.height = ''; arc.style.height = Math.max(360, innerHeight - (arc.offsetTop - (arc.closest('section') as HTMLElement).offsetTop) - 24) + 'px'; };
+			fit();
+			ScrollTrigger.addEventListener('refreshInit', fit);
 			let active = -1;
 			const state = { p: 0 };
 			const paint = () => {
@@ -390,10 +394,14 @@ if (!motion) {
 				marks.forEach((m, i) => m.classList.toggle('is-on', i === active));
 			};
 			paint();
-			const st = ScrollTrigger.create({
-				trigger: arc.closest('section'), start: 'top top', end: () => `+=${per() * (n - 1)}`, pin: true, invalidateOnRefresh: true,
-				onUpdate: (self) => gsap.to(state, { p: self.progress * (n - 1), duration: 0.5, ease: 'power3.out', overwrite: true, onUpdate: paint }),
-			});
+			// One scrubbed tween (no new tween per scroll event, which stuttered under ScrollSmoother), and the
+			// scroll settles on a step, like the original's snap points.
+			const tl = gsap.timeline({ scrollTrigger: {
+				trigger: arc.closest('section'), start: 'top top', end: () => `+=${per() * (n - 1)}`, pin: true, scrub: 0.4, invalidateOnRefresh: true,
+				snap: { snapTo: 1 / Math.max(1, n - 1), inertia: false, duration: { min: 0.2, max: 0.6 }, delay: 0.12, ease: 'power2.inOut' },
+			} });
+			tl.to(state, { p: n - 1, ease: 'none', duration: 1, onUpdate: paint });
+			const st = tl.scrollTrigger!;
 			$$<HTMLButtonElement>('[data-arc-go]', arc).forEach((btn) => btn.addEventListener('click', () => {
 				const y = st.start + (Number(btn.dataset.arcGo) / Math.max(1, n - 1)) * (st.end - st.start) + 1;
 				if (smoother) smoother.scrollTo(y, true); else window.scrollTo({ top: y, behavior: 'smooth' });
