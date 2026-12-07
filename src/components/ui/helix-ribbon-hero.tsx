@@ -47,6 +47,12 @@ export interface HelixRibbonHeroProps {
 	headBase?: number;
 	/** Gap between the two lines, in cap heights. */
 	lineGap?: number;
+	/**
+	 * A cut-out of the person standing in the helix: the ribbon spins around them and their lenses
+	 * reflect the work. Replaces the small portrait beside the headline. ratio = height / width;
+	 * lenses are ellipses in fractions of the image.
+	 */
+	figure?: { src: string; srcSet?: string; alt: string; ratio: number; lenses?: { cx: number; cy: number; rx: number; ry: number }[] };
 	className?: string;
 }
 
@@ -102,6 +108,16 @@ const CSS = [
 	'.hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.16,1,.3,1) both}',
 	'.hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.16,1,.3,1) .32s both}',
 	'.hrh-port img{width:100%;height:100%;object-fit:cover}',
+	'@media (min-width:720px){.hrh-root[data-figure] .hrh-bio{max-width:23em}}',
+	'.hrh-me{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none}',
+	'.hrh-me-in{position:absolute;inset:0}',
+	'.hrh-me img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}',
+	'.hrh-root[data-ready=true] .hrh-me-in{animation:hrh-me 1.1s cubic-bezier(.16,1,.3,1) .25s both}',
+	'@keyframes hrh-me{from{transform:translateY(24%);filter:blur(10px);opacity:0}to{transform:none;filter:blur(0);opacity:1}}',
+	'.hrh-lens{position:absolute;overflow:hidden;border-radius:50%;mix-blend-mode:screen;opacity:0}',
+	'.hrh-glare{position:absolute;inset:0;border-radius:50%;background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.35),transparent 45%)}',
+	'.hrh-lens-strip{position:absolute;left:0;top:12%;height:76%;display:flex;gap:6%;width:400%;filter:saturate(.7) brightness(.9) blur(.4px)}',
+	'.hrh-lens-strip img{height:100%;width:auto;aspect-ratio:3/2;border-radius:6%;object-fit:cover}',
 	'.hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}',
 	'.hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}',
 	'.hrh-bio{margin:0;max-width:30em;font-size:var(--lead,clamp(16px,1.3vw,20px));font-weight:500;line-height:1.45;color:var(--soft,#a6a6a6)}',
@@ -121,7 +137,7 @@ const CSS = [
 	'@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
 	'@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
 	'@media (max-width:719px){.hrh-foot{flex-direction:column;align-items:flex-start}.hrh-hint{display:none}.hrh-cap{flex-direction:column;gap:6px;padding-top:10px;font-size:11px;line-height:1.1}}',
-	'@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}',
+	'@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-me-in,.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}',
 ].join('\n');
 
 const px = (v: number) => v.toFixed(2) + 'px';
@@ -147,6 +163,7 @@ export default function HelixRibbonHero({
 	headCap = 0.7,
 	headBase = 0.82,
 	lineGap = 0.34,
+	figure,
 	className,
 }: HelixRibbonHeroProps) {
 	const rootRef = React.useRef<HTMLElement | null>(null);
@@ -158,6 +175,7 @@ export default function HelixRibbonHero({
 	const l2Ref = React.useRef<HTMLDivElement | null>(null);
 	const portRef = React.useRef<HTMLDivElement | null>(null);
 	const countRef = React.useRef<HTMLDivElement | null>(null);
+	const meRef = React.useRef<HTMLDivElement | null>(null);
 	const footRef = React.useRef<HTMLDivElement | null>(null);
 	const gridRef = React.useRef<HTMLDivElement | null>(null);
 	const ribbon = projects.slice(0, 12).reverse();
@@ -184,7 +202,7 @@ export default function HelixRibbonHero({
 		const cards = Array.from(grid.children) as HTMLElement[];
 		const n = ribbon.length;
 		const S = HELIX.slices;
-		const L = { W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0 };
+		const L = { me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0 };
 
 		const layout = () => {
 			const W = stage.clientWidth, H = stage.clientHeight;
@@ -225,13 +243,23 @@ export default function HelixRibbonHero({
 			const cap = headCap, base = headBase;
 			const lead1 = l1.querySelector('[data-lead]') as HTMLElement | null;
 			const o2 = lead1 ? lead1.offsetWidth / 100 : 0.5;
-			const pw = cap * 0.8, gap = 0.06, lg = cap * lineGap;
+			const me = meRef.current;
+			const pw = me ? 0 : cap * 0.8, gap = me ? 0 : 0.06, lg = cap * lineGap;
 			const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100);
 			const bh = cap * 2 + lg;
-			const f = Math.min(((mobile ? 0.9 : 0.8) * W) / bw, ((mobile ? 0.36 : 0.47) * H) / bh);
+			const f = Math.min(((mobile ? 0.9 : 0.8) * W) / bw, ((me ? (mobile ? 0.22 : 0.3) : mobile ? 0.36 : 0.47) * H) / bh);
 			const capH = cap * f;
 			const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015);
-			const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2;
+			const topY = me ? -H / 2 + H * (mobile ? 0.13 : 0.11) : H * (mobile ? -0.08 : -0.06) - (bh * f) / 2;
+			if (me && figure) {
+				// the figure stands on the helix axis (depth -R), so it is sized up by what the perspective takes away
+				const k = (L.persp + L.R) / L.persp;
+				const hS = H * (mobile ? 0.5 : 0.66), wS = hS / figure.ratio;
+				// desktop: right of the bio; phone: centred, the bio moves up under the headline
+				const cx = mobile ? 0 : W * 0.1;
+				L.me = { k, w: wS * k, h: hS * k, x: cx * k - (wS * k) / 2, y: (H / 2 + hS * 0.03 - hS) * k };
+				me.style.width = px(L.me.w); me.style.height = px(L.me.h);
+			}
 			const place = (el: HTMLElement, x: number, capTop: number) => {
 				el.style.fontSize = px(f / s);
 				el.dataset.x = String(x / s);
@@ -247,6 +275,9 @@ export default function HelixRibbonHero({
 			const baseline2 = topY + capH * 2 + lg * f;
 			countEl.style.left = px(W / 2 + left);
 			countEl.style.top = px(H / 2 + baseline2 + (mobile ? 22 : f * 0.3) - (mobile ? 0 : chh * 0));
+			const bioEl = foot.querySelector<HTMLElement>('.hrh-bio');
+			// (top, not transform: the bio's fade-in animation owns its transform)
+			if (bioEl) { bioEl.style.position = 'relative'; bioEl.style.top = '0px'; bioEl.style.top = me && mobile ? px(H / 2 + baseline2 + 22 + chh + 20 - (foot.offsetTop + bioEl.offsetTop)) : ''; }
 			// grid
 			const cols = mobile ? 2 : 3;
 			const gx = mobile ? 12 : Math.round(g * 0.6);
@@ -295,6 +326,21 @@ export default function HelixRibbonHero({
 			countEl.style.transform = 'translateX(' + px(-cT * 30) + ')';
 
 			const hx = helix(p);
+			const me = meRef.current;
+			if (me) {
+				const zoom = calm ? 1 : 1 + 0.07 * easeInOut(seg(p, 0, 0.5));
+				const sink = calm ? 0 : easeInOut(seg(p, 0.36, 0.52));
+				me.style.transform = 'translate3d(' + px(L.me.x) + ',' + px(L.me.y + sink * L.me.h * 1.05) + ',' + px(-L.R) + ') scale(' + zoom.toFixed(4) + ')';
+				me.style.opacity = calm ? String(out) : String(1 - seg(p, 0.44, 0.52));
+				me.style.visibility = (calm ? out <= 0 : p >= 0.52) ? 'hidden' : '';
+				// the lenses catch the ribbon while it passes
+				const glow = calm ? 0 : Math.sin(Math.PI * clamp01(hx.t)) ;
+				me.querySelectorAll<HTMLElement>('.hrh-lens').forEach((lens) => {
+					lens.style.opacity = (0.1 + 0.45 * glow).toFixed(3);
+					const strip = lens.firstElementChild as HTMLElement;
+					strip.style.transform = 'translate3d(' + (-((hx.spin / (Math.PI * 2)) * 50) % 50).toFixed(3) + '%,0,0) scaleX(-1)';
+				});
+			}
 			if (calm || hx.t <= 0 || hx.t >= 1) group.style.visibility = 'hidden';
 			else {
 				group.style.visibility = 'visible';
@@ -416,7 +462,7 @@ export default function HelixRibbonHero({
 	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-head': headFont, '--hrh-body': bodyFont } as React.CSSProperties;
 
 	return (
-		<section ref={rootRef} className={'hrh-root' + (className ? ' ' + className : '')} style={{ height: 'calc(' + height + ' * ' + (screens + 1) + ')', ...vars }} aria-label={greeting + ' ' + name}>
+		<section ref={rootRef} className={'hrh-root' + (className ? ' ' + className : '')} data-figure={figure ? '' : undefined} style={{ height: 'calc(' + height + ' * ' + (screens + 1) + ')', ...vars }} aria-label={greeting + ' ' + name}>
 			<style>{CSS}</style>
 			{/* nav target "Work": scrolling here lands the story on its closing grid */}
 			<span id="work" aria-hidden="true" style={{ position: 'absolute', left: 0, bottom: height, width: 1, height: 1 }} />
@@ -427,7 +473,7 @@ export default function HelixRibbonHero({
 						<span data-lead="" style={{ display: 'inline-block' }}>{letters(firstWord + ' ', 0.08)}</span>
 						{letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045)}
 					</h1>
-					<div ref={portRef} className="hrh-port">
+					<div ref={portRef} className="hrh-port" style={figure ? { display: 'none' } : undefined}>
 						<img src={portrait} alt={portraitAlt} width={480} height={600} draggable={false} />
 					</div>
 					<div ref={l2Ref} className="hrh-line" aria-hidden="true">{letters(name, 0.3)}</div>
@@ -443,6 +489,21 @@ export default function HelixRibbonHero({
 								)}
 							</div>
 						</div>
+						{figure && (
+							<div ref={meRef} className="hrh-me">
+								<div className="hrh-me-in">
+									<img src={figure.src} srcSet={figure.srcSet} sizes="(max-width: 719px) 640px, 66vh" alt={figure.alt} draggable={false} />
+									{(figure.lenses ?? []).map((l, i) => (
+										<div key={i} className="hrh-lens" aria-hidden="true" style={{ left: (l.cx - l.rx) * 100 + '%', top: (l.cy - l.ry) * 100 + '%', width: l.rx * 200 + '%', height: l.ry * 200 + '%' }}>
+											<div className="hrh-lens-strip">
+												{[...tiles, ...tiles].map((pr, j) => <img key={j} src={pr.src} alt="" loading="lazy" />)}
+											</div>
+											<div className="hrh-glare" />
+										</div>
+									))}
+								</div>
+							</div>
+						)}
 					</div>
 				</div>
 
