@@ -171,6 +171,10 @@ export default function HelixRibbonHero({
 	const viewRef = React.useRef<HTMLDivElement | null>(null);
 	const groupRef = React.useRef<HTMLDivElement | null>(null);
 	const screwRef = React.useRef<HTMLDivElement | null>(null);
+	// with a figure the ribbon is drawn twice: the half behind the figure and the half in front of it
+	const viewBackRef = React.useRef<HTMLDivElement | null>(null);
+	const groupBackRef = React.useRef<HTMLDivElement | null>(null);
+	const screwBackRef = React.useRef<HTMLDivElement | null>(null);
 	const l1Ref = React.useRef<HTMLDivElement | null>(null);
 	const l2Ref = React.useRef<HTMLDivElement | null>(null);
 	const portRef = React.useRef<HTMLDivElement | null>(null);
@@ -199,10 +203,17 @@ export default function HelixRibbonHero({
 		const l1 = l1Ref.current, l2 = l2Ref.current, port = portRef.current, countEl = countRef.current, foot = footRef.current, grid = gridRef.current;
 		if (!ready || !root || !stage || !view || !group || !screw || !l1 || !l2 || !port || !countEl || !foot || !grid) return;
 		const slices = Array.from(screw.children) as HTMLDivElement[];
+		const viewB = viewBackRef.current, groupB = groupBackRef.current, screwB = screwBackRef.current;
+		const slicesB = screwB ? (Array.from(screwB.children) as HTMLDivElement[]) : [];
+		const twin = slicesB.length === slices.length && !!groupB && !!viewB;
+		const views = twin ? [view, viewB!] : [view];
+		const groups = twin ? [group, groupB!] : [group];
+		const screws = twin ? [screw, screwB!] : [screw];
+		const side = new Int8Array(slices.length); // 1 = this slice is drawn in front of the figure
 		const cards = Array.from(grid.children) as HTMLElement[];
 		const n = ribbon.length;
 		const S = HELIX.slices;
-		const L = { me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0 };
+		const L = { axis: -1e9, me: { k: 1, w: 0, h: 0, x: 0, y: 0 }, W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0 };
 
 		const layout = () => {
 			const W = stage.clientWidth, H = stage.clientHeight;
@@ -218,7 +229,7 @@ export default function HelixRibbonHero({
 			L.R = L.cw / L.dTheta;
 			L.pitch = L.ch * HELIX.pitch;
 			L.persp = U * 1.05;
-			view.style.perspective = px(L.persp);
+			views.forEach((v) => (v.style.perspective = px(L.persp)));
 			const sw = 2 * L.R * Math.sin(L.dTheta / S / 2);
 			const dy = (L.pitch * (L.dTheta / S)) / (Math.PI * 2);
 			const skew = (Math.atan2(dy, sw) * 180) / Math.PI;
@@ -228,13 +239,15 @@ export default function HelixRibbonHero({
 				const j = Math.floor(k / 2) % S;
 				const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S);
 				const y = -(L.pitch * a) / (Math.PI * 2);
-				const el = slices[k];
+				for (const el of twin ? [slices[k], slicesB[k]] : [slices[k]]) {
 				el.style.width = px(sw + 2);
 				el.style.height = px(L.ch);
 				el.style.backgroundSize = px(sw * S) + ' ' + px(L.ch);
 				el.style.backgroundPosition = px(1 - (back ? S - 1 - j : j) * sw) + ' 0px';
 				el.style.transform = 'rotateY(' + ((a * 180) / Math.PI).toFixed(3) + 'deg) translate3d(' + px(-sw / 2 - 1) + ',' + px(y - L.ch / 2 + dy / 2) + ',' + px(L.R) + ') skewY(' + (-skew).toFixed(3) + 'deg)' + (back ? ' translateX(' + px(sw + 2) + ') rotateY(180deg)' : '');
+				}
 			}
+			side.fill(-1);
 			// headline, measured at 100px and fitted; enlarged by what the perspective takes away
 			L.zHead = 0;
 			const s = L.persp / (L.persp - L.zHead);
@@ -256,6 +269,7 @@ export default function HelixRibbonHero({
 				const hS = H * (mobile ? 0.5 : 0.66), wS = hS / figure.ratio;
 				// desktop: right of the bio; phone: centred, the bio moves up under the headline
 				const cx = mobile ? 0 : W * 0.1;
+				L.axis = cx;
 				L.me = { k, w: wS, h: hS, x: W / 2 + cx - wS / 2, y: H + hS * 0.03 - hS };
 				me.style.width = px(L.me.w); me.style.height = px(L.me.h);
 			}
@@ -340,17 +354,35 @@ export default function HelixRibbonHero({
 					strip.style.transform = 'translate3d(' + (-((hx.spin / (Math.PI * 2)) * 50) % 50).toFixed(3) + '%,0,0) scaleX(-1)';
 				});
 			}
-			if (calm || hx.t <= 0 || hx.t >= 1) group.style.visibility = 'hidden';
+			if (calm || hx.t <= 0 || hx.t >= 1) groups.forEach((gr) => (gr.style.visibility = 'hidden'));
 			else {
-				group.style.visibility = 'visible';
+				groups.forEach((gr) => (gr.style.visibility = 'visible'));
 				const span = (L.pitch * ((n - 1) * L.dTheta)) / (Math.PI * 2);
 				const reach = H / 2 + span / 2 + L.ch * 1.6;
 				const rise = reach - hx.rise * 2 * reach;
 				const phi = hx.spin;
 				const screwY = -(L.pitch * phi) / (Math.PI * 2);
 				const centre = -(span / 2) + screwY;
-				group.style.transform = 'translate3d(' + px(-W * 0.04) + ',' + px(rise - centre) + ',' + px(-L.R) + ') rotateZ(' + HELIX.tiltZ + 'deg) rotateX(' + HELIX.tiltX + 'deg)';
-				screw.style.transform = 'rotateY(' + ((phi * 180) / Math.PI).toFixed(3) + 'deg) translateY(' + px(screwY) + ')';
+				// with a figure the helix turns around them (its axis runs through the figure)
+				const ax = L.axis > -1e8 ? L.axis : -W * 0.04;
+				const gt = 'translate3d(' + px(ax) + ',' + px(rise - centre) + ',' + px(-L.R) + ') rotateZ(' + HELIX.tiltZ + 'deg) rotateX(' + HELIX.tiltX + 'deg)';
+				const stf = 'rotateY(' + ((phi * 180) / Math.PI).toFixed(3) + 'deg) translateY(' + px(screwY) + ')';
+				groups.forEach((gr) => (gr.style.transform = gt));
+				screws.forEach((sc) => (sc.style.transform = stf));
+				// Each slice has a face (even k) and an inside (odd k). The near half of the helix shows faces, the
+				// far half insides; hidden here by hand because WebKit does not always honour backface-visibility.
+				// With a figure, the near half goes in the copy in front of it, the far half in the copy behind.
+				for (let k = 0; k < slices.length; k++) {
+					const i = Math.floor(k / (2 * S));
+					const j = Math.floor(k / 2) % S;
+					const near = Math.cos(i * L.dTheta + (j + 0.5) * (L.dTheta / S) + phi) > 0 ? 1 : 0;
+					if (near !== side[k]) {
+						side[k] = near;
+						const shown = near === (k % 2 ? 0 : 1);
+						slices[k].style.visibility = shown && (near || !twin) ? '' : 'hidden';
+						if (twin) slicesB[k].style.visibility = shown && !near ? '' : 'hidden';
+					}
+				}
 				for (let k = 0; k < slices.length; k++) {
 					const i = Math.floor(k / (2 * S));
 					const j = Math.floor(k / 2) % S;
@@ -358,7 +390,7 @@ export default function HelixRibbonHero({
 					const c = k % 2 ? -Math.cos(a) : Math.cos(a);
 					if (c < -0.05) continue;
 					const b = 0.55 + 0.45 * Math.max(0, c);
-					if (force || Math.abs(b - shade[k]) > 0.015) { shade[k] = b; slices[k].style.filter = 'brightness(' + b.toFixed(3) + ')'; }
+					if (force || Math.abs(b - shade[k]) > 0.015) { shade[k] = b; slices[k].style.filter = 'brightness(' + b.toFixed(3) + ')'; if (twin) slicesB[k].style.filter = slices[k].style.filter; }
 				}
 			}
 
@@ -460,6 +492,23 @@ export default function HelixRibbonHero({
 	const restWords = greeting.slice(firstWord.length);
 	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-head': headFont, '--hrh-body': bodyFont } as React.CSSProperties;
 
+	type DivRef = React.MutableRefObject<HTMLDivElement | null>;
+	const helixView = (vRef: DivRef, gRef: DivRef, sRef: DivRef) => (
+		<div ref={vRef} className="hrh-view">
+			<div className="hrh-scene">
+				<div ref={gRef} className="hrh-group" aria-hidden="true" style={{ visibility: 'hidden' }}>
+					<div ref={sRef} className="hrh-screw">
+						{ribbon.flatMap((pr, i) =>
+							Array.from({ length: HELIX.slices * 2 }, (_, j) => (
+								<div key={i + '-' + j} className="hrh-slice" style={{ backgroundImage: 'url(' + JSON.stringify(pr.src) + ')' }} />
+							)),
+						)}
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+
 	return (
 		<section ref={rootRef} className={'hrh-root' + (className ? ' ' + className : '')} data-figure={figure ? '' : undefined} style={{ height: 'calc(' + height + ' * ' + (screens + 1) + ')', ...vars }} aria-label={greeting + ' ' + name}>
 			<style>{CSS}</style>
@@ -477,7 +526,9 @@ export default function HelixRibbonHero({
 					</div>
 					<div ref={l2Ref} className="hrh-line" aria-hidden="true">{letters(name, 0.3)}</div>
 				</div>
-				{/* flat, behind the ribbon: WebKit paints 3D-placed layers at their unprojected size */}
+				{/* the figure is a flat layer between two copies of the ribbon (back half, front half), so the cases
+				    turn around it; flat because WebKit paints 3D-placed layers at their unprojected size */}
+				{figure && helixView(viewBackRef, groupBackRef, screwBackRef)}
 				{figure && (
 					<div ref={meRef} className="hrh-me">
 						<div className="hrh-me-in">
@@ -493,19 +544,7 @@ export default function HelixRibbonHero({
 						</div>
 					</div>
 				)}
-				<div ref={viewRef} className="hrh-view">
-					<div className="hrh-scene">
-						<div ref={groupRef} className="hrh-group" aria-hidden="true" style={{ visibility: 'hidden' }}>
-							<div ref={screwRef} className="hrh-screw">
-								{ribbon.flatMap((pr, i) =>
-									Array.from({ length: HELIX.slices * 2 }, (_, j) => (
-										<div key={i + '-' + j} className="hrh-slice" style={{ backgroundImage: 'url(' + JSON.stringify(pr.src) + ')' }} />
-									)),
-								)}
-							</div>
-						</div>
-					</div>
-				</div>
+				{helixView(viewRef, groupRef, screwRef)}
 
 				{count && (
 					<div ref={countRef} className="hrh-count"><span className="hrh-fade" style={{ display: 'block' }}>{count}</span></div>
