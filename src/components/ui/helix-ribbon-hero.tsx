@@ -1,0 +1,465 @@
+/**
+ * HelixRibbonHero, adapted for musabaysan.nl (from Kedhar's 21st.dev component, 3 Dec 2026).
+ * Preview-only test (src/pages/lab/helix.astro); the live hero stays as it is until Musa picks it.
+ *
+ * The headline lands letter by letter beside a small portrait. Scrolling pulls the two lines apart while
+ * a ribbon of real work, bent around a helix, rises through the screen. When it has gone, the six cases
+ * drop into a captioned grid, and each card opens its case.
+ *
+ * Changes against the original: the site's tokens instead of the red field and Anton/Inter Tight (black
+ * ground, white ink, lime accent, Russo One for the headline, Tomorrow for the rest, both self-hosted, no
+ * Google Fonts); the headline metrics come from props (measured for Russo One), not Anton's; mixed-case
+ * lines get room for descenders; no own nav (the site bar sits above the stage); grid cards are links once
+ * they have landed, with a note in place of the counter for cases that are not open.
+ */
+import * as React from 'react';
+
+export type HelixProject = {
+	/** Image, 3:2. */
+	src: string;
+	title: string;
+	/** Opens the case. Leave out for a card that is not a link (coming soon). */
+	href?: string;
+	/** Shown right of the caption instead of the counter (e.g. "Coming soon", "Private case"). */
+	note?: string;
+};
+
+export interface HelixRibbonHeroProps {
+	height?: string;
+	screens?: number;
+	greeting: string;
+	name: string;
+	portrait: string;
+	portraitAlt: string;
+	/** Up to twelve ride the ribbon; the first six fill the closing grid. */
+	projects: HelixProject[];
+	count?: string;
+	bio?: string;
+	cta?: { label: string; href: string };
+	scrollHint?: string;
+	background?: string;
+	foreground?: string;
+	accent?: string;
+	headFont?: string;
+	bodyFont?: string;
+	/** Cap height and baseline (line-height 1 box) of headFont, as fractions of the font size. */
+	headCap?: number;
+	headBase?: number;
+	/** Gap between the two lines, in cap heights. */
+	lineGap?: number;
+	className?: string;
+}
+
+// #region motion
+export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+export const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+export const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+
+export const PHASE = {
+	bio: [0, 0.06],
+	split: [0.08, 0.36],
+	helix: [0.02, 0.62],
+	grid: [0.53, 0.63],
+	gridStagger: 0.026,
+	gridScroll: [0.8, 1],
+	calmOut: [0.04, 0.2],
+	calmIn: [0.42, 0.58],
+};
+export const HELIX = { perTurn: 7, slices: 4, pitch: 1.34, tiltZ: -17, tiltX: -9 };
+
+export function headline(p: number) {
+	const t = easeInOut(seg(p, PHASE.split[0], PHASE.split[1]));
+	return { l1: t, l2: -t, gone: t >= 1 };
+}
+export function helix(p: number) {
+	const t = seg(p, PHASE.helix[0], PHASE.helix[1]);
+	return { rise: easeSine(t) * 0.35 + t * 0.65, spin: -0.85 * Math.PI + t * 2.1 * Math.PI, t };
+}
+export function gridCard(p: number, i: number) {
+	const a = PHASE.grid[0] + i * PHASE.gridStagger;
+	return easeOut(seg(p, a, a + (PHASE.grid[1] - PHASE.grid[0])));
+}
+export function gridScroll(p: number) {
+	return easeInOut(seg(p, PHASE.gridScroll[0], PHASE.gridScroll[1]));
+}
+// #endregion
+
+const CSS = [
+	'.hrh-root{position:relative;width:100%;isolation:isolate}',
+	'.hrh-root img{max-width:none;display:block}',
+	'.hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:var(--m,clamp(16px,2.2vw,32px));font-family:var(--hrh-body)}',
+	'.hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}',
+	'.hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}',
+	'.hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}',
+	'.hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}',
+	'.hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--hrh-head);font-weight:400;line-height:1;letter-spacing:-0.015em}',
+	'.hrh-ch{display:inline-block}',
+	'.hrh-port{position:absolute;left:0;top:0;overflow:hidden;border-radius:12px;background:#131313}',
+	'.hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}',
+	'.hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.16,1,.3,1) both}',
+	'.hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.16,1,.3,1) .32s both}',
+	'.hrh-port img{width:100%;height:100%;object-fit:cover}',
+	'.hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}',
+	'.hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}',
+	'.hrh-bio{margin:0;max-width:30em;font-size:var(--lead,clamp(16px,1.3vw,20px));font-weight:500;line-height:1.45;color:var(--soft,#a6a6a6)}',
+	'.hrh-end{display:flex;align-items:center;gap:28px}',
+	'.hrh-hint{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--soft,#a6a6a6)}',
+	'.hrh-cta{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:999px;background:var(--hrh-ac);color:#000;font-weight:600;text-decoration:none;white-space:nowrap}',
+	'.hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hrh-ac)}',
+	'.hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}',
+	'.hrh-card{position:absolute;left:0;top:0;opacity:0;visibility:hidden;color:inherit;text-decoration:none}',
+	'.hrh-card-img{position:relative;overflow:hidden;border-radius:12px;background:#131313}',
+	'.hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.16,1,.3,1)}',
+	'.hrh-cap{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1}',
+	'.hrh-cap span:last-child{color:var(--hrh-ac)}',
+	'a.hrh-card:focus-visible{outline:2px solid var(--hrh-ac);outline-offset:6px;border-radius:12px}',
+	'@media (hover:hover) and (pointer:fine){a.hrh-card:hover .hrh-card-img img{transform:scale(1.04)}a.hrh-card:hover .hrh-cap span:first-child{text-decoration:underline;text-underline-offset:.2em}}',
+	'@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}',
+	'@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
+	'@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
+	'@media (max-width:719px){.hrh-foot{flex-direction:column;align-items:flex-start}.hrh-hint{display:none}.hrh-cap{flex-direction:column;gap:6px;padding-top:10px;font-size:11px;line-height:1.1}}',
+	'@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}',
+].join('\n');
+
+const px = (v: number) => v.toFixed(2) + 'px';
+const prefersReduced = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export default function HelixRibbonHero({
+	height = '100svh',
+	screens = 5,
+	greeting,
+	name,
+	portrait,
+	portraitAlt,
+	projects,
+	count,
+	bio,
+	cta,
+	scrollHint = 'Scroll',
+	background = '#000000',
+	foreground = '#FFFFFF',
+	accent = '#E1FB15',
+	headFont = '"Russo One", "Tomorrow", system-ui, sans-serif',
+	bodyFont = '"Tomorrow", system-ui, sans-serif',
+	headCap = 0.7,
+	headBase = 0.82,
+	lineGap = 0.34,
+	className,
+}: HelixRibbonHeroProps) {
+	const rootRef = React.useRef<HTMLElement | null>(null);
+	const stageRef = React.useRef<HTMLDivElement | null>(null);
+	const viewRef = React.useRef<HTMLDivElement | null>(null);
+	const groupRef = React.useRef<HTMLDivElement | null>(null);
+	const screwRef = React.useRef<HTMLDivElement | null>(null);
+	const l1Ref = React.useRef<HTMLDivElement | null>(null);
+	const l2Ref = React.useRef<HTMLDivElement | null>(null);
+	const portRef = React.useRef<HTMLDivElement | null>(null);
+	const countRef = React.useRef<HTMLDivElement | null>(null);
+	const footRef = React.useRef<HTMLDivElement | null>(null);
+	const gridRef = React.useRef<HTMLDivElement | null>(null);
+	const ribbon = projects.slice(0, 12).reverse();
+	const tiles = projects.slice(0, 6);
+	const [ready, setReady] = React.useState(false);
+	const [reduced, setReduced] = React.useState(false);
+
+	React.useEffect(() => {
+		setReduced(prefersReduced());
+		let live = true;
+		const go = () => live && setReady(true);
+		const t = window.setTimeout(go, 2500);
+		const fonts = document.fonts;
+		if (fonts) Promise.all([fonts.load('400 100px ' + headFont), fonts.load('600 13px ' + bodyFont)]).catch(() => undefined).then(go);
+		else go();
+		return () => { live = false; window.clearTimeout(t); };
+	}, []);
+
+	React.useEffect(() => {
+		const root = rootRef.current, stage = stageRef.current, view = viewRef.current, group = groupRef.current, screw = screwRef.current;
+		const l1 = l1Ref.current, l2 = l2Ref.current, port = portRef.current, countEl = countRef.current, foot = footRef.current, grid = gridRef.current;
+		if (!ready || !root || !stage || !view || !group || !screw || !l1 || !l2 || !port || !countEl || !foot || !grid) return;
+		const slices = Array.from(screw.children) as HTMLDivElement[];
+		const cards = Array.from(grid.children) as HTMLElement[];
+		const n = ribbon.length;
+		const S = HELIX.slices;
+		const L = { W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0 };
+
+		const layout = () => {
+			const W = stage.clientWidth, H = stage.clientHeight;
+			if (!W || !H) return;
+			L.W = W; L.H = H;
+			const mobile = W < 720;
+			const g = parseFloat(getComputedStyle(foot).paddingLeft) || 24;
+			L.g = g;
+			// helix
+			const U = Math.max(Math.min(W, H * 1.6), H * 0.62);
+			L.cw = U * 0.4; L.ch = L.cw / 1.5;
+			L.dTheta = (Math.PI * 2) / HELIX.perTurn;
+			L.R = L.cw / L.dTheta;
+			L.pitch = L.ch * HELIX.pitch;
+			L.persp = U * 1.05;
+			view.style.perspective = px(L.persp);
+			const sw = 2 * L.R * Math.sin(L.dTheta / S / 2);
+			const dy = (L.pitch * (L.dTheta / S)) / (Math.PI * 2);
+			const skew = (Math.atan2(dy, sw) * 180) / Math.PI;
+			for (let k = 0; k < slices.length; k++) {
+				const back = k % 2;
+				const i = Math.floor(k / (2 * S));
+				const j = Math.floor(k / 2) % S;
+				const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S);
+				const y = -(L.pitch * a) / (Math.PI * 2);
+				const el = slices[k];
+				el.style.width = px(sw + 2);
+				el.style.height = px(L.ch);
+				el.style.backgroundSize = px(sw * S) + ' ' + px(L.ch);
+				el.style.backgroundPosition = px(1 - (back ? S - 1 - j : j) * sw) + ' 0px';
+				el.style.transform = 'rotateY(' + ((a * 180) / Math.PI).toFixed(3) + 'deg) translate3d(' + px(-sw / 2 - 1) + ',' + px(y - L.ch / 2 + dy / 2) + ',' + px(L.R) + ') skewY(' + (-skew).toFixed(3) + 'deg)' + (back ? ' translateX(' + px(sw + 2) + ') rotateY(180deg)' : '');
+			}
+			// headline, measured at 100px and fitted; enlarged by what the perspective takes away
+			L.zHead = -L.R * 0.45;
+			const s = L.persp / (L.persp - L.zHead);
+			l1.style.fontSize = '100px'; l2.style.fontSize = '100px';
+			const w1 = l1.offsetWidth, w2 = l2.offsetWidth;
+			const cap = headCap, base = headBase;
+			const lead1 = l1.querySelector('[data-lead]') as HTMLElement | null;
+			const o2 = lead1 ? lead1.offsetWidth / 100 : 0.5;
+			const pw = cap * 0.8, gap = 0.06, lg = cap * lineGap;
+			const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100);
+			const bh = cap * 2 + lg;
+			const f = Math.min(((mobile ? 0.9 : 0.8) * W) / bw, ((mobile ? 0.36 : 0.47) * H) / bh);
+			const capH = cap * f;
+			const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015);
+			const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2;
+			const place = (el: HTMLElement, x: number, capTop: number) => {
+				el.style.fontSize = px(f / s);
+				el.dataset.x = String(x / s);
+				el.dataset.y = String((capTop - base * f + capH) / s);
+			};
+			place(l1, left, topY);
+			place(l2, left + o2 * f, topY + capH + lg * f);
+			port.style.width = px((pw * f) / s);
+			port.style.height = px(capH / s);
+			port.dataset.x = String((left + (w1 / 100 + gap) * f) / s);
+			port.dataset.y = String(topY / s);
+			const chh = countEl.offsetHeight;
+			const baseline2 = topY + capH * 2 + lg * f;
+			countEl.style.left = px(W / 2 + left);
+			countEl.style.top = px(H / 2 + baseline2 + (mobile ? 22 : f * 0.3) - (mobile ? 0 : chh * 0));
+			// grid
+			const cols = mobile ? 2 : 3;
+			const gx = mobile ? 12 : Math.round(g * 0.6);
+			const gy = mobile ? 22 : Math.round(g * 0.8);
+			L.cols = cols;
+			L.tw = (W - 2 * g - (cols - 1) * gx) / cols;
+			L.th = L.tw / 1.5;
+			const capRow = mobile ? 48 : 26;
+			const rows = Math.ceil(tiles.length / cols);
+			L.gridH = rows * (L.th + capRow) + (rows - 1) * gy;
+			L.top = mobile ? 16 : g * 0.6;
+			L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: Math.floor(i / cols) * (L.th + capRow + gy) }));
+			cards.forEach((c) => {
+				const img = c.firstElementChild as HTMLElement;
+				img.style.width = px(L.tw); img.style.height = px(L.th);
+				c.style.width = px(L.tw);
+			});
+			draw(true);
+		};
+
+		let cur = 0, goal = 0;
+		const shade = new Float32Array(slices.length).fill(-1);
+		const draw = (force?: boolean) => {
+			const p = cur;
+			const { W, H } = L;
+			if (!W) return;
+			const calm = reduced;
+			const hd = headline(p);
+			const out = calm ? 1 - seg(p, PHASE.calmOut[0], PHASE.calmOut[1]) : 1;
+			const shift = W * 0.95;
+			const z = L.zHead;
+			const s = L.persp / (L.persp - z);
+			const setHead = (el: HTMLElement, dx: number) => {
+				el.style.transform = 'translate3d(' + px(Number(el.dataset.x) + dx / s) + ',' + px(Number(el.dataset.y)) + ',' + px(z) + ')';
+				el.style.opacity = calm ? String(out) : hd.gone ? '0' : '1';
+			};
+			setHead(l1, calm ? 0 : hd.l1 * shift);
+			setHead(port, calm ? 0 : hd.l1 * shift);
+			setHead(l2, calm ? 0 : hd.l2 * shift);
+			const bioT = calm ? 1 - out : seg(p, PHASE.bio[0], PHASE.bio[1]);
+			foot.style.opacity = String(1 - bioT);
+			foot.style.transform = 'translateY(' + px(bioT * 40) + ')';
+			foot.style.visibility = bioT >= 1 ? 'hidden' : '';
+			const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08);
+			countEl.style.opacity = String(1 - cT);
+			countEl.style.transform = 'translateX(' + px(-cT * 30) + ')';
+
+			const hx = helix(p);
+			if (calm || hx.t <= 0 || hx.t >= 1) group.style.visibility = 'hidden';
+			else {
+				group.style.visibility = 'visible';
+				const span = (L.pitch * ((n - 1) * L.dTheta)) / (Math.PI * 2);
+				const reach = H / 2 + span / 2 + L.ch * 1.6;
+				const rise = reach - hx.rise * 2 * reach;
+				const phi = hx.spin;
+				const screwY = -(L.pitch * phi) / (Math.PI * 2);
+				const centre = -(span / 2) + screwY;
+				group.style.transform = 'translate3d(' + px(-W * 0.04) + ',' + px(rise - centre) + ',' + px(-L.R) + ') rotateZ(' + HELIX.tiltZ + 'deg) rotateX(' + HELIX.tiltX + 'deg)';
+				screw.style.transform = 'rotateY(' + ((phi * 180) / Math.PI).toFixed(3) + 'deg) translateY(' + px(screwY) + ')';
+				for (let k = 0; k < slices.length; k++) {
+					const i = Math.floor(k / (2 * S));
+					const j = Math.floor(k / 2) % S;
+					const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S) + phi;
+					const c = k % 2 ? -Math.cos(a) : Math.cos(a);
+					if (c < -0.05) continue;
+					const b = 0.55 + 0.45 * Math.max(0, c);
+					if (force || Math.abs(b - shade[k]) > 0.015) { shade[k] = b; slices[k].style.filter = 'brightness(' + b.toFixed(3) + ')'; }
+				}
+			}
+
+			const scrollY = gridScroll(p);
+			const avail = H - L.top - L.g;
+			const landY = H * 0.4;
+			const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH;
+			const baseY = landY + (endY - landY) * scrollY;
+			for (let i = 0; i < cards.length; i++) {
+				const el = cards[i];
+				const slot = L.slot[i];
+				const t = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, i);
+				// a card is a link only once it has landed
+				el.style.pointerEvents = t >= 1 ? 'auto' : 'none';
+				el.tabIndex = t >= 1 ? 0 : -1;
+				if (t <= 0) { el.style.opacity = '0'; el.style.visibility = 'hidden'; continue; }
+				el.style.visibility = 'visible';
+				const img = el.firstElementChild as HTMLElement;
+				const capEl = el.lastElementChild as HTMLElement;
+				if (calm) {
+					el.style.opacity = String(t);
+					el.style.transform = 'translate(' + px(slot.x) + ',' + px(baseY + slot.y) + ')';
+					img.style.width = px(L.tw); img.style.height = px(L.th);
+					capEl.style.opacity = '1';
+					continue;
+				}
+				const k = 1 - t;
+				const grow = 1 + 0.4 * k;
+				const w = L.tw * grow, h = L.th * grow;
+				const row = Math.floor(i / L.cols), col = i % L.cols;
+				const sx = slot.x - (w - L.tw) / 2, sy = baseY + slot.y;
+				let fromX = sx, fromY = sy;
+				if (row > 0) fromY = H + h * 0.1;
+				else if (col === 0) fromX = -w * 1.05;
+				else if (col === L.cols - 1) fromX = W + w * 0.05;
+				else fromY = -h * 1.05;
+				img.style.width = px(w); img.style.height = px(h);
+				el.style.width = px(w);
+				el.style.opacity = String(Math.min(1, t * 3));
+				img.style.filter = k > 0.01 ? 'blur(' + (k * 7).toFixed(2) + 'px)' : '';
+				el.style.transform = 'translate(' + px(sx + (fromX - sx) * k) + ',' + px(sy + (fromY - sy) * k) + ') perspective(' + px(L.persp) + ') rotateX(' + (k * 16).toFixed(2) + 'deg)';
+				capEl.style.opacity = String(seg(t, 0.8, 1));
+			}
+		};
+
+		const target = () => {
+			const r = root.getBoundingClientRect();
+			const run = r.height - stage.offsetHeight;
+			return run > 0 ? clamp01(-r.top / run) : 0;
+		};
+		let raf = 0;
+		let last = performance.now();
+		let visible = true;
+		const tick = (now: number) => {
+			const dt = Math.min(64, now - last);
+			last = now;
+			goal = target();
+			if (reduced) cur = goal;
+			else {
+				cur += (goal - cur) * (1 - Math.exp(-dt / 110));
+				if (Math.abs(goal - cur) < 0.00005) cur = goal;
+			}
+			draw();
+			raf = visible ? requestAnimationFrame(tick) : 0;
+		};
+		const io = new IntersectionObserver((es) => {
+			visible = es[es.length - 1].isIntersecting;
+			if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+		});
+		io.observe(root);
+		const ro = new ResizeObserver(() => layout());
+		ro.observe(stage);
+		layout();
+		cur = target();
+		draw(true);
+		root.setAttribute('data-ready', 'true');
+		raf = requestAnimationFrame(tick);
+		return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+	}, [ready, reduced, greeting, name, ribbon.length, tiles.length]);
+
+	const letters = (text: string, delay0: number) =>
+		Array.from(text).map((c, i) => (
+			<span key={i} className="hrh-ch" style={{ animationDelay: delay0 + i * 0.045 + 's' }}>
+				{c === ' ' ? <span style={{ display: 'inline-block', width: '0.26em' }} /> : c}
+			</span>
+		));
+	const firstWord = greeting.split(' ')[0];
+	const restWords = greeting.slice(firstWord.length);
+	const vars = { '--hrh-bg': background, '--hrh-fg': foreground, '--hrh-ac': accent, '--hrh-head': headFont, '--hrh-body': bodyFont } as React.CSSProperties;
+
+	return (
+		<section ref={rootRef} className={'hrh-root' + (className ? ' ' + className : '')} style={{ height: 'calc(' + height + ' * ' + (screens + 1) + ')', ...vars }} aria-label={greeting + ' ' + name}>
+			<style>{CSS}</style>
+			<div ref={stageRef} className="hrh-stage" style={{ height, width: '100%' }}>
+				<div ref={viewRef} className="hrh-view">
+					<div className="hrh-scene">
+						<h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + ' ' + name}>
+							<span data-lead="" style={{ display: 'inline-block' }}>{letters(firstWord + ' ', 0.08)}</span>
+							{letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045)}
+						</h1>
+						<div ref={portRef} className="hrh-port">
+							<img src={portrait} alt={portraitAlt} width={480} height={600} draggable={false} />
+						</div>
+						<div ref={l2Ref} className="hrh-line" aria-hidden="true">{letters(name, 0.3)}</div>
+						<div ref={groupRef} className="hrh-group" aria-hidden="true" style={{ visibility: 'hidden' }}>
+							<div ref={screwRef} className="hrh-screw">
+								{ribbon.flatMap((pr, i) =>
+									Array.from({ length: HELIX.slices * 2 }, (_, j) => (
+										<div key={i + '-' + j} className="hrh-slice" style={{ backgroundImage: 'url(' + JSON.stringify(pr.src) + ')' }} />
+									)),
+								)}
+							</div>
+						</div>
+					</div>
+				</div>
+
+				{count && (
+					<div ref={countRef} className="hrh-count"><span className="hrh-fade" style={{ display: 'block' }}>{count}</span></div>
+				)}
+
+				<div ref={gridRef} className="hrh-grid">
+					{tiles.map((pr, i) => {
+						const inner = (
+							<>
+								<div className="hrh-card-img"><img src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} /></div>
+								<div className="hrh-cap" style={{ opacity: 0 }}>
+									<span>{pr.title}</span>
+									<span>{pr.note ?? i + 1 + '/' + tiles.length}</span>
+								</div>
+							</>
+						);
+						return pr.href ? (
+							<a key={i} className="hrh-card" href={pr.href} tabIndex={-1}>{inner}</a>
+						) : (
+							<div key={i} className="hrh-card" aria-label={pr.title + (pr.note ? ', ' + pr.note : '')}>{inner}</div>
+						);
+					})}
+				</div>
+
+				<div ref={footRef} className="hrh-foot">
+					{bio && <p className="hrh-bio hrh-fade">{bio}</p>}
+					<div className="hrh-end hrh-fade">
+						<span className="hrh-hint">{scrollHint}</span>
+						{cta && <a className="hrh-cta" href={cta.href}>{cta.label}</a>}
+					</div>
+				</div>
+			</div>
+		</section>
+	);
+}

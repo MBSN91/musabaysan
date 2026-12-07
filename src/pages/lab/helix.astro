@@ -1,0 +1,45 @@
+---
+// Preview-only test of the helix hero (Musa, 3 Dec 2026): the live hero stays as it is until he picks this.
+// Not linked, noindex. The closing grid is the way into the cases. Card images: public/lab/helix/
+// (the case covers at 3:2, plus the ATHLIQ and Websites cards drawn in the site's own fonts).
+// Remove src/pages/lab and public/lab before this goes to master if it is not picked.
+import Site from '../../layouts/Site.astro';
+import HelixRibbonHero from '../../components/ui/helix-ribbon-hero';
+import { home, contact } from '../../data/content';
+
+export const prerender = true;
+
+const I = '/lab/helix/';
+const projects = [
+	{ src: I + 'adidas-store-app.webp', title: 'adidas store app', href: '/work/adidas-store-app/', note: 'Private case' },
+	{ src: I + 'adiclub-in-stores.webp', title: 'adiClub in stores', href: '/work/adiclub-in-stores/', note: 'Private case' },
+	{ src: I + 'happy-italy-app.webp', title: 'Happy Italy app', href: '/work/happy-italy-app/' },
+	{ src: I + 'happy-italy-website.webp', title: 'Happy Italy website', href: '/work/happy-italy-website/' },
+	{ src: I + 'athliq.webp', title: 'ATHLIQ', note: 'Coming soon' },
+	{ src: I + 'websites.webp', title: 'Websites', href: '/#sites-title' },
+	{ src: I + 'r-glowtect.webp', title: 'Glowtect' },
+	{ src: I + 'r-happy-system.webp', title: 'Happy Italy design system' },
+	{ src: I + 'r-suits.webp', title: 'Made-to-measure suits' },
+	{ src: I + 'r-barbershop.webp', title: 'Barbershop Dongen' },
+	{ src: I + 'r-happy-web-menu.webp', title: 'Happy Italy menu' },
+	{ src: I + 'r-connecting.webp', title: 'Connecting People' },
+];
+---
+<Site title="Helix hero test · Musa Baysan" description="Preview-only test of a new hero." path="/lab/helix/" noindex>
+	<div data-no-smoother hidden></div>
+	<HelixRibbonHero
+		client:only="react"
+		greeting={home.hero.lines[0]}
+		name={home.hero.lines[1]}
+		portrait={home.about.portrait.img}
+		portraitAlt={home.about.portrait.alt}
+		projects={projects}
+		count="( 6 cases )"
+		bio={home.hero.lead}
+		cta={{ label: home.hero.cta, href: `mailto:${contact.email}` }}
+		scrollHint="Scroll to see the work"
+	/>
+	<section style="padding: 120px var(--m); text-align: center;">
+		<p style="color: var(--soft);">Test page, not linked from the site. The live home page is unchanged.</p>
+	</section>
+</Site>

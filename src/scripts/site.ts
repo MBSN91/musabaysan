@@ -108,7 +108,9 @@ window.addEventListener('pageshow', (e) => {
 });
 
 /* ---------- smooth scrolling ---------- */
-const smoother = motion
+// A page can opt out with a [data-no-smoother] element (the helix test pins with position: sticky,
+// which ScrollSmoother's transform would break; the helix smooths its own scroll).
+const smoother = motion && !document.querySelector('[data-no-smoother]')
 	? ScrollSmoother.create({ wrapper: '#smooth-wrapper', content: '#smooth-content', smooth: 1.1, effects: true, smoothTouch: false })
 	: null;
 
