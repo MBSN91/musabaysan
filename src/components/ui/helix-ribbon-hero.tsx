@@ -146,6 +146,7 @@ const CSS = [
 	'.hrh-card-img--locked img.hrh-dots{filter:grayscale(1) contrast(1.25) brightness(1.15);-webkit-mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));mask-image:radial-gradient(circle at center,#000 var(--hrh-r),transparent calc(var(--hrh-r) + .6px));-webkit-mask-size:7px 7px;mask-size:7px 7px;transition:opacity .45s cubic-bezier(.16,1,.3,1)}',
 	'.hrh-card-img--locked img.hrh-dots-sm{--hrh-r:1.15px}',
 	'.hrh-card-img--locked img.hrh-dots-lg{--hrh-r:2.1px;opacity:0}',
+	'.hrh-dotfx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;color:var(--hrh-ac)}',
 	'.hrh-lock{position:absolute;left:50%;top:50%;width:min(64px,24%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--hrh-ac);display:grid;place-items:center}',
 	'.hrh-lock svg{width:42%;height:42%;overflow:visible}',
 	'.hrh-lock path,.hrh-lock rect{fill:none;stroke:var(--on-hi,#000);stroke-width:2.4;stroke-linecap:round}',
@@ -219,6 +220,22 @@ export default function HelixRibbonHero({
 		if (fonts) Promise.all([fonts.load('400 100px ' + headFont), fonts.load('600 13px ' + bodyFont)]).catch(() => undefined).then(go);
 		else go();
 		return () => { live = false; window.clearTimeout(t); };
+	}, []);
+
+	// locked cards: the halftone answers the pointer (scripts/dotfield.ts); loaded only in the browser
+	React.useEffect(() => {
+		const grid = gridRef.current;
+		if (!grid) return;
+		let dead = false;
+		const fields: { destroy: () => void }[] = [];
+		import('../../scripts/dotfield').then(({ dotField }) => {
+			if (dead) return;
+			grid.querySelectorAll<HTMLCanvasElement>('.hrh-dotfx').forEach((c) => {
+				const f = dotField(c, { pitch: 7, reach: 34, life: 900, halo: '#000', host: c.closest('.hrh-card') as HTMLElement });
+				if (f) fields.push(f);
+			});
+		});
+		return () => { dead = true; fields.forEach((f) => f.destroy()); };
 	}, []);
 
 	React.useEffect(() => {
@@ -585,6 +602,7 @@ export default function HelixRibbonHero({
 									<div className="hrh-card-img hrh-card-img--locked">
 										<img className="hrh-dots hrh-dots-sm" src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} />
 										<img className="hrh-dots hrh-dots-lg" src={pr.src} alt="" width={960} height={640} loading="lazy" draggable={false} />
+										<canvas className="hrh-dotfx" aria-hidden="true" />
 										<span className="hrh-lock" aria-hidden="true">
 											<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path className="hrh-shackle" d="M8 11V8a4 4 0 0 1 8 0v3" /><path className="hrh-shackle-open" d="M8 11V8a4 4 0 0 1 7.7-1.5" /></svg>
 										</span>

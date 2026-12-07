@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { SplitText } from 'gsap/SplitText';
+import { dotField } from './dotfield';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
@@ -271,7 +272,14 @@ else if (films.length) {
 
 /* ---------- private case unlock (concept L2): check the password without leaving the page; a right one swells
    the dot field to solid accent, then the full case opens. Without script or with reduced motion the form posts as usual. ---------- */
+const lockFxEl = $<HTMLCanvasElement>('[data-lock-fx]');
+// the dots light up under the pointer and send a ring out with every typed letter; kept faint over the text
+const lockFx = lockFxEl ? dotField(lockFxEl, { pitch: 7, reach: 46, host: lockFxEl.parentElement!, weight: (x, _y, w) => Math.min(1, Math.max(0.12, (x / w - 0.42) / 0.3)) }) : null;
 const lockForm = $<HTMLFormElement>('[data-lock-form]');
+if (lockFx && lockForm) {
+	const pw = $<HTMLInputElement>('input[type=password]', lockForm);
+	pw?.addEventListener('input', () => lockFx.rippleFrom(pw, 0.55));
+}
 if (lockForm && motion) {
 	const dots = $('[data-lock-dots]');
 	const input = $<HTMLInputElement>('input[type=password]', lockForm);
@@ -284,6 +292,7 @@ if (lockForm && motion) {
 		try {
 			const res = await fetch(lockForm.action, { method: 'POST', body: new FormData(lockForm), credentials: 'same-origin' });
 			if (res.ok && /\/full\/?$/.test(new URL(res.url).pathname)) {
+				if (lockFxEl) gsap.to(lockFxEl, { opacity: 0, duration: 0.3 });
 				if (dots) await gsap.to(dots, { '--r': '5.2px', '--fade': '-40%', opacity: 1, duration: 0.8, ease: 'power2.in' });
 				location.href = res.url;
 				return;
