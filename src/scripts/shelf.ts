@@ -152,12 +152,17 @@ export function initShelf(root: HTMLElement, motion: boolean, resized: () => voi
 	});
 
 	place(false);
+	// Cover pictures load lazily, but a closed cover stands edge-on to the page and may never count as in view:
+	// they are asked for when the shelf is a screen and a half away.
+	const prime = () => root.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
 	// the first one comes out by itself when the shelf scrolls into view, which also shows what a tap does
-	if (motion) ScrollTrigger.create({ trigger: root, start: 'top 70%', once: true, onEnter: () => { if (!touched && open < 0) pick(0); } });
-	else pick(0, false);
+	if (motion) {
+		ScrollTrigger.create({ trigger: root, start: 'top 250%', once: true, onEnter: prime });
+		ScrollTrigger.create({ trigger: root, start: 'top 70%', once: true, onEnter: () => { if (!touched && open < 0) pick(0); } });
+	} else { prime(); pick(0, false); }
 }
 
-// The mountain bike next to the shelf. It rolls the last bit into its place when it scrolls into view, with the
+// The mountain bike under the shelf. It rolls the last bit into its place when it scrolls into view, with the
 // wheels turning as far as the ground it covers, and pops a wheelie when tapped. Without motion it stands still
 // and has no button.
 export function initBike(el: HTMLElement, motion: boolean) {
@@ -188,4 +193,51 @@ export function initBike(el: HTMLElement, motion: boolean) {
 	});
 	// a mouse resting on it gives the wheels a push
 	btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !busy) spin(150, 1); });
+}
+
+// The sim rig next to the bike. When it scrolls into view the wheel sweeps left, right and back to straight, the
+// way a direct-drive wheel finds its centre when it is switched on. A tap takes a corner: the wheel turns in and
+// out, the throttle lifts and goes down again, the rig shakes over the kerb. Without motion it stands still
+// and has no button.
+// The wheel is seen from the side, so its rim is an ellipse; its spokes and the stripe at twelve o'clock are
+// redrawn for every angle, with the maths art.py used to draw them straight.
+export function initRig(el: HTMLElement, motion: boolean) {
+	const art = el.querySelector<HTMLElement>('[data-rig-art]'), btn = el.querySelector<HTMLButtonElement>('[data-rig-btn]');
+	const wheel = el.querySelector<SVGGElement>('[data-steer]'), spokes = el.querySelector<SVGPathElement>('[data-steer-spokes]'), mark = el.querySelector<SVGPathElement>('[data-steer-mark]'), pedal = el.querySelector<SVGGElement>('[data-pedal]');
+	if (!motion || !art || !btn || !wheel || !spokes || !mark || !pedal) return;
+	const [R, K] = (wheel.dataset.steer ?? '31 0.32').split(' ').map(Number); // rim radius, and how much the view squashes it
+	const at = (deg: number, r = R) => { const t = (deg * Math.PI) / 180; return `${(r * Math.sin(t) * K).toFixed(1)} ${(-r * Math.cos(t)).toFixed(1)}`; };
+	const steer = { a: 0 };
+	const paint = () => {
+		const a = steer.a;
+		spokes.setAttribute('d', `M${at(a - 90, 27)}L${at(a + 90, 27)}M0 0L${at(a + 180, 27)}`);
+		mark.setAttribute('d', 'M' + [-24, -16, -8, 0, 8, 16, 24].map((d) => at(a + d)).join('L'));
+	};
+	const turn = (tl: gsap.core.Timeline, a: number, duration: number, ease = 'power2.inOut') => tl.to(steer, { a, duration, ease, onUpdate: paint });
+	gsap.set(pedal, { svgOrigin: pedal.dataset.pedal ?? '0 0' });
+
+	let busy = true;
+	const done = () => { busy = false; };
+	ScrollTrigger.create({ trigger: el, start: 'top 82%', once: true, onEnter: () => {
+		const tl = gsap.timeline({ delay: 0.3, onComplete: done });
+		turn(tl, -150, 0.5); turn(tl, 150, 0.8); turn(tl, 0, 0.5, 'power2.out');
+	} });
+
+	btn.hidden = false;
+	btn.addEventListener('click', () => {
+		if (busy) return;
+		busy = true;
+		const tl = gsap.timeline({ onComplete: done });
+		turn(tl, -105, 0.38, 'power2.out'); turn(tl, 80, 0.55); turn(tl, -24, 0.34); turn(tl, 0, 0.4, 'power2.out');
+		// the driver sits to the right, so pressing the throttle turns it to the left (a negative angle)
+		gsap.timeline().to(pedal, { rotation: -13, duration: 0.18, ease: 'power2.out' }).to(pedal, { rotation: -2, duration: 0.2, ease: 'power2.inOut' }, 0.3)
+			.to(pedal, { rotation: -13, duration: 0.25, ease: 'power2.in' }, 0.82).to(pedal, { rotation: 0, duration: 0.4, ease: 'power2.out' }, 1.35);
+		gsap.fromTo(art, { x: 0 }, { x: 1.6, duration: 0.045, repeat: 9, yoyo: true, ease: 'none', delay: 0.42 });
+	});
+	// a mouse resting on it gives the wheel a nudge
+	btn.addEventListener('pointerenter', (e) => {
+		if (e.pointerType !== 'mouse' || busy) return;
+		const tl = gsap.timeline();
+		turn(tl, -22, 0.22, 'power2.out'); turn(tl, 0, 0.5, 'power2.out');
+	});
 }

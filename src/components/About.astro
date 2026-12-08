@@ -5,8 +5,9 @@
 // "My path" (the timeline above already tells the career). The blocks come from data/about.ts.
 // Tracks are links to Spotify; with scripts on, a tap plays the track in Spotify's own player on the page
 // (scripts/about.ts). Nothing from Spotify loads before that tap.
-// "When I'm not designing" is a shelf of things with a mountain bike next to it (scripts/shelf.ts); without
-// scripts the covers stand side by side and the bike stands still.
+// "When I'm not designing" is a shelf of Musa's favourite games and series in their official covers, with a
+// mountain bike and a sim rig under it (scripts/shelf.ts); without scripts the covers stand side by side and
+// bike and rig stand still.
 import SecBar from './SecBar.astro';
 import Shot from './Shot.astro';
 import Record from './Record.astro';
@@ -17,6 +18,7 @@ import album from '../art/shelf/album.svg?raw';
 import game from '../art/shelf/game.svg?raw';
 import film from '../art/shelf/film.svg?raw';
 import bike from '../art/shelf/bike.svg?raw';
+import rig from '../art/shelf/rig.svg?raw';
 import '../styles/about.css';
 import '../styles/shelf.css';
 
@@ -33,7 +35,7 @@ const path = fold ? paras.slice(1, -1) : [];
 const tail = fold ? paras.slice(-1) : paras.slice(1);
 
 const { favourite: fav, rotation, working, beliefs, shelf, photos } = more;
-const covers = { album, game, film }; // drawn for the sizes in data/about.ts
+const covers = { album, game, film }; // our own drawings, for things without an official cover; drawn for the sizes in data/about.ts
 const link = (t: Track) => `https://open.spotify.com/track/${t.id}`;
 const half = Math.ceil(photos.length / 2);
 const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : photos.length ? [photos] : [];
@@ -144,32 +146,47 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 			<section class="band" aria-labelledby="about-off">
 				<div class="band__head"><h3 id="about-off">When I'm not designing</h3><p class="band__sub">Not a single book on this shelf.</p></div>
 				<div class="band__body things">
-					<div class="things__in">
-						<div class="shelf" data-shelf>
-							<div class="shelf__row">
-								<ul class="shelf__list" aria-labelledby="about-off">
-									{shelf.map((s, i) => (
-										<li class="shelf__item" data-shelf-item data-kind={s.kind} style={`--t:${s.t}px;--h:${s.h}px;--c:${Math.round(s.h * s.w)}px`}>
-											<span class="shelf__obj" data-pull>
-												<span class="shelf__shadow" data-shadow aria-hidden="true"></span>
-												<span class="shelf__tilt" data-tilt>
-													<span class="shelf__spine" data-face="spine" aria-hidden="true"><span class="shelf__n">{String(i + 1).padStart(2, '0')}</span><span class="shelf__st">{s.title}</span><i class="shelf__shade" data-shade-spine></i></span>
-													<span class="shelf__cover" data-face="cover"><span class="shelf__art" set:html={covers[s.kind]} /><span class="shelf__ct">{s.note && <small>{s.note}</small>}{s.title}</span><i class="shelf__shade" data-shade-cover></i></span>
+					<div class="shelf" data-shelf>
+						<div class="shelf__row">
+							<ul class="shelf__list" aria-labelledby="about-off">
+								{shelf.map((s, i) => (
+									<li class="shelf__item" data-shelf-item data-kind={s.kind} style={`--t:${s.t}px;--h:${s.h}px;--c:${Math.round(s.h * s.w)}px${s.tone ? `;--oc:${s.tone[0]};--oi:${s.tone[1]}` : ''}`}>
+										<span class="shelf__obj" data-pull>
+											<span class="shelf__shadow" data-shadow aria-hidden="true"></span>
+											<span class="shelf__tilt" data-tilt>
+												<span class="shelf__spine" data-face="spine" aria-hidden="true"><span class="shelf__n">{String(i + 1).padStart(2, '0')}</span><span class="shelf__st">{s.title}</span><i class="shelf__shade" data-shade-spine></i></span>
+												<span class="shelf__cover" data-face="cover">
+													{s.img
+														? <Fragment>{s.band && <span class="shelf__band" aria-hidden="true">{s.band}</span>}<img class="shelf__img" src={v(s.img)} alt={`${s.title}, cover art`} loading="lazy" decoding="async" /></Fragment>
+														: <Fragment><span class="shelf__art" set:html={covers[s.kind]} /><span class="shelf__ct">{s.note && <small>{s.note}</small>}{s.title}</span></Fragment>}
+													<i class="shelf__shade" data-shade-cover></i>
 												</span>
 											</span>
-											<button type="button" class="shelf__hit" data-shelf-btn aria-pressed="false" aria-label={s.note ? `${s.title} (${s.note})` : s.title}></button>
-										</li>
-									))}
-								</ul>
-							</div>
-							<p class="shelf__hint" aria-hidden="true">Pull one out.</p>
+										</span>
+										<button type="button" class="shelf__hit" data-shelf-btn aria-pressed="false" aria-label={s.note ? `${s.title} (${s.note})` : s.title}></button>
+									</li>
+								))}
+							</ul>
 						</div>
-						<div class="bike" data-bike>
-							<span class="bike__art" data-bike-art aria-hidden="true" set:html={bike} />
-							<p class="bike__cap">Mountain biking</p>
-							<button type="button" class="bike__hit" data-bike-btn hidden aria-label="Mountain bike: pop a wheelie"></button>
+						<p class="shelf__hint" aria-hidden="true">Pull one out.</p>
+					</div>
+					<div class="toys">
+						<div class="toy" data-bike>
+							<div class="toy__in">
+								<span class="toy__art" data-bike-art aria-hidden="true" set:html={bike} />
+								<button type="button" class="toy__hit" data-bike-btn hidden aria-label="Mountain bike: pop a wheelie"></button>
+							</div>
+							<p class="toy__cap">Mountain biking</p>
+						</div>
+						<div class="toy" data-rig>
+							<div class="toy__in">
+								<span class="toy__art" data-rig-art aria-hidden="true" set:html={rig} />
+								<button type="button" class="toy__hit" data-rig-btn hidden aria-label="Sim rig: take a corner"></button>
+							</div>
+							<p class="toy__cap">Sim racing, on iRacing</p>
 						</div>
 					</div>
+					{shelf.some((s) => s.img) && <p class="things__credit">Cover art belongs to its owners.</p>}
 				</div>
 			</section>
 		)}

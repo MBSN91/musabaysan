@@ -1,6 +1,6 @@
-/* When I'm not designing: things on a shelf (not books), and a mountain bike next to it. Each thing stands on
-   its spine; picked, it comes off the shelf and turns its cover to you, and the others make room. The bike rolls
-   in and pops a wheelie when tapped (scripts/shelf.ts).
+/* When I'm not designing: a shelf of favourite games and series (not books), and under it a mountain bike and a
+   sim rig. Each thing on the shelf stands on its spine; picked, it comes off the shelf and turns its cover to you,
+   and the others make room. The bike rolls in and pops a wheelie when tapped, the rig takes a corner (scripts/shelf.ts).
    An object keeps its own colours in both themes. They are mixed from the site's three fixed colours, so a new
    palette moves them along. Sizes come from data/about.ts: --t spine width, --h height, --c cover width. */
 .shelf { --fit: 1; --H: 380px; position: relative; }
@@ -23,6 +23,10 @@
 .shelf__art :is(.si, .sa):not(.fc) { fill: none; }
 .shelf__ct { position: absolute; left: 18px; right: 14px; bottom: 18px; font-family: var(--head); font-size: 22px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
 .shelf__ct small { display: block; margin-bottom: 9px; font-family: "Tomorrow", system-ui, sans-serif; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0.08em; opacity: 0.78; }
+/* an official cover: the picture fills the cover, under the platform strip when a game has one */
+.shelf__band { position: absolute; inset: 0 0 auto 0; z-index: 1; display: grid; place-items: center; height: 34px; background: var(--oc); color: var(--oi); font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.16em; }
+.shelf__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.shelf__band + .shelf__img { top: 34px; height: calc(100% - 34px); }
 /* the fold where a cover meets its spine */
 .shelf__cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.32), rgb(255 255 255 / 0.1) 3%, rgb(0 0 0 / 0.12) 5%, rgb(0 0 0 / 0) 9%); }
 .shelf__shade { position: absolute; inset: 0; z-index: 2; background: #000; opacity: 0; pointer-events: none; }
@@ -61,23 +65,26 @@
 .shelf[data-flat] .is-open .shelf__cover, .shelf[data-flat] .is-open .shelf__shadow { opacity: 1; }
 .shelf[data-flat] .is-open .shelf__spine { opacity: 0; }
 
-/* the bike: next to the shelf on the same line, or under it on its own line when the column is narrow */
+/* under the shelf: the bike and the sim rig, side by side on one line, or each on its own line when the column is narrow */
 .things { container-type: inline-size; }
-.things__in { display: flex; align-items: flex-end; }
-.things .shelf { flex: 1; min-width: 0; }
-.bike { position: relative; flex: none; width: clamp(290px, 47cqw, 440px); padding: 0 0 34px 24px; }
-.bike::before { content: ""; position: absolute; inset: auto 0 34px; border-top: 1px solid var(--line); }
-.bike__art, .bike__art svg { display: block; width: 100%; height: auto; }
-.bike__art svg { overflow: visible; margin-bottom: -2.2%; } /* the drawing's ground is 8 of its 340 px above its lower edge (a % margin counts from the width) */
-.bike__art .si { stroke: var(--ink); fill: none; }
-.bike__art .sa { stroke: var(--blue); fill: none; }
-.bike__art .sg { stroke: var(--ground); fill: none; }
-.bike__art .fi { fill: var(--ink); }
-.bike__art .fc { fill: var(--ground); }
-.bike__cap { position: absolute; inset: auto 0 0 24px; color: var(--soft); font-size: var(--small); line-height: 1.4; text-align: center; }
-.bike__hit { position: absolute; inset: 0 0 34px 24px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-@container (max-width: 640px) {
-	.things__in { display: block; }
-	.bike { width: min(300px, 82%); margin: 44px auto 0; padding-left: 0; }
-	.bike__cap, .bike__hit { left: 0; }
+.toys { display: flex; align-items: flex-end; margin-top: 30px; }
+.toy { position: relative; flex: 1; min-width: 0; padding-bottom: 34px; }
+.toy::before { content: ""; position: absolute; inset: auto 0 34px; border-top: 1px solid var(--line); }
+.toy__in { position: relative; width: min(100% - 32px, 380px); margin: 0 auto; }
+.toy__art, .toy__art svg { display: block; width: 100%; height: auto; }
+.toy__art svg { overflow: visible; margin-bottom: -2.2%; } /* a drawing's ground is 8 of its 340 px above its lower edge (a % margin counts from the width) */
+.toy__art :is(.si, .sa, .sg) { fill: none; }
+.toy__art .si { stroke: var(--ink); }
+.toy__art .sa { stroke: var(--blue); }
+.toy__art .sg { stroke: var(--ground); }
+.toy__art .fi { fill: var(--ink); }
+.toy__art .fa { fill: var(--blue); }
+.toy__art .fc { fill: var(--ground); }
+.toy__cap { position: absolute; inset: auto 0 0; color: var(--soft); font-size: var(--small); line-height: 1.4; text-align: center; }
+.toy__hit { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.things__credit { margin-top: 26px; color: var(--soft); font-size: var(--small); line-height: 1.4; }
+@container (max-width: 600px) {
+	.toys { display: block; margin-top: 8px; }
+	.toy { margin-top: 36px; }
+	.toy__in { width: min(100% - 32px, 300px); }
 }
