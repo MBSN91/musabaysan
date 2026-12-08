@@ -1,8 +1,9 @@
 // About section: the record behind the portrait, tracks played by Spotify's own player, rows that turn over,
-// statements that open, and the photo strip. Called once from site.ts, with or without motion.
+// statements that open, the shelf (shelf.ts) and the photo strip. Called once from site.ts, with or without motion.
 // Every move is a GSAP tween of a transform, opacity or height.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { initShelf } from './shelf';
 
 // Spotify's iFrame API (developer.spotify.com/documentation/embeds/references/iframe-api), the part used here
 type Playback = { data: { playingURI?: string; isPaused: boolean; isBuffering: boolean; position: number; duration: number } };
@@ -46,6 +47,10 @@ export function initAbout(motion: boolean) {
 			if (mark) gsap.to(mark, { rotation: open ? 45 : 0, duration: D(0.3), ease: 'power2.out' });
 		});
 	});
+
+	/* when I'm not designing: the shelf. Its height follows the width of its column. */
+	const shelf = $('[data-shelf]');
+	if (shelf) initShelf(shelf, motion, settle);
 
 	/* working with me: a row turns over to its answer */
 	// The face that is turned away is hidden by hand at the halfway point. backface-visibility alone is not

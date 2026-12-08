@@ -3,14 +3,19 @@
 // portrait, paragraphs) still comes from the CMS through content.ts.
 // Tracks: the id is the part after /track/ in a Spotify link. Title and artist are written as Spotify gives them.
 // Photos: files in public/img/about/, any width, about 500 px high. The strip shows only when there are photos.
+// Shelf ("When I'm not designing"): things, not books. kind picks the drawn cover (src/art/shelf/<kind>.svg) and
+// the object's colours (styles/shelf.css). t = spine width and h = height in px on a desktop screen, w = cover
+// width as a share of the height. A cover is drawn for exactly that size, so a new size means a new drawing.
 export type Track = { id: string; title: string; artist: string };
 export type AboutPhoto = { img: string; alt: string; w: number; h: number };
+export type ShelfItem = { kind: 'album' | 'map' | 'game' | 'film'; title: string; t: number; h: number; w: number };
 
 export const more: {
 	favourite?: Track;
 	rotation: Track[];
 	working: [title: string, text: string][];
 	beliefs: [statement: string, text: string][];
+	shelf: ShelfItem[];
 	photos: AboutPhoto[];
 } = {
 	favourite: { id: '60eOMEt3WNVX1m1jmApmnX', title: 'Live in the Moment', artist: 'Portugal. The Man' },
@@ -33,6 +38,12 @@ export const more: {
 		['A working prototype settles what a meeting cannot.', "Put something real in people's hands early. Opinions get shorter when everyone can try it."],
 		["The setting changes, the job doesn't.", 'A restaurant table, a store till, a gym floor: find out what people actually do and make the next step obvious.'],
 		['Nothing good is made solo.', 'Researchers, developers, product owners and the people on the floor all shape the result.'],
+	],
+	shelf: [
+		{ kind: 'album', title: 'Family', t: 60, h: 380, w: 0.72 },
+		{ kind: 'map', title: 'Mountain biking', t: 48, h: 356, w: 0.58 },
+		{ kind: 'game', title: 'Gaming', t: 54, h: 330, w: 0.72 },
+		{ kind: 'film', title: 'Series and movies', t: 56, h: 344, w: 0.6 },
 	],
 	photos: [],
 };

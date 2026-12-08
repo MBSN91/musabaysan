@@ -5,13 +5,19 @@
 // "My path" (the timeline above already tells the career). The blocks come from data/about.ts.
 // Tracks are links to Spotify; with scripts on, a tap plays the track in Spotify's own player on the page
 // (scripts/about.ts). Nothing from Spotify loads before that tap.
+// "When I'm not designing" is a shelf of things (scripts/shelf.ts); without scripts its covers stand side by side.
 import SecBar from './SecBar.astro';
 import Shot from './Shot.astro';
 import Record from './Record.astro';
 import type { Home } from '../data/home';
 import { more, type Track } from '../data/about';
 import { v } from '../lib/asset';
+import album from '../art/shelf/album.svg?raw';
+import map from '../art/shelf/map.svg?raw';
+import game from '../art/shelf/game.svg?raw';
+import film from '../art/shelf/film.svg?raw';
 import '../styles/about.css';
+import '../styles/shelf.css';
 
 interface Props { about: Home['about'] }
 const { about } = Astro.props;
@@ -25,7 +31,8 @@ const rest = split ? split[2] : '';
 const path = fold ? paras.slice(1, -1) : [];
 const tail = fold ? paras.slice(-1) : paras.slice(1);
 
-const { favourite: fav, rotation, working, beliefs, photos } = more;
+const { favourite: fav, rotation, working, beliefs, shelf, photos } = more;
+const covers = { album, map, game, film }; // drawn for the sizes in data/about.ts
 const link = (t: Track) => `https://open.spotify.com/track/${t.id}`;
 const half = Math.ceil(photos.length / 2);
 const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : photos.length ? [photos] : [];
@@ -132,9 +139,36 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 			</section>
 		)}
 
+		{shelf.length > 0 && (
+			<section class="band" aria-labelledby="about-off">
+				<div class="band__head"><h3 id="about-off">When I'm not designing</h3><p class="band__sub">Not a single book on this shelf.</p></div>
+				<div class="band__body">
+					<div class="shelf" data-shelf>
+						<div class="shelf__row">
+							<ul class="shelf__list" aria-labelledby="about-off">
+								{shelf.map((s, i) => (
+									<li class="shelf__item" data-shelf-item data-kind={s.kind} style={`--t:${s.t}px;--h:${s.h}px;--c:${Math.round(s.h * s.w)}px`}>
+										<span class="shelf__obj" data-pull>
+											<span class="shelf__shadow" data-shadow aria-hidden="true"></span>
+											<span class="shelf__tilt" data-tilt>
+												<span class="shelf__spine" data-face="spine" aria-hidden="true"><span class="shelf__n">{String(i + 1).padStart(2, '0')}</span><span class="shelf__st">{s.title}</span><i class="shelf__shade" data-shade-spine></i></span>
+												<span class="shelf__cover" data-face="cover"><span class="shelf__art" set:html={covers[s.kind]} /><span class="shelf__ct">{s.title}</span><i class="shelf__shade" data-shade-cover></i></span>
+											</span>
+										</span>
+										<button type="button" class="shelf__hit" data-shelf-btn aria-pressed="false" aria-label={s.title}></button>
+									</li>
+								))}
+							</ul>
+						</div>
+						<p class="shelf__hint" aria-hidden="true">Pull one out.</p>
+					</div>
+				</div>
+			</section>
+		)}
+
 		{rows.length > 0 && (
-			<section class="band band--off" aria-labelledby="about-off">
-				<div class="band__head"><h3 id="about-off">When I'm not designing</h3></div>
+			<section class="band band--off" aria-label="Photos">
+				{shelf.length === 0 && <div class="band__head"><h3 id="about-off">When I'm not designing</h3></div>}
 				<div class="mq" data-mq>
 					{rows.map((row, r) => (
 						<div class="mq__row" data-mq-row data-dir={r % 2 ? 1 : -1}>

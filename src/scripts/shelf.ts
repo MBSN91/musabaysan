@@ -1,0 +1,158 @@
+// The shelf in "When I'm not designing": things standing on their spines. Picked, one comes off the shelf and
+// turns its cover to you, and the others make room. The move is taken from beUI's Bookshelf, a React component
+// Musa pointed to; here it is rebuilt on the site's own GSAP, with things in place of books.
+// Every move is a GSAP tween of a transform or of opacity. Without motion nothing turns: a cover shows flat in
+// place of its spine (styles/shelf.css, [data-flat]).
+// No wrapper does the turning. The spine and the cover each carry the whole turn in their own transform, written
+// from one angle (paint). With a wrapper turned 90 degrees and the cover turned back inside it, WebKit paints
+// nothing: it drops whatever sits inside an element that stands edge-on, also when the child itself faces you.
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const GAP = 5; // px between two spines
+const OPEN_GAP = 20; // px on each side of the object that is out
+const PULL = 40; // how far it comes toward you, past the spines
+const LAG = 0.08; // out: it pulls forward, then turns a beat later. Back: it turns, then pushes in a beat later.
+const SIDE = 0.5; // how dark a face is when it is turned side-on
+const TILT = 6; // degrees the open cover leans toward the mouse
+const EASE = 'expo.out';
+
+type Item = { li: HTMLElement; btn: HTMLButtonElement; pull: HTMLElement; tilt: HTMLElement; shadow: HTMLElement; spine: HTMLElement; cover: HTMLElement; spineShade: HTMLElement; coverShade: HTMLElement; t: number; h: number; c: number; turn: { a: number }; out: boolean };
+
+export function initShelf(root: HTMLElement, motion: boolean, resized: () => void) {
+	const px = (el: HTMLElement, name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
+	const items: Item[] = [];
+	root.querySelectorAll<HTMLElement>('[data-shelf-item]').forEach((li) => {
+		const q = (s: string) => li.querySelector<HTMLElement>(s);
+		const btn = li.querySelector<HTMLButtonElement>('[data-shelf-btn]'), pull = q('[data-pull]'), tilt = q('[data-tilt]'), shadow = q('[data-shadow]'), spine = q('[data-face="spine"]'), cover = q('[data-face="cover"]'), spineShade = q('[data-shade-spine]'), coverShade = q('[data-shade-cover]');
+		if (btn && pull && tilt && shadow && spine && cover && spineShade && coverShade) items.push({ li, btn, pull, tilt, shadow, spine, cover, spineShade, coverShade, t: px(li, '--t'), h: px(li, '--h'), c: px(li, '--c'), turn: { a: 0 }, out: false });
+	});
+	const list = root.querySelector<HTMLElement>('.shelf__list');
+	if (!items.length || !list) return;
+
+	let open = -1;
+	let touched = false;
+	root.style.setProperty('--H', Math.max(...items.map((it) => it.h)) + 'px');
+	root.toggleAttribute('data-flat', !motion);
+	root.setAttribute('data-ready', '');
+	// with scripts the button carries the name, so the picture's own title is not read out a second time
+	items.forEach((it) => it.pull.setAttribute('aria-hidden', 'true'));
+
+	// Where every object stands, from the left, with object k out (-1: none)
+	const layout = (k: number) => {
+		const slots: number[] = [];
+		let x = 0;
+		items.forEach((it, i) => {
+			if (i) x += i === k || i - 1 === k ? OPEN_GAP : GAP;
+			slots.push(x);
+			x += i === k ? it.c : it.t;
+		});
+		return { slots, width: x };
+	};
+	// The row scales to the column, measured with the widest cover out, so nothing changes size as objects open
+	const widest = Math.max(...items.map((_, k) => layout(k).width));
+	let fit = 0;
+	const fitRow = () => {
+		const f = Math.min(1, root.clientWidth / (widest + 28));
+		if (!f || Math.abs(f - fit) < 0.001) return;
+		fit = f;
+		root.style.setProperty('--fit', f.toFixed(4));
+		resized();
+	};
+	fitRow();
+	new ResizeObserver(fitRow).observe(root);
+
+	const place = (animate: boolean) => {
+		const L = layout(open);
+		const d = animate && motion ? 1 : 0;
+		// the neighbours make room while the open object turns, so they share its lag
+		items.forEach((it, i) => gsap.to(it.li, { x: -L.width / 2 + L.slots[i], duration: 0.5 * d, delay: open >= 0 ? LAG * d : 0, ease: EASE, overwrite: true }));
+	};
+	// One angle draws an object: 0 is spine to you, -90 is cover to you.
+	const n3 = (v: number) => Math.round(v * 1000) / 1000;
+	const paint = (it: Item) => {
+		const a = it.turn.a, p = -a / 90;
+		const s = n3(((it.c - it.t) / 2) * p); // moves the turning object so its cover ends inside its place, level with the spines
+		// it turns around its own middle: half a spine in, half a cover deep
+		const turn = `translate3d(${s}px,0,${s}px) translate3d(${it.t / 2}px,0,${-it.c / 2}px) rotateY(${n3(a)}deg) translate3d(${-it.t / 2}px,0,${it.c / 2}px)`;
+		it.spine.style.transform = turn;
+		it.cover.style.transform = `${turn} translateX(${it.t}px) rotateY(90deg)`; // the cover runs back from the spine's right edge
+		// each face darkens as it turns side-on and lights up as it comes round
+		it.spineShade.style.opacity = String(n3(SIDE * p));
+		it.coverShade.style.opacity = String(n3(SIDE * (1 - p)));
+		// Paint order follows the turn: more than half turned toward you, an object is in front of its neighbours
+		// (the one coming out over the one going back). Side-on again, it is back between them.
+		it.li.style.zIndex = a < -45 ? (it.out ? '3' : '2') : '1';
+	};
+	const show = (it: Item, out: boolean, animate: boolean) => {
+		it.out = out;
+		it.li.classList.toggle('is-open', out);
+		it.btn.setAttribute('aria-pressed', String(out));
+		if (!motion) { it.li.style.zIndex = out ? '3' : '1'; return; }
+		const d = animate ? 1 : 0;
+		gsap.to(it.turn, { a: out ? -90 : 0, duration: 0.5 * d, delay: out ? LAG * d : 0, ease: EASE, overwrite: true, onUpdate: () => paint(it), onComplete: () => paint(it) });
+		gsap.to(it.pull, { y: 0, z: out ? PULL : 0, rotationX: 0, duration: 0.42 * d, delay: out ? 0 : LAG * d, ease: EASE, overwrite: true });
+		gsap.to(it.shadow, { opacity: out ? 1 : 0, scaleX: out ? 1 : 0.6, duration: 0.42 * d, ease: EASE, overwrite: true });
+	};
+	const pick = (k: number, animate = true) => {
+		if (k === open) return;
+		const was = open;
+		open = k;
+		if (was >= 0) show(items[was], false, animate);
+		if (k >= 0) show(items[k], true, animate);
+		place(animate);
+	};
+
+	items.forEach((it, i) => {
+		let leanX: ((v: number) => unknown) | null = null, leanY: ((v: number) => unknown) | null = null;
+		if (motion) {
+			paint(it);
+			gsap.set(it.tilt, { transformOrigin: `${it.c / 2}px 50% 0px` });
+			gsap.set(it.shadow, { scaleX: 0.6 });
+			leanX = gsap.quickTo(it.tilt, 'rotationX', { duration: 0.5, ease: 'power3.out' });
+			leanY = gsap.quickTo(it.tilt, 'rotationY', { duration: 0.5, ease: 'power3.out' });
+		}
+		const level = () => { leanX?.(0); leanY?.(0); };
+		it.btn.addEventListener('click', () => { touched = true; level(); pick(i === open ? -1 : i); });
+		// a mouse resting on a spine hooks it by the top: it lifts and tips out a little
+		it.btn.addEventListener('pointerenter', (e) => {
+			if (!motion || e.pointerType !== 'mouse' || i === open) return;
+			gsap.to(it.pull, { y: -8, z: 10, rotationX: -5, duration: 0.42, ease: EASE, overwrite: true });
+		});
+		it.btn.addEventListener('pointerleave', () => {
+			level();
+			if (motion && i !== open) gsap.to(it.pull, { y: 0, z: 0, rotationX: 0, duration: 0.42, ease: EASE, overwrite: true });
+		});
+		// the cover that is out leans toward the mouse. The flat button lies over it, so its box is the cover's.
+		it.btn.addEventListener('pointermove', (e) => {
+			if (!leanX || !leanY || e.pointerType !== 'mouse' || i !== open) return;
+			const r = it.btn.getBoundingClientRect();
+			if (!r.width || !r.height) return;
+			leanY((gsap.utils.clamp(0, 1, (e.clientX - r.left) / r.width) - 0.5) * 2 * TILT);
+			leanX((0.5 - gsap.utils.clamp(0, 1, (e.clientY - r.top) / r.height)) * 2 * TILT);
+		});
+	});
+
+	// arrows walk the shelf; with something out, the next one comes out as you go. Escape puts it back.
+	list.addEventListener('keydown', (e) => {
+		const i = items.findIndex((it) => it.btn === e.target);
+		if (i < 0) return;
+		let n = i;
+		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = i + 1;
+		else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = i - 1;
+		else if (e.key === 'Home') n = 0;
+		else if (e.key === 'End') n = items.length - 1;
+		else if (e.key === 'Escape' && open >= 0) { e.preventDefault(); touched = true; pick(-1); return; }
+		else return;
+		e.preventDefault();
+		touched = true;
+		n = gsap.utils.clamp(0, items.length - 1, n);
+		items[n].btn.focus({ preventScroll: true });
+		if (open >= 0) pick(n);
+	});
+
+	place(false);
+	// the first one comes out by itself when the shelf scrolls into view, which also shows what a tap does
+	if (motion) ScrollTrigger.create({ trigger: root, start: 'top 70%', once: true, onEnter: () => { if (!touched && open < 0) pick(0); } });
+	else pick(0, false);
+}
