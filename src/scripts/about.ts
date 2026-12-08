@@ -139,7 +139,7 @@ export function initAbout(motion: boolean) {
 	};
 
 	/* Spotify's own players make the sound and are never shown (Musa's pick of 8 Dec 2026, the way his earlier
-	   portfolio played its track). There is one per track, made shortly before the section scrolls into view:
+	   portfolio played its track). There is one per track, made well before the section scrolls into view:
 	   Safari only starts a track from a tap when its player is already there with the track in it, so this is
 	   what makes one tap enough. A strip opens under the block whose track plays and shows how far along it is.
 	   Records and strip follow what the players report. */
@@ -324,9 +324,10 @@ export function initAbout(motion: boolean) {
 	});
 	const favourite = tracks.find((t) => t.big);
 	if (lp && favourite) lp.addEventListener('click', () => favourite.ctl.click());
-	// the players are made three screens before the section comes up, or when a link to it is pressed
+	// the players are made five screens before the section comes up (they take a few seconds, longer on a phone
+	// network), or when a link to the section is pressed
 	if (tracks.length) {
-		ScrollTrigger.create({ trigger: sec, start: 'top 400%', once: true, onEnter: () => warm() });
+		ScrollTrigger.create({ trigger: sec, start: 'top 600%', once: true, onEnter: () => warm() });
 		document.querySelectorAll<HTMLAnchorElement>('a[href$="#about"]').forEach((a) => a.addEventListener('pointerdown', () => warm(), { once: true }));
 	}
 
