@@ -163,19 +163,27 @@ export function initAbout(motion: boolean) {
 	if (lp && favourite) lp.addEventListener('click', () => favourite.ctl.click());
 
 	/* the record rolls out from behind the portrait, once, when the portrait has opened */
-	const cover = $('[data-cover]'), sleeve = $('[data-sleeve]');
+	const cover = $('[data-cover]'), sleeve = $('[data-sleeve]'), portrait = $('[data-portrait]');
 	if (motion && lpIn && sleeve) {
 		const plate = $('.record', lpIn);
 		gsap.set(lpIn, { xPercent: HIDE, autoAlpha: 0 });
 		ScrollTrigger.create({ trigger: sleeve, start: 'center 55%', once: true, onEnter: () => {
-			cover?.classList.add('is-open');
 			if (entered) return;
 			entered = true;
 			gsap.set(lpIn, { autoAlpha: 1 });
 			gsap.to(lpIn, { xPercent: 0, duration: 1.2, ease: 'power3.out' });
 			if (plate) gsap.fromTo(plate, { rotation: -140 }, { rotation: 0, duration: 1.2, ease: 'power3.out' });
 		} });
-	} else if (lpIn) cover?.classList.add('is-open');
+	}
+	/* The portrait's shadow on the record is cast by a box the size of the open portrait (styles/about.css), so it
+	   may only show while the portrait is fully open. site.ts opens the portrait's clip over this same stretch of
+	   scroll, and closes it again on the way back up: the shadow follows the last few percent of it, both ways.
+	   (Switched on once and left on, the box showed as an empty card behind the half-open portrait.) */
+	if (cover && lpIn) {
+		const shade = (self: { progress: number }) => cover.style.setProperty('--shade', String(gsap.utils.clamp(0, 1, (self.progress - 0.94) / 0.06)));
+		if (motion && portrait) ScrollTrigger.create({ trigger: portrait, start: 'top bottom', end: 'center center', onUpdate: shade, onRefresh: shade });
+		else cover.style.setProperty('--shade', '1');
+	}
 
 	/* when I'm not designing: the rows drift and hold still under a pointer or a finger */
 	if (motion) $$('[data-mq]').forEach((strip) => {

@@ -11,9 +11,9 @@
 .about__cover { position: relative; z-index: 2; }
 /* The portrait's shadow on the record. Cast by an empty box behind the portrait, because the portrait's own
    clip-path cuts a box-shadow off, and a drop-shadow filter would be redrawn on every scroll frame while the photo
-   scales. It comes in once the portrait has opened (scripts/about.ts sets is-open). */
-.about__cover::before { content: ""; position: absolute; z-index: -1; inset: 3% 0 3% 50%; border-radius: 18px; box-shadow: 22px 0 26px rgb(0 0 0 / 0.5); opacity: 0; transition: opacity 0.5s; }
-.about__cover.is-open::before { opacity: 1; }
+   scales. The box is as big as the open portrait, so it shows only while the portrait is fully open:
+   scripts/about.ts sets --shade from the portrait's opening, in both scroll directions. */
+.about__cover::before { content: ""; position: absolute; z-index: -1; inset: 3% 0 3% 50%; border-radius: 18px; box-shadow: 22px 0 26px rgb(0 0 0 / 0.5); opacity: var(--shade, 0); }
 .about__portrait { overflow: hidden; border-radius: 18px; }
 .about__portrait img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; }
 .about__lp { position: absolute; z-index: 1; right: 0; top: 50%; width: 62%; transform: translateY(-50%); cursor: pointer; }
