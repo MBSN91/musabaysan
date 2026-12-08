@@ -10,6 +10,7 @@ import HelixRibbonHero from '../components/ui/helix-ribbon-hero';
 import { helixProjects } from '../data/helix';
 // the hero photo's move on load (glasses on, then slid down): numbers written by the script that cuts the frames
 import heroAct from '../data/hero-act.json';
+import { v } from '../lib/asset';
 import { existsSync } from 'node:fs';
 
 export const prerender = true;
@@ -19,6 +20,9 @@ const email = contact.email;
 // Public CV (no phone, address or case password). The button shows once the PDF is in public/cv/.
 const cvHref = '/cv/musa-baysan-cv.pdf';
 const hasCv = existsSync(process.cwd() + '/public' + cvHref); // the build runs from the repo root
+// Hero images carry a content hash in their URL (lib/asset.ts): a replaced photo or cover must not be served stale.
+const heroProjects = helixProjects.map((p) => ({ ...p, src: v(p.src) }));
+const act = { ...heroAct, first: v(heroAct.first), mask: v(heroAct.mask), sets: heroAct.sets.map((s) => ({ ...s, src: v(s.src), fallback: v(s.fallback) })) };
 
 ---
 <Site title={home.seo.title} description={home.seo.description} barInk="var(--ink)">
@@ -31,14 +35,14 @@ const hasCv = existsSync(process.cwd() + '/public' + cvHref); // the build runs 
 		portrait={about.portrait.img}
 		portraitAlt={about.portrait.alt}
 		figure={{
-			src: '/img/hero/musa-1200.webp',
-			srcSet: '/img/hero/musa-640.webp 640w, /img/hero/musa-1200.webp 1200w',
+			src: v('/img/hero/musa-1200.webp'),
+			srcSet: `${v('/img/hero/musa-640.webp')} 640w, ${v('/img/hero/musa-1200.webp')} 1200w`,
 			alt: 'Musa Baysan looking over his sunglasses',
 			ratio: 1191 / 1200,
 			lenses: [{ cx: 0.412, cy: 0.62, rx: 0.079, ry: 0.051 }, { cx: 0.656, cy: 0.616, rx: 0.097, ry: 0.056 }],
-			act: heroAct,
+			act,
 		}}
-		projects={helixProjects}
+		projects={heroProjects}
 		count={`( ${helixProjects.slice(0, 6).length} cases )`}
 		gridTitle="Case studies"
 		clearTopSelector=".bar"

@@ -1,8 +1,10 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+# An hour, not a week: an image replaced under the same name stayed a day old on the live site (Cloudflare and
+# browsers keep it this long). Images that do get replaced carry a content hash in their URL (src/lib/asset.ts).
 /img/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=3600
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
