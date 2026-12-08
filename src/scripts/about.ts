@@ -73,10 +73,10 @@ export function initAbout(motion: boolean) {
 		});
 	});
 
-	/* when I'm not designing: the shelf (its height follows the width of its column), and under it Musa's wife and
-	   daughter, the bike and the sim rig */
-	const shelf = $('[data-shelf]'), fam = $('[data-fam]'), bike = $('[data-bike]'), rig = $('[data-rig]');
-	if (shelf) initShelf(shelf, motion, settle);
+	/* when I'm not designing: the two shelves (their height follows the width of their column), and under them
+	   Musa's wife and daughter, the bike and the sim rig */
+	const fam = $('[data-fam]'), bike = $('[data-bike]'), rig = $('[data-rig]');
+	$$('[data-shelf]').forEach((shelf) => initShelf(shelf, motion, settle));
 	if (fam) initFamily(fam, motion);
 	if (bike) initBike(bike, motion);
 	if (rig) initRig(rig, motion);

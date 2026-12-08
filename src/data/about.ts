@@ -3,26 +3,33 @@
 // portrait, paragraphs) still comes from the CMS through content.ts.
 // Tracks: the id is the part after /track/ in a Spotify link. Title and artist are written as Spotify gives them.
 // Photos: files in public/img/about/, any width, about 500 px high. The strip shows only when there are photos.
-// Shelf ("When I'm not designing"): Musa's favourite games and series or movies. Not books.
-// A game or series shows its official cover (Musa's decision of 8 Dec 2026): img is a file in public/img/about/,
-// made by ~/.hermes/plans/drafts/about-20261207/src/shelf/covers.py; band is the platform strip above a game's
-// cover, tone the spine's [colour, text colour]. The art belongs to its owners; the page says so under the shelf.
-// Without img, kind picks one of our own drawn covers (src/art/shelf/<kind>.svg) and its colours (styles/shelf.css).
-// title is what it is (on the spine, and read out), note says what kind of thing it is.
-// t = spine width and h = height in px on a desktop screen, w = cover width as a share of the height: for an
-// official cover, w x h must give the picture's own shape (minus 34 px of height when there is a band).
-// Musa's wife and daughter, the mountain bike and the sim rig stand under the shelf as drawings and are not in
-// this list (components/About.astro). Family is not a shelf item: Musa, 8 Dec 2026, "wife and daughter, not a book".
+// Shelves ("When I'm not designing"): Musa's favourite games on one, his favourite series and movies on the other
+// (his lists of 8 Dec 2026). Not books: a game stands in an Xbox case (PC for a game that is not on Xbox), a series
+// or movie in a DVD case (styles/shelf.css draws the cases, scripts/shelf.ts moves them).
+// Every item shows its official cover (Musa's decision of 8 Dec 2026): img is a file in public/img/about/, cut to
+// the picture area of its case by ~/.hermes/plans/drafts/about-20261207/src/shelf/covers.py. The art belongs to
+// its owners; the page says so under the shelves. The platform on a case is plain text, never the platform's logo.
+// title is what stands on the spine and is read out; note is Musa's own remark and shows under the shelf when the
+// case is out; sticker is a short one on the case itself; tone is the spine's colour, taken from the cover.
+// Without img, kind picks one of our own drawn covers (src/art/shelf/<kind>.svg).
+// Sizes are px on a desktop screen and belong to the case (shelf.css has the same numbers for the picture area):
+// t = spine width, h = height, w = cover width as a share of the height. An item may bring its own.
+// Musa's wife and daughter, the mountain bike and the sim rig stand under the shelves as drawings and are not in
+// these lists (components/About.astro). Family is not a shelf item: Musa, 8 Dec 2026, "wife and daughter, not a book".
 export type Track = { id: string; title: string; artist: string };
 export type AboutPhoto = { img: string; alt: string; w: number; h: number };
-export type ShelfItem = { kind: 'album' | 'game' | 'film'; title: string; note?: string; img?: string; band?: string; tone?: [colour: string, text: string]; t: number; h: number; w: number };
+export type Case = { t: number; h: number; w: number };
+export type ShelfItem = Partial<Case> & { title: string; note?: string; sticker?: string; img?: string; platform?: 'xbox' | 'pc'; tone?: string };
+export type Shelf = Case & { name: string; kind: 'game' | 'film'; items: ShelfItem[] };
+const XBOX: Case = { t: 34, h: 330, w: 262 / 330 };
+const DVD: Case = { t: 32, h: 344, w: 237 / 344 }; // PC games come in the same case
 
 export const more: {
 	favourite?: Track;
 	rotation: Track[];
 	working: [title: string, text: string][];
 	beliefs: [statement: string, text: string][];
-	shelf: ShelfItem[];
+	shelves: Shelf[];
 	photos: AboutPhoto[];
 } = {
 	favourite: { id: '60eOMEt3WNVX1m1jmApmnX', title: 'Live in the Moment', artist: 'Portugal. The Man' },
@@ -46,9 +53,23 @@ export const more: {
 		["The setting changes, the job doesn't.", 'A restaurant table, a store till, a gym floor: find out what people actually do and make the next step obvious.'],
 		['Nothing good is made solo.', 'Researchers, developers, product owners and the people on the floor all shape the result.'],
 	],
-	shelf: [
-		{ kind: 'game', title: 'GTA VI', note: 'Game, on Xbox', img: '/img/about/gta-vi.webp', band: 'XBOX SERIES X', tone: ['#107C10', '#FFFFFF'], t: 54, h: 330, w: 0.812 },
-		{ kind: 'film', title: 'Attack on Titan', note: 'Series', img: '/img/about/attack-on-titan.webp', tone: ['#15110E', '#D8CBB3'], t: 56, h: 344, w: 0.667 },
+	shelves: [
+		{ name: 'Favourite games', kind: 'game', ...XBOX, items: [
+			{ title: 'GTA VI', platform: 'xbox', img: '/img/about/gta-vi.webp', tone: '#3A1638' },
+			{ title: 'Old School RuneScape', note: 'maxed account', sticker: 'Maxed account', platform: 'pc', ...DVD, img: '/img/about/old-school-runescape.webp', tone: '#1D3346' },
+			{ title: 'Hades', platform: 'xbox', img: '/img/about/hades.webp', tone: '#4A1712' },
+			{ title: 'The Witcher 3', platform: 'xbox', img: '/img/about/the-witcher-3.webp', tone: '#23282C' },
+			{ title: 'Elden Ring', platform: 'xbox', img: '/img/about/elden-ring.webp', tone: '#16302B' },
+			{ title: 'Halo', note: 'The Master Chief Collection', platform: 'xbox', img: '/img/about/halo.webp', tone: '#2B3320' },
+		] },
+		{ name: 'Favourite series and movies', kind: 'film', ...DVD, items: [
+			{ title: 'Succession', img: '/img/about/succession.webp', tone: '#33241C' },
+			{ title: 'Game of Thrones', img: '/img/about/game-of-thrones.webp', tone: '#26282A' },
+			{ title: 'James Bond', note: 'the Daniel Craig films', img: '/img/about/james-bond.webp', tone: '#12343A' },
+			{ title: 'Better Call Saul', img: '/img/about/better-call-saul.webp', tone: '#2B2622' },
+			{ title: 'Attack on Titan', img: '/img/about/attack-on-titan.webp', tone: '#4A2412' },
+			{ title: 'Dragon Ball Super', img: '/img/about/dragon-ball-super.webp', tone: '#15335A' },
+		] },
 	],
 	photos: [],
 };

@@ -1,19 +1,31 @@
-/* When I'm not designing: a shelf of favourite games and series (not books), and under it a mountain bike and a
-   sim rig. Each thing on the shelf stands on its spine; picked, it comes off the shelf and turns its cover to you,
-   and the others make room. The bike rolls in and pops a wheelie when tapped, the rig takes a corner (scripts/shelf.ts).
-   An object keeps its own colours in both themes. They are mixed from the site's three fixed colours, so a new
-   palette moves them along. Sizes come from data/about.ts: --t spine width, --h height, --c cover width. */
-.shelf { --fit: 1; --H: 380px; position: relative; }
-.shelf__item[data-kind="album"] { --oc: color-mix(in srgb, var(--sand) 74%, var(--charcoal)); --oi: var(--charcoal); --oa: var(--blue); }
-.shelf__item[data-kind="game"] { --oc: var(--blue); --oi: var(--white); --oa: var(--charcoal); }
-.shelf__item[data-kind="film"] { --oc: color-mix(in srgb, var(--charcoal) 88%, var(--sand)); --oi: var(--sand); --oa: var(--blue); }
+/* When I'm not designing: two shelves, favourite games in Xbox cases and favourite series and movies in DVD
+   cases (not books), and under them Musa's wife and daughter, a mountain bike and a sim rig. Each case stands on
+   its spine; picked, it comes off the shelf and turns its cover to you, and the others make room
+   (scripts/shelf.ts). A case keeps its own colours in both themes.
+   Sizes come from data/about.ts: --t spine width, --h height, --c cover width; --oc is the spine's colour, taken
+   from the cover. A case is a plastic box (--case) around a paper sleeve: the sleeve shows the official cover,
+   on a game under a strip that names the platform in plain text (never the platform's logo). */
+/* the two shelves stand side by side when the column has room for both, else one under the other; without
+   scripts always one under the other (the covers then stand next to each other and need the width) */
+.bays { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 32px; }
+@container (min-width: 760px) { .bays:has(.shelf[data-ready]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bay { min-width: 0; }
+.bay__name { color: var(--soft); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; }
+.shelf { --fit: 1; --H: 344px; --sgap: 5px; position: relative; }
+.shelf__item { --case: #0B0B0B; --band: #000000; --strip: 0px; --oc: color-mix(in srgb, var(--charcoal) 88%, var(--sand)); --oi: var(--sand); --oa: var(--blue); }
+.shelf__item[data-kind="game"] { --strip: 34px; }
+.shelf__item[data-platform="xbox"] { --case: #107C10; --band: #107C10; } /* the green of an Xbox case */
+.shelf__item[data-platform="pc"] { --case: #101010; --band: #2B2B2B; }
 
-/* without scripts: the four covers side by side */
+/* without scripts: the covers side by side */
 .shelf__list { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .shelf__item { position: relative; flex: none; width: var(--c); max-width: 100%; height: var(--h); }
 .shelf__obj, .shelf__tilt { display: block; width: 100%; height: 100%; }
 .shelf__spine, .shelf__hit, .shelf__shadow, .shelf__hint { display: none; }
-.shelf__cover { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 2px 5px 5px 2px; background: var(--oc); color: var(--oi); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+/* the front of a case: plastic all round, wider at the hinge on the left, and the sleeve inside it.
+   These paddings and the strip give the picture areas covers.py cuts the art to. */
+.shelf__cover { position: relative; display: block; box-sizing: border-box; width: 100%; height: 100%; padding: 4px 4px 4px 9px; overflow: hidden; border-radius: 3px 7px 7px 3px; background: var(--case); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.shelf__sleeve { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 2px; background: var(--oc); color: var(--oi); }
 .shelf__art, .shelf__art svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .shelf__art .fi { fill: var(--oi); }
 .shelf__art .fa { fill: var(--oa); }
@@ -21,52 +33,59 @@
 .shelf__art .si { stroke: var(--oi); }
 .shelf__art .sa { stroke: var(--oa); }
 .shelf__art :is(.si, .sa):not(.fc) { fill: none; }
-.shelf__ct { position: absolute; left: 18px; right: 14px; bottom: 18px; font-family: var(--head); font-size: 22px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
-.shelf__ct small { display: block; margin-bottom: 9px; font-family: "Tomorrow", system-ui, sans-serif; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0.08em; opacity: 0.78; }
-/* an official cover: the picture fills the cover, under the platform strip when a game has one */
-.shelf__band { position: absolute; inset: 0 0 auto 0; z-index: 1; display: grid; place-items: center; height: 34px; background: var(--oc); color: var(--oi); font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.16em; }
-.shelf__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.shelf__band + .shelf__img { top: 34px; height: calc(100% - 34px); }
-/* the fold where a cover meets its spine */
-.shelf__cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.32), rgb(255 255 255 / 0.1) 3%, rgb(0 0 0 / 0.12) 5%, rgb(0 0 0 / 0) 9%); }
+.shelf__ct { position: absolute; left: 16px; right: 12px; bottom: 16px; font-family: var(--head); font-size: 20px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+.shelf__band { position: absolute; inset: 0 0 auto 0; z-index: 1; display: grid; place-items: center; height: var(--strip); background: var(--band); color: #FFFFFF; font-family: var(--head); font-size: 13px; line-height: 1; letter-spacing: 0.16em; }
+.shelf__img { position: absolute; left: 0; top: var(--strip); display: block; width: 100%; height: calc(100% - var(--strip)); object-fit: cover; }
+/* a DVD says so in a corner of its sleeve */
+.shelf__mark { position: absolute; right: 7px; bottom: 7px; z-index: 1; padding: 3px 5px 2px; border-radius: 2px; background: rgb(0 0 0 / 0.74); color: #FFFFFF; font-family: var(--head); font-size: 9px; line-height: 1; letter-spacing: 0.14em; }
+/* Musa's own remark, stuck on the case like a shop sticker */
+.shelf__sticker { position: absolute; right: 8px; top: calc(var(--strip) + 10px); z-index: 1; max-width: 76px; padding: 6px 7px 5px; border-radius: 3px; background: var(--blue); color: #FFFFFF; font-family: var(--head); font-size: 10px; line-height: 1.15; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; transform: rotate(5deg); box-shadow: 0 2px 5px rgb(0 0 0 / 0.4); }
+/* the hinge groove down the left of the lid, and the light on the clear sleeve */
+.shelf__cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.42) 0, rgb(255 255 255 / 0.26) 2px, rgb(255 255 255 / 0) 5px, rgb(0 0 0 / 0.4) 6px, rgb(0 0 0 / 0) 9px), linear-gradient(112deg, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0.1) 44%, rgb(255 255 255 / 0) 55%); }
+/* the notch where a thumb opens the lid */
+.shelf__cover::before { content: ""; position: absolute; right: 0; top: 50%; z-index: 1; width: 4px; height: 28px; margin-top: -14px; border-radius: 5px 0 0 5px; background: rgb(0 0 0 / 0.5); box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.16); }
 .shelf__shade { position: absolute; inset: 0; z-index: 2; background: #000; opacity: 0; pointer-events: none; }
 
 /* with scripts: the shelf. The row is centred on the shelf line and scales as one piece to fit the column. */
-.shelf[data-ready] { height: calc((var(--H) + 48px) * var(--fit) + 34px); }
+.shelf[data-ready] { height: calc((var(--H) + 44px) * var(--fit) + 34px); }
 .shelf[data-ready]::before { content: ""; position: absolute; inset: auto 0 34px; border-top: 1px solid var(--line); }
 .shelf[data-ready] .shelf__row { position: absolute; left: 50%; bottom: 34px; width: 0; height: var(--H); transform: scale(var(--fit)); transform-origin: 0 100%; }
-/* flat on purpose: every object is its own small 3D scene, painted in z-index order, so the one that is out is
+/* flat on purpose: every case is its own small 3D scene, painted in z-index order, so the one that is out is
    always in front of its neighbours. The vanishing point is the middle of the row. */
 .shelf[data-ready] .shelf__list { display: block; position: absolute; left: 0; top: 0; width: 0; height: var(--H); perspective: 1600px; perspective-origin: 0 50%; }
 .shelf[data-ready] .shelf__item { position: absolute; left: 0; top: auto; bottom: 0; z-index: 1; width: var(--t); max-width: none; transform-style: preserve-3d; }
 .shelf[data-ready] :is(.shelf__obj, .shelf__tilt) { position: absolute; left: 0; top: 0; width: var(--t); height: var(--h); transform-style: preserve-3d; pointer-events: none; }
-.shelf[data-ready] .shelf__obj { transform-origin: 50% 100% 0; } /* a hovered object tips on its front bottom edge, hooked by its top */
-.shelf[data-ready] .shelf__spine { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; width: var(--t); height: var(--h); padding: 14px 0; overflow: hidden; border-radius: 2px; background: var(--oc); color: var(--oi); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); transform-origin: 0 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-/* rounded like cloth or plastic: a dark rim on each edge and a soft highlight */
-.shelf__spine::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.28), rgb(255 255 255 / 0.14) 28%, rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.22)); }
-.shelf__n { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0.08em; opacity: 0.72; }
-.shelf__st { min-height: 0; writing-mode: vertical-rl; font-family: var(--head); font-size: 16px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.shelf[data-ready] .shelf__obj { transform-origin: 50% 100% 0; } /* a hovered case tips on its front bottom edge, hooked by its top */
+/* the spine of a case: plastic, with the sleeve's spine showing through it: the platform at the top, the title down it */
+.shelf[data-ready] .shelf__spine { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; box-sizing: border-box; width: var(--t); height: var(--h); padding: 5px 3px; overflow: hidden; border-radius: 3px; background: var(--case); color: var(--oi); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); transform-origin: 0 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.shelf__spine::before { content: ""; position: absolute; inset: 5px 3px; border-radius: 1px; background: var(--oc); }
+/* rounded plastic: a dark rim on each edge and a soft highlight */
+.shelf__spine::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.16) 26%, rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.26)); }
+.shelf__tab { position: relative; align-self: stretch; display: grid; place-items: center; flex: none; height: 24px; border-radius: 1px 1px 0 0; background: var(--band); color: #FFFFFF; font-family: var(--head); font-size: 8px; line-height: 1; letter-spacing: 0.04em; }
+.shelf__st { position: relative; min-height: 0; writing-mode: vertical-rl; font-family: var(--head); font-size: 14px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 /* closed, the cover runs back from the spine's right edge into the shelf. From here on the script writes both
    faces' transforms: each carries the whole turn itself, because WebKit paints nothing inside a wrapper that
    stands edge-on, also when the face inside it is turned back to you. */
 .shelf[data-ready] .shelf__cover { position: absolute; left: 0; top: 0; width: var(--c); height: var(--h); transform-origin: 0 0; transform: translateX(var(--t)) rotateY(90deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-/* a soft pool under the object that is out */
+/* a soft pool under the case that is out */
 .shelf[data-ready] .shelf__shadow { display: block; position: absolute; left: 0; top: calc(var(--h) - 12px); width: var(--c); height: 28px; background: radial-gradient(closest-side, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0)); opacity: 0; transform: translateZ(-2px); pointer-events: none; }
 /* the picture ignores the pointer: a browser tests a turned cover only inside its parent's box, which is the
-   spine's. A flat button over the object's footprint (the spine, or the cover when it is out) takes the input. */
-.shelf[data-ready] .shelf__hit { display: block; position: absolute; left: 0; top: 0; width: var(--t); height: var(--h); padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.shelf[data-ready] .is-open .shelf__hit { width: var(--c); }
-/* the focus ring is drawn on the object's faces, so it follows the turned object, not the flat button */
+   spine's. A flat button over the case's footprint takes the input: the spine and half the gap on each side
+   of it (spines are slim, the gaps make them easier to hit), or the cover when the case is out. */
+.shelf[data-ready] .shelf__hit { display: block; position: absolute; left: calc(var(--sgap) / -2); top: 0; width: calc(var(--t) + var(--sgap)); height: var(--h); padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.shelf[data-ready] .is-open .shelf__hit { left: 0; width: var(--c); }
+/* the focus ring is drawn on the case's faces, so it follows the turned case, not the flat button */
 .shelf__item:has(.shelf__hit:focus-visible) :is(.shelf__spine, .shelf__cover) { outline: 2px solid var(--hi-text); outline-offset: 3px; }
-.shelf[data-ready] .shelf__hint { display: block; position: absolute; inset: auto 0 0; color: var(--soft); font-size: var(--small); line-height: 1.4; text-align: center; }
+/* under the shelf line: what is out, in words */
+.shelf[data-ready] .shelf__hint { display: block; position: absolute; inset: auto 0 0; overflow: hidden; color: var(--soft); font-size: var(--small); line-height: 1.4; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 
 /* reduced motion: nothing turns. The cover lies flat and shows in place of its spine. */
 .shelf[data-flat] .shelf__cover { transform: none; opacity: 0; } /* the script writes no transforms without motion */
 .shelf[data-flat] .is-open .shelf__cover, .shelf[data-flat] .is-open .shelf__shadow { opacity: 1; }
 .shelf[data-flat] .is-open .shelf__spine { opacity: 0; }
 
-/* under the shelf: Musa's wife and daughter, the bike and the sim rig, side by side on one line, or each on its
-   own line when the column is narrow.
+/* under the shelves: Musa's wife and daughter, the bike and the sim rig, side by side on one line, or each on
+   its own line when the column is narrow.
    --u = a drawing's width in its own px (bike and rig 340, the family 170) and --k = the size of one such px,
    the same for all three, so they are drawn at one scale: together they take 92% of the line. */
 .things { container-type: inline-size; }

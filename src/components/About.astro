@@ -8,9 +8,9 @@
 // script makes one per track well before the section scrolls into view, so that one tap plays in every
 // browser. Each record carries its track's cover as its label: files of ours
 // (public/img/about/tracks/, made by ~/.hermes/plans/drafts/about-20261207/src/spotify/art.py).
-// "When I'm not designing" is a shelf of Musa's favourite games and series in their official covers, with his
-// wife and daughter, a mountain bike and a sim rig on a line under it (scripts/shelf.ts); without scripts the
-// covers stand side by side and the three drawings stand still.
+// "When I'm not designing" is two shelves, Musa's favourite games in Xbox cases and his favourite series and
+// movies in DVD cases, each with its official cover, and under them his wife and daughter, a mountain bike and a
+// sim rig on one line (scripts/shelf.ts); without scripts the covers stand side by side and the drawings stand still.
 import SecBar from './SecBar.astro';
 import Shot from './Shot.astro';
 import Record from './Record.astro';
@@ -18,7 +18,6 @@ import NowPlaying from './NowPlaying.astro';
 import type { Home } from '../data/home';
 import { more, type Track } from '../data/about';
 import { v } from '../lib/asset';
-import album from '../art/shelf/album.svg?raw';
 import game from '../art/shelf/game.svg?raw';
 import film from '../art/shelf/film.svg?raw';
 import bike from '../art/shelf/bike.svg?raw';
@@ -39,8 +38,10 @@ const rest = split ? split[2] : '';
 const path = fold ? paras.slice(1, -1) : [];
 const tail = fold ? paras.slice(-1) : paras.slice(1);
 
-const { favourite: fav, rotation, working, beliefs, shelf, photos } = more;
-const covers = { album, game, film }; // our own drawings, for things without an official cover; drawn for the sizes in data/about.ts
+const { favourite: fav, rotation, working, beliefs, shelves, photos } = more;
+const covers = { game, film }; // our own drawings, for a thing without an official cover
+// what a case says on its strip and its spine: the platform as plain text (never the platform's logo)
+const PLATFORM = { xbox: 'XBOX', pc: 'PC' };
 const link = (t: Track) => `https://open.spotify.com/track/${t.id}`;
 // a track's cover, the label of its record; a track without a cover file keeps the blue label
 const art = (t: Track) => { const file = v(`/img/about/tracks/${t.id}.jpg`); return file.includes('?v=') ? file : undefined; };
@@ -139,33 +140,49 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 			</section>
 		)}
 
-		{shelf.length > 0 && (
+		{shelves.length > 0 && (
 			<section class="band" aria-labelledby="about-off">
-				<div class="band__head"><h3 id="about-off">When I'm not designing</h3><p class="band__sub">Not a single book on this shelf.</p></div>
+				<div class="band__head"><h3 id="about-off">When I'm not designing</h3><p class="band__sub">Not a single book on these shelves. Pull one out.</p></div>
 				<div class="band__body things">
-					<div class="shelf" data-shelf>
-						<div class="shelf__row">
-							<ul class="shelf__list" aria-labelledby="about-off">
-								{shelf.map((s, i) => (
-									<li class="shelf__item" data-shelf-item data-kind={s.kind} style={`--t:${s.t}px;--h:${s.h}px;--c:${Math.round(s.h * s.w)}px${s.tone ? `;--oc:${s.tone[0]};--oi:${s.tone[1]}` : ''}`}>
-										<span class="shelf__obj" data-pull>
-											<span class="shelf__shadow" data-shadow aria-hidden="true"></span>
-											<span class="shelf__tilt" data-tilt>
-												<span class="shelf__spine" data-face="spine" aria-hidden="true"><span class="shelf__n">{String(i + 1).padStart(2, '0')}</span><span class="shelf__st">{s.title}</span><i class="shelf__shade" data-shade-spine></i></span>
-												<span class="shelf__cover" data-face="cover">
-													{s.img
-														? <Fragment>{s.band && <span class="shelf__band" aria-hidden="true">{s.band}</span>}<img class="shelf__img" src={v(s.img)} alt={`${s.title}, cover art`} loading="lazy" decoding="async" /></Fragment>
-														: <Fragment><span class="shelf__art" set:html={covers[s.kind]} /><span class="shelf__ct">{s.note && <small>{s.note}</small>}{s.title}</span></Fragment>}
-													<i class="shelf__shade" data-shade-cover></i>
-												</span>
-											</span>
-										</span>
-										<button type="button" class="shelf__hit" data-shelf-btn aria-pressed="false" aria-label={s.note ? `${s.title} (${s.note})` : s.title}></button>
-									</li>
-								))}
-							</ul>
+					<div class="bays">
+					{shelves.map((sh, k) => (
+						<div class="bay">
+							<p class="bay__name" id={`about-shelf-${k}`}>{sh.name}</p>
+							<div class="shelf" data-shelf data-kind={sh.kind}>
+								<div class="shelf__row">
+									<ul class="shelf__list" aria-labelledby={`about-shelf-${k}`}>
+										{sh.items.map((s) => {
+											const t = s.t ?? sh.t, h = s.h ?? sh.h, w = s.w ?? sh.w;
+											const tab = sh.kind === 'film' ? 'DVD' : s.platform ? PLATFORM[s.platform] : '';
+											return (
+												<li class="shelf__item" data-shelf-item data-kind={sh.kind} data-platform={s.platform} style={`--t:${t}px;--h:${h}px;--c:${Math.round(h * w)}px${s.tone ? `;--oc:${s.tone}` : ''}`}>
+													<span class="shelf__obj" data-pull>
+														<span class="shelf__shadow" data-shadow aria-hidden="true"></span>
+														<span class="shelf__tilt" data-tilt>
+															<span class="shelf__spine" data-face="spine" aria-hidden="true">{tab && <span class="shelf__tab">{tab}</span>}<span class="shelf__st">{s.title}</span><i class="shelf__shade" data-shade-spine></i></span>
+															<span class="shelf__cover" data-face="cover">
+																<span class="shelf__sleeve">
+																	{sh.kind === 'game' && tab && <span class="shelf__band" aria-hidden="true">{tab}</span>}
+																	{s.img
+																		? <img class="shelf__img" src={v(s.img)} alt={`${s.title}, cover art`} loading="lazy" decoding="async" />
+																		: <Fragment><span class="shelf__art" set:html={covers[sh.kind]} /><span class="shelf__ct">{s.title}</span></Fragment>}
+																	{sh.kind === 'film' && <span class="shelf__mark" aria-hidden="true">DVD</span>}
+																	{s.sticker && <span class="shelf__sticker" aria-hidden="true">{s.sticker}</span>}
+																</span>
+																<i class="shelf__shade" data-shade-cover></i>
+															</span>
+														</span>
+													</span>
+													<button type="button" class="shelf__hit" data-shelf-btn aria-pressed="false" aria-label={s.note ? `${s.title} (${s.note})` : s.title} data-cap={s.note ? `${s.title} · ${s.note}` : s.title}></button>
+												</li>
+											);
+										})}
+									</ul>
+								</div>
+								<p class="shelf__hint" data-shelf-cap aria-hidden="true"></p>
+							</div>
 						</div>
-						<p class="shelf__hint" aria-hidden="true">Pull one out.</p>
+					))}
 					</div>
 					<div class="toys">
 						<div class="toy" data-fam style="--u:170">
@@ -190,14 +207,14 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 							<p class="toy__cap">Sim racing, on iRacing</p>
 						</div>
 					</div>
-					{shelf.some((s) => s.img) && <p class="things__credit">Cover art belongs to its owners.</p>}
+					{shelves.some((sh) => sh.items.some((s) => s.img)) && <p class="things__credit">Cover art belongs to its owners.</p>}
 				</div>
 			</section>
 		)}
 
 		{rows.length > 0 && (
 			<section class="band band--off" aria-label="Photos">
-				{shelf.length === 0 && <div class="band__head"><h3 id="about-off">When I'm not designing</h3></div>}
+				{shelves.length === 0 && <div class="band__head"><h3 id="about-off">When I'm not designing</h3></div>}
 				<div class="mq" data-mq>
 					{rows.map((row, r) => (
 						<div class="mq__row" data-mq-row data-dir={r % 2 ? 1 : -1}>

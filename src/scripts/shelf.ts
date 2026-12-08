@@ -1,6 +1,7 @@
-// The shelf in "When I'm not designing": things standing on their spines. Picked, one comes off the shelf and
-// turns its cover to you, and the others make room. The move is taken from beUI's Bookshelf, a React component
-// Musa pointed to; here it is rebuilt on the site's own GSAP, with things in place of books.
+// A shelf in "When I'm not designing": game cases on one, DVD cases on the other, standing on their spines.
+// Picked, a case comes off its shelf and turns its cover to you, and the others make room. The move is taken
+// from beUI's Bookshelf, a React component Musa pointed to; here it is rebuilt on the site's own GSAP, with
+// cases in place of books. Each shelf runs by itself (initShelf is called once per shelf).
 // Every move is a GSAP tween of a transform or of opacity. Without motion nothing turns: a cover shows flat in
 // place of its spine (styles/shelf.css, [data-flat]).
 // No wrapper does the turning. The spine and the cover each carry the whole turn in their own transform, written
@@ -9,13 +10,17 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const GAP = 5; // px between two spines
+const GAP = 5; // px between two spines (styles/shelf.css: --sgap)
 const OPEN_GAP = 20; // px on each side of the object that is out
 const PULL = 40; // how far it comes toward you, past the spines
 const LAG = 0.08; // out: it pulls forward, then turns a beat later. Back: it turns, then pushes in a beat later.
 const SIDE = 0.5; // how dark a face is when it is turned side-on
 const TILT = 6; // degrees the open cover leans toward the mouse
 const EASE = 'expo.out';
+
+// All shelves share one scale, so a DVD case stays a little taller than an Xbox case, as in a real cupboard
+const rows: { root: HTMLElement; widest: number }[] = [];
+let fit = 0;
 
 type Item = { li: HTMLElement; btn: HTMLButtonElement; pull: HTMLElement; tilt: HTMLElement; shadow: HTMLElement; spine: HTMLElement; cover: HTMLElement; spineShade: HTMLElement; coverShade: HTMLElement; t: number; h: number; c: number; turn: { a: number }; out: boolean };
 
@@ -27,7 +32,7 @@ export function initShelf(root: HTMLElement, motion: boolean, resized: () => voi
 		const btn = li.querySelector<HTMLButtonElement>('[data-shelf-btn]'), pull = q('[data-pull]'), tilt = q('[data-tilt]'), shadow = q('[data-shadow]'), spine = q('[data-face="spine"]'), cover = q('[data-face="cover"]'), spineShade = q('[data-shade-spine]'), coverShade = q('[data-shade-cover]');
 		if (btn && pull && tilt && shadow && spine && cover && spineShade && coverShade) items.push({ li, btn, pull, tilt, shadow, spine, cover, spineShade, coverShade, t: px(li, '--t'), h: px(li, '--h'), c: px(li, '--c'), turn: { a: 0 }, out: false });
 	});
-	const list = root.querySelector<HTMLElement>('.shelf__list');
+	const list = root.querySelector<HTMLElement>('.shelf__list'), cap = root.querySelector<HTMLElement>('[data-shelf-cap]');
 	if (!items.length || !list) return;
 
 	let open = -1;
@@ -49,14 +54,15 @@ export function initShelf(root: HTMLElement, motion: boolean, resized: () => voi
 		});
 		return { slots, width: x };
 	};
-	// The row scales to the column, measured with the widest cover out, so nothing changes size as objects open
-	const widest = Math.max(...items.map((_, k) => layout(k).width));
-	let fit = 0;
+	// A row scales to its column, measured with its widest cover out, so nothing changes size as cases open.
+	// The tightest row sets the scale for all of them.
+	rows.push({ root, widest: Math.max(...items.map((_, k) => layout(k).width)) });
 	const fitRow = () => {
-		const f = Math.min(1, root.clientWidth / (widest + 28));
-		if (!f || Math.abs(f - fit) < 0.001) return;
+		const f = Math.min(1, ...rows.map((r) => r.root.clientWidth / (r.widest + 28)));
+		if (!f) return;
+		rows.forEach((r) => r.root.style.setProperty('--fit', f.toFixed(4))); // also a shelf that has only just joined
+		if (Math.abs(f - fit) < 0.001) return;
 		fit = f;
-		root.style.setProperty('--fit', f.toFixed(4));
 		resized();
 	};
 	fitRow();
@@ -101,7 +107,10 @@ export function initShelf(root: HTMLElement, motion: boolean, resized: () => voi
 		if (was >= 0) show(items[was], false, animate);
 		if (k >= 0) show(items[k], true, animate);
 		place(animate);
+		say();
 	};
+	// under the shelf: the case that is out, in words (its title and Musa's remark), or what to do
+	const say = () => { if (cap) cap.textContent = open >= 0 ? items[open].btn.dataset.cap ?? '' : 'Pull one out.'; };
 
 	items.forEach((it, i) => {
 		let leanX: ((v: number) => unknown) | null = null, leanY: ((v: number) => unknown) | null = null;
@@ -152,6 +161,7 @@ export function initShelf(root: HTMLElement, motion: boolean, resized: () => voi
 	});
 
 	place(false);
+	say();
 	// Cover pictures load lazily, but a closed cover stands edge-on to the page and may never count as in view:
 	// they are asked for when the shelf is a screen and a half away.
 	const prime = () => root.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
