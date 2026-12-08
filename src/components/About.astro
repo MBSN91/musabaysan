@@ -3,14 +3,17 @@
 // record coming out from behind the portrait for his favourite track).
 // The letter comes from the CMS: its first paragraph and its last stay in view, the ones between fold under
 // "My path" (the timeline above already tells the career). The blocks come from data/about.ts.
-// Tracks are links to Spotify; with scripts on, a tap plays the track in Spotify's own player on the page
-// (scripts/about.ts). Nothing from Spotify loads before that tap.
+// Tracks are links to Spotify; with scripts on, a tap plays the track on the page and a strip opens under it with
+// the cover and the time (NowPlaying.astro, scripts/about.ts). Spotify's own player makes the sound, out of sight.
+// Nothing from Spotify loads before that tap; the covers are files of ours (public/img/about/tracks/, made by
+// ~/.hermes/plans/drafts/about-20261207/src/spotify/art.py).
 // "When I'm not designing" is a shelf of Musa's favourite games and series in their official covers, with a
 // mountain bike and a sim rig under it (scripts/shelf.ts); without scripts the covers stand side by side and
 // bike and rig stand still.
 import SecBar from './SecBar.astro';
 import Shot from './Shot.astro';
 import Record from './Record.astro';
+import NowPlaying from './NowPlaying.astro';
 import type { Home } from '../data/home';
 import { more, type Track } from '../data/about';
 import { v } from '../lib/asset';
@@ -37,6 +40,8 @@ const tail = fold ? paras.slice(-1) : paras.slice(1);
 const { favourite: fav, rotation, working, beliefs, shelf, photos } = more;
 const covers = { album, game, film }; // our own drawings, for things without an official cover; drawn for the sizes in data/about.ts
 const link = (t: Track) => `https://open.spotify.com/track/${t.id}`;
+// what the strip shows for a track; a track without a cover file gets none
+const shown = (t: Track) => { const art = v(`/img/about/tracks/${t.id}.jpg`); return { 'data-title': t.title, 'data-artist': t.artist, 'data-art': art.includes('?v=') ? art : undefined }; };
 const half = Math.ceil(photos.length / 2);
 const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : photos.length ? [photos] : [];
 ---
@@ -54,22 +59,17 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 		</div>
 		{fav && (
 			<div class="fav" data-fav>
-				<a class="fav__play" href={link(fav)} target="_blank" rel="noopener" data-track={fav.id} data-dock="fav" aria-label={`Play ${fav.title} by ${fav.artist}`}>
+				<a class="fav__play" href={link(fav)} target="_blank" rel="noopener" data-track={fav.id} data-dock="fav" {...shown(fav)} aria-label={`Play ${fav.title} by ${fav.artist}`}>
 					<svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z" /></svg>
 					<svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h4.5v15H4zM11.5 2.5H16v15h-4.5z" /></svg>
 				</a>
 				<div class="fav__text">
 					<p class="fav__label">My favourite track</p>
 					<p class="fav__title">{fav.title}</p>
-					<p class="fav__artist"><span>{fav.artist}</span><span class="playing" data-playing aria-hidden="true"><i></i><i></i><i></i>Playing</span></p>
+					<p class="fav__artist"><span>{fav.artist}</span><span class="playing" data-playing aria-hidden="true"><i></i><i></i><i></i><b data-playing-word>Playing</b></span></p>
 				</div>
 			</div>
-			<div class="dock" data-dock-el="fav">
-				<div class="dock__in">
-					<div class="dock__frame"><div data-player></div></div>
-					<p class="dock__note" data-dock-note>Played by Spotify. Without a Spotify login you hear a short preview.</p>
-				</div>
-			</div>
+			<NowPlaying dock="fav" />
 		)}
 	</div>
 
@@ -111,19 +111,14 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 					<ul class="recs">
 						{rotation.map((t, i) => (
 							<li>
-								<a class="rec" href={link(t)} target="_blank" rel="noopener" data-track={t.id} data-dock="rot">
+								<a class="rec" href={link(t)} target="_blank" rel="noopener" data-track={t.id} data-dock="rot" {...shown(t)}>
 									<Record label={String(i + 1).padStart(2, '0')} />
-									<span class="rec__text"><span class="rec__title">{t.title}</span><span class="rec__artist">{t.artist}</span><span class="playing" data-playing aria-hidden="true"><i></i><i></i><i></i>Playing</span></span>
+									<span class="rec__text"><span class="rec__title">{t.title}</span><span class="rec__artist">{t.artist}</span><span class="playing" data-playing aria-hidden="true"><i></i><i></i><i></i><b data-playing-word>Playing</b></span></span>
 								</a>
 							</li>
 						))}
 					</ul>
-					<div class="dock" data-dock-el="rot">
-						<div class="dock__in">
-							<div class="dock__frame"><div data-player></div></div>
-							<p class="dock__note" data-dock-note>Played by Spotify. Without a Spotify login you hear a short preview.</p>
-						</div>
-					</div>
+					<NowPlaying dock="rot" />
 				</div>
 			</section>
 		)}
