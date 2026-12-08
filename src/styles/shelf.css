@@ -65,14 +65,18 @@
 .shelf[data-flat] .is-open .shelf__cover, .shelf[data-flat] .is-open .shelf__shadow { opacity: 1; }
 .shelf[data-flat] .is-open .shelf__spine { opacity: 0; }
 
-/* under the shelf: the bike and the sim rig, side by side on one line, or each on its own line when the column is narrow */
+/* under the shelf: Musa's wife and daughter, the bike and the sim rig, side by side on one line, or each on its
+   own line when the column is narrow.
+   --u = a drawing's width in its own px (bike and rig 340, the family 170) and --k = the size of one such px,
+   the same for all three, so they are drawn at one scale: together they take 92% of the line. */
 .things { container-type: inline-size; }
-.toys { display: flex; align-items: flex-end; margin-top: 30px; }
-.toy { position: relative; flex: 1; min-width: 0; padding-bottom: 34px; }
+.toys { --k: min(1.12px, 92cqw / 850); display: flex; align-items: flex-end; margin-top: 30px; }
+.toy { --u: 340; position: relative; flex: 1 1 0; min-width: 0; padding-bottom: 34px; }
+.toy[data-fam] { flex-grow: 0.7; } /* a narrow drawing, but its caption needs room */
 .toy::before { content: ""; position: absolute; inset: auto 0 34px; border-top: 1px solid var(--line); }
-.toy__in { position: relative; width: min(100% - 32px, 380px); margin: 0 auto; }
+.toy__in { position: relative; width: calc(var(--u) * var(--k)); margin: 0 auto; }
 .toy__art, .toy__art svg { display: block; width: 100%; height: auto; }
-.toy__art svg { overflow: visible; margin-bottom: -2.2%; } /* a drawing's ground is 8 of its 340 px above its lower edge (a % margin counts from the width) */
+.toy__art svg { overflow: visible; margin-bottom: calc(-7.5% * 100 / var(--u)); } /* a drawing's ground is about 8 of its own px above its lower edge (a % margin counts from the width) */
 .toy__art :is(.si, .sa, .sg) { fill: none; }
 .toy__art .si { stroke: var(--ink); }
 .toy__art .sa { stroke: var(--blue); }
@@ -86,5 +90,5 @@
 @container (max-width: 600px) {
 	.toys { display: block; margin-top: 8px; }
 	.toy { margin-top: 36px; }
-	.toy__in { width: min(100% - 32px, 300px); }
+	.toy__in { width: min(100% - 32px, var(--u) * 0.88px); }
 }

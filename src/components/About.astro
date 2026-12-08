@@ -4,12 +4,13 @@
 // The letter comes from the CMS: its first paragraph and its last stay in view, the ones between fold under
 // "My path" (the timeline above already tells the career). The blocks come from data/about.ts.
 // Tracks are links to Spotify; with scripts on, a tap plays the track on the page and a strip opens under it with
-// the cover and the time (NowPlaying.astro, scripts/about.ts). Spotify's own player makes the sound, out of sight.
-// Nothing from Spotify loads before that tap; the covers are files of ours (public/img/about/tracks/, made by
-// ~/.hermes/plans/drafts/about-20261207/src/spotify/art.py).
-// "When I'm not designing" is a shelf of Musa's favourite games and series in their official covers, with a
-// mountain bike and a sim rig under it (scripts/shelf.ts); without scripts the covers stand side by side and
-// bike and rig stand still.
+// the time (NowPlaying.astro, scripts/about.ts). Spotify's own players make the sound and are never shown: the
+// script makes one per track shortly before the section scrolls into view, so that one tap plays in every
+// browser. Each record carries its track's cover as its label: files of ours
+// (public/img/about/tracks/, made by ~/.hermes/plans/drafts/about-20261207/src/spotify/art.py).
+// "When I'm not designing" is a shelf of Musa's favourite games and series in their official covers, with his
+// wife and daughter, a mountain bike and a sim rig on a line under it (scripts/shelf.ts); without scripts the
+// covers stand side by side and the three drawings stand still.
 import SecBar from './SecBar.astro';
 import Shot from './Shot.astro';
 import Record from './Record.astro';
@@ -22,6 +23,7 @@ import game from '../art/shelf/game.svg?raw';
 import film from '../art/shelf/film.svg?raw';
 import bike from '../art/shelf/bike.svg?raw';
 import rig from '../art/shelf/rig.svg?raw';
+import family from '../art/shelf/family.svg?raw';
 import '../styles/about.css';
 import '../styles/shelf.css';
 
@@ -40,8 +42,8 @@ const tail = fold ? paras.slice(-1) : paras.slice(1);
 const { favourite: fav, rotation, working, beliefs, shelf, photos } = more;
 const covers = { album, game, film }; // our own drawings, for things without an official cover; drawn for the sizes in data/about.ts
 const link = (t: Track) => `https://open.spotify.com/track/${t.id}`;
-// what the strip shows for a track; a track without a cover file gets none
-const shown = (t: Track) => { const art = v(`/img/about/tracks/${t.id}.jpg`); return { 'data-title': t.title, 'data-artist': t.artist, 'data-art': art.includes('?v=') ? art : undefined }; };
+// a track's cover, the label of its record; a track without a cover file keeps the blue label
+const art = (t: Track) => { const file = v(`/img/about/tracks/${t.id}.jpg`); return file.includes('?v=') ? file : undefined; };
 const half = Math.ceil(photos.length / 2);
 const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : photos.length ? [photos] : [];
 ---
@@ -55,11 +57,11 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 					<img src={v(about.portrait.img)} alt={about.portrait.alt} width={about.portrait.w} height={about.portrait.h} loading="lazy" decoding="async" />
 				</figure>
 			</div>
-			{fav && <div class="about__lp" data-lp><div class="about__lp-in" data-lp-in><Record label="MB" /></div></div>}
+			{fav && <div class="about__lp" data-lp><div class="about__lp-in" data-lp-in><Record label="MB" art={art(fav)} /></div></div>}
 		</div>
 		{fav && (
 			<div class="fav" data-fav>
-				<a class="fav__play" href={link(fav)} target="_blank" rel="noopener" data-track={fav.id} data-dock="fav" {...shown(fav)} aria-label={`Play ${fav.title} by ${fav.artist}`}>
+				<a class="fav__play" href={link(fav)} target="_blank" rel="noopener" data-track={fav.id} data-dock="fav" aria-label={`Play ${fav.title} by ${fav.artist}`}>
 					<svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z" /></svg>
 					<svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h4.5v15H4zM11.5 2.5H16v15h-4.5z" /></svg>
 				</a>
@@ -111,8 +113,8 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 					<ul class="recs">
 						{rotation.map((t, i) => (
 							<li>
-								<a class="rec" href={link(t)} target="_blank" rel="noopener" data-track={t.id} data-dock="rot" {...shown(t)}>
-									<Record label={String(i + 1).padStart(2, '0')} />
+								<a class="rec" href={link(t)} target="_blank" rel="noopener" data-track={t.id} data-dock="rot">
+									<Record label={String(i + 1).padStart(2, '0')} art={art(t)} />
 									<span class="rec__text"><span class="rec__title">{t.title}</span><span class="rec__artist">{t.artist}</span><span class="playing" data-playing aria-hidden="true"><i></i><i></i><i></i><b data-playing-word>Playing</b></span></span>
 								</a>
 							</li>
@@ -166,6 +168,13 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 						<p class="shelf__hint" aria-hidden="true">Pull one out.</p>
 					</div>
 					<div class="toys">
+						<div class="toy" data-fam style="--u:170">
+							<div class="toy__in">
+								<span class="toy__art" data-fam-art aria-hidden="true" set:html={family} />
+								<button type="button" class="toy__hit" data-fam-btn hidden aria-label="My wife and daughter: a little jump"></button>
+							</div>
+							<p class="toy__cap">My wife and daughter</p>
+						</div>
 						<div class="toy" data-bike>
 							<div class="toy__in">
 								<span class="toy__art" data-bike-art aria-hidden="true" set:html={bike} />

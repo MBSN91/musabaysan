@@ -195,6 +195,52 @@ export function initBike(el: HTMLElement, motion: boolean) {
 	btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !busy) spin(150, 1); });
 }
 
+// Musa's wife and daughter, next to the bike. They walk in when the line scrolls into view, and a tap makes the
+// daughter jump while her mother holds her hand. Without motion they stand still and have no button.
+// The two arms that hold hands are one line (mother's shoulder, the hands, daughter's shoulder) that is redrawn
+// while the daughter is in the air; under the mother's part runs a line in the page's colour (art.py, family()).
+export function initFamily(el: HTMLElement, motion: boolean) {
+	const art = el.querySelector<HTMLElement>('[data-fam-art]'), btn = el.querySelector<HTMLButtonElement>('[data-fam-btn]');
+	const kid = el.querySelector<SVGGElement>('[data-fam-kid]'), mum = el.querySelector<SVGGElement>('[data-fam-mum]');
+	const hold = el.querySelector<SVGPathElement>('[data-fam-hold]'), halo = el.querySelector<SVGPathElement>('[data-fam-halo]');
+	if (!motion || !art || !btn || !kid || !mum || !hold || !halo) return;
+	const [shoulder, hands, small] = (hold.dataset.famHold ?? '').split(' ').map((p) => p.split(',').map(Number));
+	const from = halo.dataset.famHalo ?? '0 0';
+	if (!small || small.length < 2) return;
+	const air = { y: 0 }; // how high the daughter is, in the drawing's px
+	const paint = () => {
+		const y = air.y;
+		gsap.set(kid, { y: -y });
+		const hy = (hands[1] - y * 0.94).toFixed(1); // the hands go up with her, the mother's shoulder stays
+		hold.setAttribute('d', `M${shoulder[0]} ${shoulder[1]}L${hands[0]} ${hy}L${small[0]} ${(small[1] - y).toFixed(1)}`);
+		halo.setAttribute('d', `M${from}L${hands[0]} ${hy}`);
+	};
+	const jump = (tl: gsap.core.Timeline, y: number, up: number, down: number) => tl.to(air, { y, duration: up, ease: 'power2.out', onUpdate: paint }).to(air, { y: 0, duration: down, ease: 'power2.in', onUpdate: paint });
+
+	let busy = true;
+	const done = () => { busy = false; };
+	gsap.set(art, { x: 26 });
+	ScrollTrigger.create({ trigger: el, start: 'top 82%', once: true, onEnter: () => {
+		gsap.to(art, { x: 0, duration: 1.1, ease: 'power2.out' });
+		const tl = gsap.timeline({ delay: 0.15, onComplete: done }); // two skips on the way in
+		jump(tl, 7, 0.16, 0.16); jump(tl, 5, 0.14, 0.16);
+	} });
+
+	btn.hidden = false;
+	btn.addEventListener('click', () => {
+		if (busy) return;
+		busy = true;
+		const tl = gsap.timeline({ onComplete: done });
+		jump(tl, 24, 0.26, 0.24); jump(tl, 8, 0.13, 0.13);
+		gsap.timeline().to(mum, { y: -2.5, duration: 0.2, ease: 'power2.out' }).to(mum, { y: 0, duration: 0.3, ease: 'power2.inOut' }); // she takes the weight
+	});
+	// a mouse resting on them gets a small skip
+	btn.addEventListener('pointerenter', (e) => {
+		if (e.pointerType !== 'mouse' || busy) return;
+		jump(gsap.timeline(), 6, 0.15, 0.17);
+	});
+}
+
 // The sim rig next to the bike. When it scrolls into view the wheel sweeps left, right and back to straight, the
 // way a direct-drive wheel finds its centre when it is switched on. A tap takes a corner: the wheel turns in and
 // out, the throttle lifts and goes down again, the rig shakes over the kerb. Without motion it stands still

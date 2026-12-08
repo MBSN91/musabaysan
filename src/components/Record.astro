@@ -1,10 +1,14 @@
 ---
 // A vinyl record drawn in CSS (styles/about.css). The disc turns while its track plays (scripts/about.ts); the
-// sheen stays put, so the turning reads from the mark on the label. Decoration only: hidden from assistive tech.
-interface Props { label: string }
-const { label } = Astro.props;
+// sheen stays put, so the turning reads from the label. Decoration only: hidden from assistive tech.
+// With `art` the track's cover is the label in the middle of the record (Musa's pick of 8 Dec 2026); without
+// it the label is the site's blue with a short text.
+interface Props { label: string; art?: string }
+const { label, art } = Astro.props;
 ---
-<span class="record" aria-hidden="true">
-	<span class="record__disc" data-disc><span class="record__label"><b>{label}</b></span></span>
+<span class:list={['record', art && 'record--art']} aria-hidden="true">
+	<span class="record__disc" data-disc>
+		<span class="record__label">{art ? <img src={art} alt="" width="300" height="300" loading="lazy" decoding="async" /> : <b>{label}</b>}</span>
+	</span>
 	<span class="record__sheen"></span>
 </span>
