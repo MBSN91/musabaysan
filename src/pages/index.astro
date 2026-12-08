@@ -5,6 +5,7 @@
 import Site from '../layouts/Site.astro';
 import SecBar from '../components/SecBar.astro';
 import Shot from '../components/Shot.astro';
+import About from '../components/About.astro';
 import { home, contact } from '../data/content';
 import HelixRibbonHero from '../components/ui/helix-ribbon-hero';
 import { helixProjects } from '../data/helix';
@@ -84,15 +85,5 @@ const act = { ...heroAct, first: v(heroAct.first), mask: v(heroAct.mask), sets: 
 		</div>
 	</section>
 
-	<section class="about framed" id="about" aria-labelledby="about-title">
-		<SecBar n={2} label={about.bar.label} meta={about.bar.meta} />
-		<figure class="about__portrait" data-portrait>
-			<img src={about.portrait.img} alt={about.portrait.alt} width={about.portrait.w} height={about.portrait.h} loading="lazy" decoding="async" />
-		</figure>
-		<div class="about__letter">
-			<h2 id="about-title" data-split>{about.title}</h2>
-			{about.paragraphs.map((p) => <p>{p}</p>)}
-			{about.extra && <Shot shot={about.extra} />}
-		</div>
-	</section>
+	<About about={about} />
 </Site>

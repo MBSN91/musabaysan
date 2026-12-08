@@ -152,6 +152,9 @@ html[data-theme-vt="active"]::view-transition-group(root) { animation-duration: 
 .secbar, .secbar * { transition: background-color 0.3s var(--ease), color 0.3s var(--ease); }
 .work > .secbar { margin-bottom: clamp(56px, 7vw, 104px); }
 .about > .secbar { grid-column: 1 / -1; margin-inline: calc(var(--m) * -1); }
+/* Pinned by ScrollTrigger, the bar sits in a pin-spacer that takes over its grid place and bleed, and the bar is
+   given the width it had without the bleed: it stopped short of the right frame line. It fills its spacer instead. */
+.pin-spacer > .secbar { width: 100% !important; max-width: none !important; }
 .end .secbar { --ground: var(--accent); --ink: var(--on-accent); --soft: rgb(255 255 255 / 0.75); --line: rgb(255 255 255 / 0.3); --hi: var(--on-accent); --hi-text: var(--on-accent); margin: calc(clamp(96px, 12vw, 180px) * -1) calc(var(--m) * -1) clamp(72px, 9vw, 140px); }
 
 
@@ -264,15 +267,7 @@ html.motion .arc__steps p { margin-top: 20px; max-width: 24em; font-size: clamp(
 	html.motion .arc__steps li.is-on { transform: none; }
 }
 
-/* ---------- about ---------- */
-.about { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; padding: 0 var(--m) var(--section); }
-.about__portrait { grid-column: 1 / 6; overflow: hidden; border-radius: 18px; }
-.about__portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; }
-.about__letter { grid-column: 7 / 13; }
-.about__letter h2 { font-size: var(--h2); margin-bottom: 36px; }
-.about__letter p { font-size: var(--lead); line-height: 1.5; max-width: 40ch; }
-.about__letter p + p { margin-top: 20px; }
-.about__letter .slot { margin-top: 40px; }
+/* ---------- about: styles/about.css ---------- */
 
 /* ---------- ending ---------- */
 .end { overflow: clip; background: var(--accent); color: var(--on-accent); padding: clamp(96px, 12vw, 180px) var(--m) 32px; }
@@ -395,11 +390,10 @@ html.motion .device .device__shot { opacity: 1; }
 	.chapter__visual { margin-top: 56px; display: flex; flex-direction: column; align-items: center; }
 	.chapter__visual--wide { display: block; }
 	.phone { --h: min(64svh, 540px); }
-	.sites, .about, .cs__part, .how__row { display: block; }
+	.sites, .cs__part, .how__row { display: block; }
 	.sites__pics { margin-top: 40px; }
 	.how__text { margin-top: 8px; }
 	.how__visual { margin-top: 32px; }
-	.about__letter { margin-top: 48px; }
 	.note { display: none; }
 	.cs__facts { grid-template-columns: 1fr 1fr; row-gap: 24px; }
 	.cs__shot { margin-top: 40px; }

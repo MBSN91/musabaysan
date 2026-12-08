@@ -71,7 +71,7 @@ const nav = [
 				<main id="main"><slot /></main>
 
 				<footer class="end" id="contact" data-panel>
-					{onHome && <SecBar n={4} label={contact.bar.label} meta={contact.bar.meta || email} />}
+					{onHome && <SecBar n={3} label={contact.bar.label} meta={contact.bar.meta || email} />}
 					<h2 class="end__title" data-fit data-unstretch><span data-fit-text>{contact.title}</span></h2>
 					<p class="end__lead">{contact.lead}</p>
 					<a class="end__mail" href={`mailto:${email}`} data-magnetic><span class="roll" data-text={email}><span>{email}</span></span></a>

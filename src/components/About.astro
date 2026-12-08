@@ -1,0 +1,150 @@
+---
+// About: the letter next to the portrait, then the personal blocks (Musa's pick of 8 Dec 2026: rows, with the
+// record coming out from behind the portrait for his favourite track).
+// The letter comes from the CMS: its first paragraph and its last stay in view, the ones between fold under
+// "My path" (the timeline above already tells the career). The blocks come from data/about.ts.
+// Tracks are links to Spotify; with scripts on, a tap plays the track in Spotify's own player on the page
+// (scripts/about.ts). Nothing from Spotify loads before that tap.
+import SecBar from './SecBar.astro';
+import Shot from './Shot.astro';
+import Record from './Record.astro';
+import type { Home } from '../data/home';
+import { more, type Track } from '../data/about';
+import { v } from '../lib/asset';
+import '../styles/about.css';
+
+interface Props { about: Home['about'] }
+const { about } = Astro.props;
+
+const paras = about.paragraphs;
+const fold = paras.length >= 3;
+const first = paras[0] ?? '';
+const split = first.match(/^(.*?[.!?])\s+([\s\S]+)$/); // the opening sentence leads
+const lead = split ? split[1] : first;
+const rest = split ? split[2] : '';
+const path = fold ? paras.slice(1, -1) : [];
+const tail = fold ? paras.slice(-1) : paras.slice(1);
+
+const { favourite: fav, rotation, working, beliefs, photos } = more;
+const link = (t: Track) => `https://open.spotify.com/track/${t.id}`;
+const half = Math.ceil(photos.length / 2);
+const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : photos.length ? [photos] : [];
+---
+<section class="about framed" id="about" aria-labelledby="about-title" data-about>
+	<SecBar n={2} label={about.bar.label} meta={about.bar.meta} />
+
+	<div class="about__left">
+		<div class="about__sleeve" data-sleeve>
+			<div class="about__cover" data-cover>
+				<figure class="about__portrait" data-portrait>
+					<img src={v(about.portrait.img)} alt={about.portrait.alt} width={about.portrait.w} height={about.portrait.h} loading="lazy" decoding="async" />
+				</figure>
+			</div>
+			{fav && <div class="about__lp" data-lp><div class="about__lp-in" data-lp-in><Record label="MB" /></div></div>}
+		</div>
+		{fav && (
+			<div class="fav" data-fav>
+				<a class="fav__play" href={link(fav)} target="_blank" rel="noopener" data-track={fav.id} data-dock="fav" aria-label={`Play ${fav.title} by ${fav.artist}`}>
+					<svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z" /></svg>
+					<svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h4.5v15H4zM11.5 2.5H16v15h-4.5z" /></svg>
+				</a>
+				<div class="fav__text">
+					<p class="fav__label">My favourite track</p>
+					<p class="fav__title">{fav.title}</p>
+					<p class="fav__artist"><span>{fav.artist}</span><span class="playing" data-playing aria-hidden="true"><i></i><i></i><i></i>Playing</span></p>
+				</div>
+			</div>
+			<div class="dock" data-dock-el="fav">
+				<div class="dock__in">
+					<div class="dock__frame"><div data-player></div></div>
+					<p class="dock__note" data-dock-note>Played by Spotify. Without a Spotify login you hear a short preview.</p>
+				</div>
+			</div>
+		)}
+	</div>
+
+	<div class="about__letter">
+		<h2 id="about-title" data-split>{about.title}</h2>
+		<p class="about__lead">{lead}</p>
+		{rest && <p>{rest}</p>}
+		{tail.map((p) => <p>{p}</p>)}
+		{path.length > 0 && (
+			<button type="button" class="about__more" data-fold aria-expanded="false" aria-controls="about-path">My path <i aria-hidden="true">+</i></button>
+			<div class="about__path" id="about-path" data-fold-body>{path.map((p) => <p>{p}</p>)}</div>
+		)}
+		{about.extra && <Shot shot={about.extra} />}
+	</div>
+
+	<div class="about__bands">
+		{working.length > 0 && (
+			<section class="band" aria-labelledby="about-working">
+				<div class="band__head"><h3 id="about-working">Working with me</h3><p class="band__sub">{working.length === 5 ? 'Five' : working.length} things you can count on.</p></div>
+				<ul class="band__body wm">
+					{working.map(([title, text], i) => (
+						<li>
+							<button type="button" class="flip" data-flip aria-pressed="false">
+								<span class="flip__in" data-flip-in>
+									<span class="flip__face flip__front" data-flip-front><span class="flip__n">{String(i + 1).padStart(2, '0')}</span><span class="flip__t">{title}</span><span class="flip__hint" aria-hidden="true"></span></span>
+									<span class="flip__face flip__back" data-flip-back aria-hidden="true"><span>{text}</span></span>
+								</span>
+							</button>
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
+
+		{rotation.length > 0 && (
+			<section class="band" aria-labelledby="about-rotation">
+				<div class="band__head"><h3 id="about-rotation">On rotation</h3><p class="band__sub">What I am listening to lately. Plays through Spotify.</p></div>
+				<div class="band__body">
+					<ul class="recs">
+						{rotation.map((t, i) => (
+							<li>
+								<a class="rec" href={link(t)} target="_blank" rel="noopener" data-track={t.id} data-dock="rot">
+									<Record label={String(i + 1).padStart(2, '0')} />
+									<span class="rec__text"><span class="rec__title">{t.title}</span><span class="rec__artist">{t.artist}</span><span class="playing" data-playing aria-hidden="true"><i></i><i></i><i></i>Playing</span></span>
+								</a>
+							</li>
+						))}
+					</ul>
+					<div class="dock" data-dock-el="rot">
+						<div class="dock__in">
+							<div class="dock__frame"><div data-player></div></div>
+							<p class="dock__note" data-dock-note>Played by Spotify. Without a Spotify login you hear a short preview.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+		)}
+
+		{beliefs.length > 0 && (
+			<section class="band" aria-labelledby="about-beliefs">
+				<div class="band__head"><h3 id="about-beliefs">What I believe</h3><p class="band__sub">Held loosely, tested often.</p></div>
+				<ul class="band__body bels">
+					{beliefs.map(([statement, text], i) => (
+						<li class="bel">
+							<button type="button" class="bel__btn" data-fold aria-expanded="false" aria-controls={`about-belief-${i}`}><span class="bel__q" aria-hidden="true">&ldquo;</span><span class="bel__t">{statement}</span><i class="bel__pm" aria-hidden="true">+</i></button>
+							<div class="bel__body" id={`about-belief-${i}`} data-fold-body><p>{text}</p></div>
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
+
+		{rows.length > 0 && (
+			<section class="band band--off" aria-labelledby="about-off">
+				<div class="band__head"><h3 id="about-off">When I'm not designing</h3></div>
+				<div class="mq" data-mq>
+					{rows.map((row, r) => (
+						<div class="mq__row" data-mq-row data-dir={r % 2 ? 1 : -1}>
+							{[0, 1].map((copy) => row.map((p) => (
+								<figure class="mq__item" aria-hidden={copy ? 'true' : undefined}><img src={v(p.img)} alt={copy ? '' : p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" /></figure>
+							)))}
+						</div>
+					))}
+				</div>
+			</section>
+		)}
+	</div>
+</section>

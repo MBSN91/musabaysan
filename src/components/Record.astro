@@ -1,0 +1,10 @@
+---
+// A vinyl record drawn in CSS (styles/about.css). The disc turns while its track plays (scripts/about.ts); the
+// sheen stays put, so the turning reads from the mark on the label. Decoration only: hidden from assistive tech.
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<span class="record" aria-hidden="true">
+	<span class="record__disc" data-disc><span class="record__label"><b>{label}</b></span></span>
+	<span class="record__sheen"></span>
+</span>

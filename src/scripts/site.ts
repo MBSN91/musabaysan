@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { SplitText } from 'gsap/SplitText';
 import { dotField } from './dotfield';
+import { initAbout } from './about';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
@@ -325,6 +326,7 @@ if (lockForm && motion) {
 /* ---------- reduced motion: final states only ---------- */
 if (!motion) {
 	plots.forEach((p) => { if (!p.el.hasAttribute('data-sketch-only')) setState(p, 'shipped'); });
+	initAbout(false);
 } else {
 	const start = () => {
 		const arriving = root.classList.contains('arriving');
@@ -468,6 +470,8 @@ if (!motion) {
 			gsap.fromTo(portrait, { clipPath: 'inset(18% 14% 18% 14% round 18px)' }, { clipPath: 'inset(0% 0% 0% 0% round 18px)', ease: 'none', scrollTrigger: { trigger: portrait, start: 'top bottom', end: 'center center', scrub: true } });
 			if (img) gsap.fromTo(img, { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: portrait, start: 'top bottom', end: 'bottom top', scrub: true } });
 		}
+		/* about: the record, the tracks, the rows that turn over (scripts/about.ts) */
+		initAbout(true);
 
 		/* case pages: devices in the story plot as they scroll in */
 		plots.filter((p) => !p.el.closest('[data-case-cover]')).forEach((p) => buildPlot(p, 'scroll'));
