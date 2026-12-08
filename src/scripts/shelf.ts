@@ -156,3 +156,36 @@ export function initShelf(root: HTMLElement, motion: boolean, resized: () => voi
 	if (motion) ScrollTrigger.create({ trigger: root, start: 'top 70%', once: true, onEnter: () => { if (!touched && open < 0) pick(0); } });
 	else pick(0, false);
 }
+
+// The mountain bike next to the shelf. It rolls the last bit into its place when it scrolls into view, with the
+// wheels turning as far as the ground it covers, and pops a wheelie when tapped. Without motion it stands still
+// and has no button.
+export function initBike(el: HTMLElement, motion: boolean) {
+	const art = el.querySelector<HTMLElement>('[data-bike-art]'), body = el.querySelector<SVGGElement>('[data-bike-body]'), btn = el.querySelector<HTMLButtonElement>('[data-bike-btn]');
+	const wheels = [...el.querySelectorAll<SVGGElement>('[data-wheel]')];
+	if (!motion || !art || !body || !btn || !wheels.length) return;
+	const DRAWN = 340, R = 62, ROLL = 40; // the drawing's width and wheel radius in its own px; px rolled on arrival
+	wheels.forEach((w) => gsap.set(w, { svgOrigin: w.dataset.wheel ?? '0 0' }));
+	gsap.set(body, { svgOrigin: body.dataset.bikeBody ?? '0 0' }); // a wheelie turns the bike around its rear hub
+	const spin = (deg: number, duration: number) => gsap.to(wheels, { rotation: `-=${deg}`, duration, ease: 'power2.out', overwrite: 'auto' });
+
+	gsap.set(art, { x: ROLL });
+	ScrollTrigger.create({ trigger: el, start: 'top 82%', once: true, onEnter: () => {
+		const scale = (art.getBoundingClientRect().width || DRAWN) / DRAWN;
+		gsap.to(art, { x: 0, duration: 1.1, ease: 'power2.out' });
+		spin(((ROLL / (R * scale)) * 180) / Math.PI, 1.1);
+	} });
+
+	let busy = false;
+	btn.hidden = false;
+	btn.addEventListener('click', () => {
+		if (busy) return;
+		busy = true;
+		spin(540, 1.6);
+		gsap.timeline({ onComplete: () => { busy = false; } })
+			.to(body, { rotation: 10, duration: 0.32, ease: 'power2.out' })
+			.to(body, { rotation: 0, duration: 0.62, ease: 'bounce.out' }, '+=0.22');
+	});
+	// a mouse resting on it gives the wheels a push
+	btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !busy) spin(150, 1); });
+}

@@ -3,7 +3,7 @@
 // Every move is a GSAP tween of a transform, opacity or height.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initShelf } from './shelf';
+import { initBike, initShelf } from './shelf';
 
 // Spotify's iFrame API (developer.spotify.com/documentation/embeds/references/iframe-api), the part used here
 type Playback = { data: { playingURI?: string; isPaused: boolean; isBuffering: boolean; position: number; duration: number } };
@@ -49,8 +49,9 @@ export function initAbout(motion: boolean) {
 	});
 
 	/* when I'm not designing: the shelf. Its height follows the width of its column. */
-	const shelf = $('[data-shelf]');
+	const shelf = $('[data-shelf]'), bike = $('[data-bike]');
 	if (shelf) initShelf(shelf, motion, settle);
+	if (bike) initBike(bike, motion);
 
 	/* working with me: a row turns over to its answer */
 	// The face that is turned away is hidden by hand at the halfway point. backface-visibility alone is not
