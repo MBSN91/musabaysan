@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Spotify's iFrame API (developer.spotify.com/documentation/embeds/references/iframe-api), the part used here
-type Playback = { data: { isPaused: boolean; isBuffering: boolean; position: number; duration: number } };
+type Playback = { data: { playingURI?: string; isPaused: boolean; isBuffering: boolean; position: number; duration: number } };
 type Controller = { play(): void; pause(): void; togglePlay(): void; loadUri(uri: string): void; addListener(event: string, fn: (e: Playback) => void): void };
 type SpotifyApi = { createController(el: Element, options: Record<string, unknown>, ready: (c: Controller) => void): void };
 declare global { interface Window { onSpotifyIframeApiReady?: (api: SpotifyApi) => void } }
@@ -141,7 +141,12 @@ export function initAbout(motion: boolean) {
 				if (d.track && d.loaded !== d.track.id) { d.loaded = d.track.id; c.loadUri(URI + d.track.id); }
 				c.play(); // Safari may hold this until a tap inside the player; the record waits for the player either way
 			});
-			c.addListener('playback_update', (e) => { if (d.track) setOn(d.track, d.open && !e.data.isPaused); });
+			// while the player changes tracks it still reports the one before: that must not spin the new record
+			c.addListener('playback_update', (e) => {
+				if (!d.track) return;
+				const uri = e.data.playingURI;
+				setOn(d.track, d.open && !e.data.isPaused && (!uri || uri.endsWith(d.track.id)));
+			});
 		})).catch(() => fail(d, t));
 	};
 	tracks.forEach((t) => {
