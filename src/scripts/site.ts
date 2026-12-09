@@ -413,18 +413,23 @@ if (!motion) {
 			gsap.fromTo(w, { xPercent: i % 2 ? -28 : 28 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: w, start: 'top bottom', end: 'top 35%', scrub: true } });
 		});
 
-		/* 2013 to now: pinned arc. The years orbit the arc with the scroll; the step closest to the slot is
-		   active and its title swaps in (after Devsloka UI's Arc Scroll Steps). */
+		/* 2013 to now: pinned arc (direction A "Arc, deeper", 9 Dec 2026). The years orbit the arc with the scroll and
+		   each stop opens its CV entry beside it: period and company fade up, the role rises out of its mask, the
+		   proof lines come in one after another, then the figure counts up. One scrubbed timeline drives the dial,
+		   the entries and the bar's progress line; stop i is fully in place at time i, which is where the scroll
+		   snaps, so a stop never rests half built. (No new tween per scroll event: that stuttered under
+		   ScrollSmoother.) The first stop builds as the section scrolls in. */
 		const arc = $('[data-arc]');
 		if (arc) {
+			const sec = arc.closest('section') as HTMLElement;
 			const wheel = $('[data-arc-wheel]', arc)!;
 			const marks = $$('[data-arc-mark]', arc);
 			const stepEls = $$('[data-arc-step]', arc);
 			const n = stepEls.length;
 			const spacing = parseFloat(getComputedStyle(arc).getPropertyValue('--spacing')) || 20; // same angle as the CSS marks
-			const per = () => innerHeight * 0.7;
+			const per = () => innerHeight * 0.8;
 			// the stage fills the screen under the section title while pinned
-			const fit = () => { arc.style.height = ''; arc.style.height = Math.max(360, innerHeight - (arc.offsetTop - (arc.closest('section') as HTMLElement).offsetTop) - 24) + 'px'; };
+			const fit = () => { arc.style.height = ''; arc.style.height = Math.max(360, innerHeight - (arc.offsetTop - sec.offsetTop) - 24) + 'px'; };
 			fit();
 			ScrollTrigger.addEventListener('refreshInit', fit);
 			let active = -1;
@@ -435,27 +440,59 @@ if (!motion) {
 				marks.forEach((m, i) => {
 					const d = Math.min(Math.abs(p - i), 2);
 					const num = m.lastElementChild as HTMLElement;
-					num.style.transform = `translateY(-50%) scale(${(d < 1 ? 1 - 0.38 * d : 0.62).toFixed(3)})`;
+					num.style.transform = `translateY(-50%) scale(${(d < 1 ? 1 - 0.4 * d : 0.6).toFixed(3)})`;
 					num.style.opacity = (d < 1 ? 1 - 0.72 * d : 0.28 * (2 - d)).toFixed(3);
 				});
 				const next = Math.max(0, Math.min(n - 1, Math.round(p)));
 				if (next === active) return;
 				active = next;
-				stepEls.forEach((el, i) => {
-					el.classList.toggle('is-on', i === active);
-					el.classList.toggle('is-before', i < active);
-					el.classList.toggle('is-after', i > active);
-				});
 				marks.forEach((m, i) => m.classList.toggle('is-on', i === active));
 			};
 			paint();
-			// One scrubbed tween (no new tween per scroll event, which stuttered under ScrollSmoother), and the
-			// scroll settles on a step, like the original's snap points.
+			// the figure: numbers count up, words just stand
+			const figs = stepEls.map((el) => {
+				const f = $('[data-arc-num]', el)!;
+				const v = parseFloat(f.dataset.arcNum ?? '');
+				const fmt = (x: number) => (f.dataset.pre ?? '') + Math.round(x).toLocaleString('en-US') + (f.dataset.suf ?? '');
+				return { f, v: Number.isFinite(v) ? v : null, fmt };
+			});
+			const parts = (el: HTMLElement) => ({
+				head: $$('[data-arc-in]', el), role: $('[data-arc-role]', el)!, points: $$('[data-arc-point]', el), chip: $('[data-arc-chip]', el)!,
+			});
+			// builds stop i's entrance into tl at `at`; the from-states are written at once when `hide` is true
+			const enter = (tl: gsap.core.Timeline, i: number, at: number, hide: boolean) => {
+				const { head, role, points, chip } = parts(stepEls[i]);
+				const { f, v, fmt } = figs[i];
+				const ir = { immediateRender: hide };
+				tl.fromTo(head, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, stagger: 0.04, ease: 'power3.out', ...ir }, at);
+				tl.fromTo(role, { yPercent: 105 }, { yPercent: 0, duration: 0.26, ease: 'power3.out', ...ir }, at + 0.04);
+				tl.fromTo(points, { y: 22, opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }, { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.22, stagger: 0.07, ease: 'power3.out', ...ir }, at + 0.1);
+				const tChip = at + 0.12 + 0.07 * points.length;
+				tl.fromTo(chip, { x: -12, opacity: 0 }, { x: 0, opacity: 1, duration: 0.16, ease: 'power2.out', ...ir }, tChip);
+				if (v !== null) {
+					const o = { v: 0 };
+					if (hide) f.textContent = fmt(0);
+					tl.fromTo(o, { v: 0 }, { v, duration: Math.min(0.3, 0.96 - (tChip - at)), ease: 'power2.out', immediateRender: false, onUpdate: () => { f.textContent = fmt(o.v); } }, tChip);
+				}
+			};
+			// the bar's accent foot follows the stops here (the generic section progress is skipped for this section)
+			const fill = $('[data-secbar-fill]', sec);
 			const tl = gsap.timeline({ scrollTrigger: {
-				trigger: arc.closest('section'), start: 'top top', end: () => `+=${per() * (n - 1)}`, pin: true, scrub: 0.4, invalidateOnRefresh: true,
+				trigger: sec, start: 'top top', end: () => `+=${per() * (n - 1)}`, pin: true, scrub: 0.4, invalidateOnRefresh: true,
 				snap: { snapTo: 1 / Math.max(1, n - 1), inertia: false, duration: { min: 0.2, max: 0.6 }, delay: 0.12, ease: 'power2.inOut' },
 			} });
-			tl.to(state, { p: n - 1, ease: 'none', duration: 1, onUpdate: paint });
+			if (fill) tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: n - 1 }, 0);
+			for (let i = 0; i < n - 1; i++) {
+				// stop i leaves up and out, the dial turns, stop i + 1 builds; all inside (i, i + 1)
+				tl.fromTo(stepEls[i], { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -18, duration: 0.18, ease: 'power2.in', immediateRender: false }, i + 0.06);
+				tl.to(state, { p: i + 1, duration: 0.42, ease: 'power2.inOut', onUpdate: paint }, i + 0.12);
+				tl.fromTo(stepEls[i + 1], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: true }, i + 0.3);
+				enter(tl, i + 1, i + 0.3, true);
+			}
+			tl.set({}, {}, n - 1); // the last stop rests at the very end
+			// the first stop builds as the section comes up to the top
+			const intro = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top 5%', scrub: 0.4 } });
+			enter(intro, 0, 0, true);
 			const st = tl.scrollTrigger!;
 			$$<HTMLButtonElement>('[data-arc-go]', arc).forEach((btn) => btn.addEventListener('click', () => {
 				const y = st.start + (Number(btn.dataset.arcGo) / Math.max(1, n - 1)) * (st.end - st.start) + 1;
@@ -587,7 +624,8 @@ if (!motion) {
 			if (rule) gsap.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: span, start: 'top bottom', end: 'top 55%', scrub: true } });
 			gsap.from(ticks, { scale: 0, rotation: -90, duration: 0.6, ease: EASE, stagger: 0.08, scrollTrigger: { trigger: span, start: 'top 70%', once: true } });
 			gsap.from(labels, { yPercent: 120, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.08, scrollTrigger: { trigger: span, start: 'top 70%', once: true } });
-			if (fill) gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: span, start: 'top top', end: 'bottom top', scrub: true, refreshPriority: -1 } });
+			// the timeline's foot follows its stops instead (the arc block above)
+			if (fill && !$('[data-arc]', sec)) gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: span, start: 'top top', end: 'bottom top', scrub: true, refreshPriority: -1 } });
 		});
 
 		ScrollTrigger.refresh();

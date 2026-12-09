@@ -232,39 +232,65 @@ html[data-theme-vt="active"]::view-transition-group(root) { animation-duration: 
 /* ---------- 2013 to now ---------- */
 .years { padding: 0; }
 .years__title { padding: 0 var(--m); font-size: var(--h2); }
-/* arc timeline. Plain list first (no script, reduced motion); html.motion turns it into the pinned arc */
+/* arc timeline (direction A "Arc, deeper", 9 Dec 2026). Plain list first (no script, reduced motion): every stop
+   with its points and figure; html.motion turns it into the pinned arc with one full entry at a time */
 .arc { --spacing: 20deg; --r: clamp(9rem, 34vw, 36rem); position: relative; margin: clamp(40px, 5vw, 72px) var(--m) 0; }
 .arc__ring, .arc__wheel { display: none; }
-.arc__steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 40px clamp(32px, 4vw, 72px); }
-.arc__year { display: block; font-family: var(--head); font-size: clamp(3rem, 1.6rem + 3.6vw, 5.5rem); line-height: 1; color: var(--hi-text); font-variant-numeric: tabular-nums; }
-.arc__steps h3 { margin-top: 16px; font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); line-height: 1.1; }
-.arc__steps p { margin-top: 12px; color: var(--soft); max-width: 26em; }
+.arc__steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 56px clamp(32px, 4vw, 72px); }
+.arc__year { display: block; margin-bottom: 14px; font-family: var(--head); font-size: clamp(3rem, 1.6rem + 3.6vw, 5.5rem); line-height: 1; color: var(--hi-text); font-variant-numeric: tabular-nums; }
+.arc__when { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); }
+.arc__org { margin-top: 12px; font-size: clamp(0.9375rem, 0.85rem + 0.25vw, 1.125rem); font-weight: 600; letter-spacing: 0.02em; color: var(--hi-text); }
+.arc__role { margin-top: 6px; padding-bottom: 0.08em; overflow: hidden; font-family: var(--head); font-weight: 400; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); line-height: 1.05; text-wrap: balance; }
+.arc__role > span { display: block; }
+.arc__points { margin-top: 18px; list-style: none; padding: 0; }
+.arc__points li { display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); font-size: clamp(0.9375rem, 0.88rem + 0.2vw, 1.0625rem); line-height: 1.45; max-width: 38em; } /* taste-skill-ignore: ruled proof lines, like the CV */
+.arc__pn { flex: none; padding-top: 3px; font-size: 12px; color: var(--hi-text); font-variant-numeric: tabular-nums; }
+.arc__chip { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; margin-top: 18px; }
+.arc__fig { font-family: var(--head); font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4.5rem); line-height: 0.9; color: var(--hi-text); font-variant-numeric: tabular-nums; white-space: nowrap; word-spacing: -0.18em; }
+.arc__lab { padding-bottom: 4px; font-size: 15px; line-height: 1.3; color: var(--soft); }
 html.motion .arc { height: 70svh; margin-top: clamp(8px, 1.5vw, 24px); overflow: hidden; }
-html.motion .arc__ring { display: block; position: absolute; top: 50%; left: calc(24% - var(--r) * 2); width: calc(var(--r) * 2); height: calc(var(--r) * 2); transform: translateY(-50%); border: 1px solid var(--line); border-radius: 50%; }
-html.motion .arc__wheel { display: block; position: absolute; top: 50%; left: calc(24% - var(--r)); width: 0; height: 0; }
+/* pinned, the stage needs the height for a full entry: the title sits closer under the bar */
+html.motion .years > .secbar { margin-bottom: clamp(32px, 7vh, 96px); }
+html.motion .arc__ring { display: block; position: absolute; top: 50%; left: calc(22% - var(--r) * 2); width: calc(var(--r) * 2); height: calc(var(--r) * 2); transform: translateY(-50%); border: 1px solid var(--line); border-radius: 50%; }
+html.motion .arc__wheel { display: block; position: absolute; top: 50%; left: calc(22% - var(--r)); width: 0; height: 0; }
 .arc__mark { position: absolute; left: 0; top: 0; transform: rotate(calc(var(--i) * var(--spacing))) translateX(var(--r)); }
-.arc__dot { position: absolute; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--line); transform: translate(-50%, -50%); transition: background-color .2s; }
-.arc__num { position: absolute; left: clamp(18px, 2vw, 28px); top: 0; padding: 0 4px; transform: translateY(-50%); transform-origin: 0 50%; font-family: var(--head); font-size: clamp(3rem, 1rem + 6vw, 8.5rem); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; background: none; border: 0; cursor: pointer; transition: color .2s; }
-.arc__mark.is-on .arc__dot { background: var(--hi); }
+.arc__dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transform: translate(-50%, -50%); transition: background-color .2s, box-shadow .2s; }
+.arc__num { position: absolute; left: clamp(18px, 2vw, 28px); top: 0; padding: 0 4px; transform: translateY(-50%); transform-origin: 0 50%; font-family: var(--head); font-size: clamp(3rem, 1rem + 5.4vw, 7.5rem); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; background: none; border: 0; cursor: pointer; transition: color .2s; }
+.arc__mark.is-on .arc__dot { background: var(--hi); box-shadow: 0 0 0 6px color-mix(in srgb, var(--hi) 20%, transparent); }
 .arc__mark.is-on .arc__num { color: var(--hi-text); }
-html.motion .arc__steps { display: block; position: absolute; left: 55%; right: 2%; top: 50%; transform: translateY(-50%); }
-html.motion .arc__steps li { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-50%); opacity: 0; visibility: hidden; filter: blur(4px); transition: opacity .35s cubic-bezier(.23,1,.32,1), transform .35s cubic-bezier(.23,1,.32,1), filter .35s, visibility 0s .35s; }
-html.motion .arc__steps li.is-before { transform: translateY(calc(-50% - 24px)); }
-html.motion .arc__steps li.is-after { transform: translateY(calc(-50% + 24px)); }
-html.motion .arc__steps li.is-on { opacity: 1; visibility: visible; filter: none; transform: translateY(-50%); transition-delay: 0s; }
+/* the entries share one grid cell, so each sits centred beside the dial whatever its length */
+html.motion .arc__steps { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 0; position: absolute; left: 52%; right: 1%; top: 0; bottom: 0; }
+html.motion .arc__step { grid-area: 1 / 1; visibility: hidden; }
+html.motion .arc__step:first-child { visibility: visible; }
 html.motion .arc__year { display: none; }
-html.motion .arc__steps h3 { margin: 0; font-family: var(--head); font-weight: 400; font-size: clamp(2.25rem, 1rem + 3.6vw, 5.5rem); line-height: 1; text-wrap: balance; }
-html.motion .arc__steps p { margin-top: 20px; max-width: 24em; font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.375rem); line-height: 1.45; }
+html.motion .arc__org { margin-top: clamp(10px, 1.4vh, 18px); }
+html.motion .arc__role { font-size: clamp(2rem, 0.8rem + 2.9vw, 4.25rem); line-height: 1; }
+html.motion .arc__points { margin-top: clamp(14px, 2.4vh, 26px); }
+html.motion .arc__points li { padding: clamp(8px, 1.3vh, 12px) 0; }
+html.motion .arc__chip { margin-top: clamp(14px, 2.4vh, 26px); }
 @media (max-width: 719px) {
-	html.motion .arc { --r: clamp(8rem, 44vw, 12rem); }
-	.arc__num { font-size: clamp(2.5rem, 1rem + 6vw, 4rem); }
-	html.motion .arc__ring { top: 34%; left: calc(40% - var(--r) * 2); }
-	html.motion .arc__wheel { top: 34%; left: calc(40% - var(--r)); }
-	html.motion .arc__steps { left: 0; top: auto; bottom: 8px; transform: none; }
-	html.motion .arc__steps li { top: auto; bottom: 0; transform: none; }
-	html.motion .arc__steps li.is-before { transform: translateY(-24px); }
-	html.motion .arc__steps li.is-after { transform: translateY(24px); }
-	html.motion .arc__steps li.is-on { transform: none; }
+	html.motion .arc { --r: clamp(8rem, 44vw, 12rem); --spacing: 18deg; }
+	.arc__num { font-size: clamp(2.5rem, 1rem + 6vw, 3.25rem); }
+	/* a band for the dial on top (the year before and after in view), the entry right under it */
+	html.motion .years > .secbar { margin-bottom: 20px; }
+	html.motion .arc { margin-top: 4px; }
+	html.motion .arc__ring { top: 88px; left: calc(40% - var(--r) * 2); -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--r) + 40px), transparent calc(var(--r) + 84px)); mask-image: linear-gradient(to bottom, #000 calc(var(--r) + 40px), transparent calc(var(--r) + 84px)); }
+	html.motion .arc__wheel { top: 88px; left: calc(40% - var(--r)); }
+	html.motion .arc__steps { left: 0; right: 0; top: 168px; bottom: 4px; align-items: start; }
+	/* the dial's lower marks may run under the entry: it covers them */
+	html.motion .arc__step { padding-top: 18px; background: linear-gradient(to bottom, transparent, var(--ground) 18px); }
+	html.motion .arc__org { margin-top: 8px; }
+	html.motion .arc__role { font-size: clamp(1.625rem, 1.1rem + 2.4vw, 2.125rem); }
+	html.motion .arc__points { margin-top: 12px; }
+	html.motion .arc__points li { padding: 8px 0; font-size: 0.875rem; gap: 12px; }
+	html.motion .arc__chip { margin-top: 12px; }
+	html.motion .arc__fig { font-size: clamp(2.25rem, 1.6rem + 3vw, 2.875rem); }
+	html.motion .arc__lab { font-size: 13px; }
+}
+@media (max-width: 719px) and (max-height: 700px) {
+	html.motion .arc__role { font-size: 1.5rem; }
+	html.motion .arc__points li { padding: 6px 0; font-size: 0.8125rem; line-height: 1.4; }
+	html.motion .arc__fig { font-size: 2rem; }
 }
 
 /* ---------- about: styles/about.css ---------- */

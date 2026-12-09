@@ -9,6 +9,7 @@ import About from '../components/About.astro';
 import { home, contact } from '../data/content';
 import HelixRibbonHero from '../components/ui/helix-ribbon-hero';
 import { helixProjects } from '../data/helix';
+import { stops, fmtNum } from '../data/timeline';
 // the hero photo's move on load (glasses on, then slid down): numbers written by the script that cuts the frames
 import heroAct from '../data/hero-act.json';
 import { v } from '../lib/asset';
@@ -65,12 +66,13 @@ const act = { ...heroAct, first: v(heroAct.first), mask: v(heroAct.mask), sets: 
 	<section class="years framed" id="years" aria-labelledby="years-title">
 		<SecBar n={1} label={years.bar.label} meta={years.bar.meta} />
 		<h2 id="years-title" class="years__title" data-grow>{years.title}</h2>
-		{/* Arc timeline (after Devsloka UI's Arc Scroll Steps): pinned, the years orbit an arc and the active
-		    step swaps in beside it. Without script or with reduced motion it is a plain list. */}
-		<div class="arc" data-arc style={`--n:${years.items.length}`}>
+		{/* Arc timeline (after Devsloka UI's Arc Scroll Steps), direction A "Arc, deeper" (9 Dec 2026): pinned, the
+		    years orbit an arc and each stop opens a full CV entry beside it (period, company, role, proof lines, one
+		    figure). The stops live in src/data/timeline.ts. Without script or with reduced motion it is a plain list. */}
+		<div class="arc" data-arc style={`--n:${stops.length}`}>
 			<div class="arc__ring" aria-hidden="true"></div>
 			<div class="arc__wheel" data-arc-wheel aria-hidden="true">
-				{years.items.map((t, i) => (
+				{stops.map((t, i) => (
 					<div class="arc__mark" data-arc-mark style={`--i:${i}`}>
 						<span class="arc__dot"></span>
 						<button type="button" class="arc__num" tabindex="-1" data-arc-go={i}>{t.year}</button>
@@ -78,8 +80,20 @@ const act = { ...heroAct, first: v(heroAct.first), mask: v(heroAct.mask), sets: 
 				))}
 			</div>
 			<ol class="arc__steps">
-				{years.items.map((t) => (
-					<li data-arc-step><span class="arc__year">{t.year}</span><h3>{t.title}</h3><p>{t.text}</p></li>
+				{stops.map((t) => (
+					<li class="arc__step" data-arc-step>
+						<span class="arc__year">{t.year}</span>
+						<p class="arc__when" data-arc-in>{t.when}</p>
+						<p class="arc__org" data-arc-in>{t.org}</p>
+						<h3 class="arc__role"><span data-arc-role>{t.role}</span></h3>
+						<ol class="arc__points">
+							{t.points.map((pt, j) => <li data-arc-point><span class="arc__pn" aria-hidden="true">{String(j + 1).padStart(2, '0')}</span><span>{pt}</span></li>)}
+						</ol>
+						<p class="arc__chip" data-arc-chip>
+							<span class="arc__fig" data-arc-num={t.num.value ?? ''} data-pre={t.num.pre ?? ''} data-suf={t.num.suf ?? ''}>{fmtNum(t.num)}</span>
+							<span class="arc__lab">{t.label}</span>
+						</p>
+					</li>
 				))}
 			</ol>
 		</div>
