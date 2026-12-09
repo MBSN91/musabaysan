@@ -1,11 +1,14 @@
 // The stops of the "2013 to now" timeline on the home page (direction A "Arc, deeper", Musa's pick of 9 Dec 2026,
 // decision note ~/Vaults/Memory/decisions/2026-12-09-timeline-arc-deeper.md). Not in the CMS: the CMS replaces
 // `home` wholesale and its years schema has only year/title/text. The section bar and title still come from the CMS
-// (home.years.bar, home.years.title). Edit the stops here.
+// (home.years.bar). The title lives here since 9 Dec 2026 (Musa: not "2013 to now" but something like "my history");
+// the CMS still holds the old title, which this one overrides. Edit the stops here.
 // Every line comes from Musa's CV or facts he confirmed. Never: the RFID bulk-scanning story, "four teams",
 // "only/sole", internal app names, "BSc". No em dashes.
 // year is the label on the arc; when is the period; points are the proof lines (2 to 4); num is the one figure that
 // counts up (value) or stands as words (text); label says what the figure is.
+export const title = 'How I got here';
+
 export type StopNum = { value?: number; text?: string; pre?: string; suf?: string };
 export type Stop = { year: string; when: string; org: string; role: string; points: string[]; num: StopNum; label: string };
 

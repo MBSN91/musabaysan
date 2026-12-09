@@ -9,7 +9,7 @@ import About from '../components/About.astro';
 import { home, contact } from '../data/content';
 import HelixRibbonHero from '../components/ui/helix-ribbon-hero';
 import { helixProjects } from '../data/helix';
-import { stops, fmtNum } from '../data/timeline';
+import { stops, fmtNum, title as timelineTitle } from '../data/timeline';
 // the hero photo's move on load (glasses on, then slid down): numbers written by the script that cuts the frames
 import heroAct from '../data/hero-act.json';
 import { v } from '../lib/asset';
@@ -65,7 +65,7 @@ const act = { ...heroAct, first: v(heroAct.first), mask: v(heroAct.mask), sets: 
 
 	<section class="years framed" id="years" aria-labelledby="years-title">
 		<SecBar n={1} label={years.bar.label} meta={years.bar.meta} />
-		<h2 id="years-title" class="years__title" data-grow>{years.title}</h2>
+		<h2 id="years-title" class="years__title" data-grow>{timelineTitle}</h2>
 		{/* Arc timeline (after Devsloka UI's Arc Scroll Steps), direction A "Arc, deeper" (9 Dec 2026): pinned, the
 		    years orbit an arc and each stop opens a full CV entry beside it (period, company, role, proof lines, one
 		    figure). The stops live in src/data/timeline.ts. Without script or with reduced motion it is a plain list. */}
