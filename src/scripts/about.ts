@@ -218,7 +218,7 @@ export function initAbout(motion: boolean) {
 			c.addListener('playback_update', (e) => report(t, e));
 		});
 	})));
-	// One after the other, the favourite first: five players at once is a lot to load. A track that is tapped
+	// One after the other, the favourite first: all of them at once (eight since 9 Dec 2026) is a lot to load. A track that is tapped
 	// before its turn is made at once.
 	let warmed = false;
 	const warm = (first?: Track) => {

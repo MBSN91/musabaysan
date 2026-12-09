@@ -62,7 +62,7 @@
 /* rounded plastic: a dark rim on each edge and a soft highlight */
 .shelf__spine::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.16) 26%, rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.26)); }
 .shelf__tab { position: relative; align-self: stretch; display: grid; place-items: center; flex: none; height: 24px; border-radius: 1px 1px 0 0; background: var(--band); color: #FFFFFF; font-family: var(--head); font-size: 8px; line-height: 1; letter-spacing: 0.04em; }
-.shelf__st { position: relative; min-height: 0; writing-mode: vertical-rl; font-family: var(--head); font-size: 14px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.shelf__st { position: relative; min-height: 0; writing-mode: vertical-rl; font-family: var(--head); font-size: 16px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; } /* 16: with eight cases on a shelf the whole row is drawn smaller, and a title should stay about 10px on a phone */
 /* closed, the cover runs back from the spine's right edge into the shelf. From here on the script writes both
    faces' transforms: each carries the whole turn itself, because WebKit paints nothing inside a wrapper that
    stands edge-on, also when the face inside it is turned back to you. */

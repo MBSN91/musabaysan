@@ -90,7 +90,10 @@ body .flip:focus-visible { border-radius: 16px; }
 .flip__back span { max-width: 70ch; font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.125rem); font-weight: 500; line-height: 1.4; }
 
 /* on rotation */
-.recs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+/* Four to a row (two on a phone). A row that is not full stands in the middle: seven records make four and
+   three. The 0.1px keeps a rounded-up share from pushing the last record of a full row onto the next. */
+.recs { --cols: 4; --gx: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px var(--gx); }
+.recs > li { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols) - 0.1px); min-width: 0; }
 .rec { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
 body .rec:focus-visible { border-radius: 16px; }
 .rec .record { width: clamp(120px, 13.5vw, 178px); }
@@ -138,7 +141,7 @@ body .rec:focus-visible { border-radius: 16px; }
 }
 @media (max-width: 560px) {
 	.flip__hint { display: none; }
-	.recs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; }
+	.recs { --cols: 2; --gx: 16px; row-gap: 26px; }
 	.rec .record { width: min(132px, 36vw); }
 }
 @media (prefers-reduced-motion: reduce) {

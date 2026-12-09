@@ -38,6 +38,9 @@ export const more: {
 		{ id: '6ipyu0Am4avjFkBcFAhVAz', title: 'Bul Beni', artist: 'Ezhel' },
 		{ id: '3lDYfIb9QHWdHcIIlkJeue', title: 'Nevada - Slowed + Reverb', artist: 'Vicetone, Cozi Zuehlsdorff' },
 		{ id: '6TqLxSmpVTdpw9aVLjWgvX', title: 'Down Down - Edit', artist: 'Noisecontrollers' },
+		{ id: '5DYMuWtQyr1J9Af0SMrDz8', title: 'Live Forever', artist: 'Headhunterz' },
+		{ id: '2Foc5Q5nqNiosCNqttzHof', title: 'Get Lucky (Radio Edit)', artist: 'Daft Punk, Pharrell Williams, Nile Rodgers' },
+		{ id: '5FjH6ebBxskgZqCRhLuXpR', title: 'Pirates of the Caribbean - Epic Love Theme ("Marry Me") - Epic Version', artist: 'Pianistec' },
 	],
 	working: [
 		['I go where the product is used', 'Stores, tills, gym floors. I test with the people who use it, where they use it. Their workarounds show what to fix first.'],
@@ -69,6 +72,8 @@ export const more: {
 			{ title: 'Better Call Saul', img: '/img/about/better-call-saul.webp', tone: '#2B2622' },
 			{ title: 'Attack on Titan', img: '/img/about/attack-on-titan.webp', tone: '#4A2412' },
 			{ title: 'Dragon Ball Super', img: '/img/about/dragon-ball-super.webp', tone: '#15335A' },
+			{ title: 'Interstellar', img: '/img/about/interstellar.webp', tone: '#25303A' },
+			{ title: 'Inception', img: '/img/about/inception.webp', tone: '#14303F' },
 		] },
 	],
 	photos: [],
