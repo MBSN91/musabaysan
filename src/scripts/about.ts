@@ -18,6 +18,12 @@ const URI = 'spotify:track:';
 // track's cover, shows next to the portrait.
 const HIDE = -36;
 const OUT = 14;
+// A record turns the way one does on a deck (Musa, 9 Dec 2026: "start slow and end slow like the playback of the
+// vinyl does"). At speed it makes a turn in 1.8 s, which is 33 1/3 a minute. From a standstill it takes SPIN_UP s
+// to get there, gently at first; when the sound stops it coasts for SPIN_DOWN s, losing most of its speed early
+// and creeping the last bit. A change of mind midway goes on from the speed it has, in a share of that time.
+const SPIN_UP = 2.4;
+const SPIN_DOWN = 3.2;
 // Asked to play and still silent after WAIT ms: the pill at the control asks for one more tap. While the player
 // says it is loading or starting, the pill waits on, up to PATIENCE ms in all.
 const WAIT = 2800;
@@ -29,6 +35,8 @@ type Mode = 'off' | 'load' | 'ask' | 'on' | 'out';
 type Track = {
 	id: string; big: boolean; ctl: HTMLAnchorElement; pill: HTMLElement | null; word: HTMLElement | null; mode: Mode;
 	spin: gsap.core.Tween | null; eq: gsap.core.Tween | null; on: boolean;
+	// whether its record is being driven: from the tap on (like a deck that is switched on), not only once the sound is there
+	turning: boolean;
 	// its own Spotify player: on its way, there, or given up on
 	made: Promise<void> | null; c: Controller | null; dead: boolean;
 	// tapped before its player was there; stopped midway by the visitor (the next tap goes on from there); played to its end
@@ -97,7 +105,8 @@ export function initAbout(motion: boolean) {
 		});
 	});
 
-	/* records: one eases up to speed while its track plays and coasts to a stop; the big one also comes further out */
+	/* records: one winds up to speed from the tap on and coasts to a stop when its sound ends (turn below); the
+	   big one also comes further out while its track plays */
 	const lp = $('[data-lp]');
 	const lpIn = $('[data-lp-in]');
 	let entered = !motion;
@@ -110,15 +119,29 @@ export function initAbout(motion: boolean) {
 		spin?.timeScale(0);
 		const eq = motion && bars.length ? gsap.to(bars, { scaleY: 1, duration: 0.32, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.11, paused: true }) : null;
 		return {
-			id: a.dataset.track ?? '', big: !!fav, ctl: a, pill, word: pill ? $('[data-playing-word]', pill) : null, mode: 'off', spin, eq, on: false,
+			id: a.dataset.track ?? '', big: !!fav, ctl: a, pill, word: pill ? $('[data-playing-word]', pill) : null, mode: 'off', spin, eq, on: false, turning: false,
 			made: null, c: null, dead: false, wanted: false, held: false, ended: false,
 			asked: false, since: 0, trying: false, hurried: false, tries: 0, watch: 0, asking: false, onAt: 0, askAt: 0, out: false,
 		};
 	});
 	const WORDS = { load: 'Loading', ask: 'Tap again', on: 'Playing', out: 'Open in Spotify' };
+	// The deck: driven, a record winds up to its speed; let go, it coasts to a stop. The sound itself cannot wind
+	// up or down with it: Spotify's player has no control for its speed.
+	const turn = (t: Track, go: boolean) => {
+		const spin = t.spin;
+		if (!spin || t.turning === go) return;
+		t.turning = go;
+		const speed = spin.timeScale(); // 0 standing still .. 1 at speed
+		if (go) { spin.play(); gsap.to(spin, { timeScale: 1, duration: Math.max(0.3, SPIN_UP * (1 - speed)), ease: 'power1.inOut', overwrite: true }); }
+		else gsap.to(spin, { timeScale: 0, duration: Math.max(0.3, SPIN_DOWN * speed), ease: 'power1.out', overwrite: true, onComplete: () => { spin.pause(); } });
+	};
 	const mark = (t: Track, mode: Mode) => {
-		if (!t.pill || t.mode === mode) return;
+		if (t.mode === mode) return;
 		t.mode = mode;
+		// a record is driven while its track loads or plays: it starts at the tap, so it is about at speed when the
+		// sound comes, and it coasts when the sound stops or when the pill has to ask for another tap
+		turn(t, mode === 'load' || mode === 'on');
+		if (!t.pill) return;
 		if (mode !== 'off') { t.pill.dataset.mode = mode; if (t.word) t.word.textContent = WORDS[mode]; }
 		gsap.to(t.pill, { autoAlpha: mode === 'off' ? 0 : 1, duration: 0.25, overwrite: true });
 	};
@@ -128,10 +151,7 @@ export function initAbout(motion: boolean) {
 		t.on = on;
 		if (t.ctl.hasAttribute('aria-pressed')) t.ctl.setAttribute('aria-pressed', String(on));
 		if (t.big && lpIn) { entered = true; gsap.to(lpIn, { xPercent: on ? OUT : 0, autoAlpha: 1, duration: D(0.7), ease: 'power3.out', overwrite: true }); }
-		const spin = t.spin;
-		if (!spin) return;
-		if (on) { spin.play(); t.eq?.play(); gsap.to(spin, { timeScale: 1, duration: 0.8, ease: 'power2.out', overwrite: true }); }
-		else { gsap.to(spin, { timeScale: 0, duration: 1.3, ease: 'power2.out', overwrite: true, onComplete: () => { spin.pause(); } }); t.eq?.pause(); }
+		if (on) t.eq?.play(); else t.eq?.pause(); // the bars in the pill move only while there is sound
 	};
 
 	/* Spotify's own players make the sound and are never shown (Musa's pick of 8 Dec 2026, the way his earlier
