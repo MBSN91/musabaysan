@@ -138,7 +138,7 @@ export function initAbout(motion: boolean) {
 	   portfolio played its track). There is one per track, made well before the section scrolls into view:
 	   Safari only starts a track from a tap when its player is already there with the track in it, so this is
 	   what makes one tap enough. Nothing opens on the page while a track plays (Musa took the strip with the
-	   time and the link to Spotify out again on 8 Dec 2026): the record turns, and the pill at its control says
+	   time and the link to Spotify out again on 9 Dec 2026): the record turns, and the pill at its control says
 	   what is going on. Records and pills follow what the players report; a line that only screen readers get
 	   says the same in words. */
 	let current: Track | null = null; // the track that was picked last: one at a time
