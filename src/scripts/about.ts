@@ -18,31 +18,27 @@ const URI = 'spotify:track:';
 // track's cover, shows next to the portrait.
 const HIDE = -36;
 const OUT = 14;
-// Asked to play and still silent after WAIT ms: the strip asks for one more tap. While the player says it is
-// loading or starting, the strip waits on, up to PATIENCE ms in all.
+// Asked to play and still silent after WAIT ms: the pill at the control asks for one more tap. While the player
+// says it is loading or starting, the pill waits on, up to PATIENCE ms in all.
 const WAIT = 2800;
 const PATIENCE = 9000;
 
-// what the pill at a control says: nothing, "Loading", "Tap again" (see look below) or "Playing"
-type Mode = 'off' | 'load' | 'ask' | 'on';
+// what the pill at a control says: nothing, "Loading", "Tap again" (see look below), "Playing", or "Open in
+// Spotify" once the control is a plain link again
+type Mode = 'off' | 'load' | 'ask' | 'on' | 'out';
 type Track = {
-	id: string; dock: string; big: boolean; ctl: HTMLAnchorElement; pill: HTMLElement | null; word: HTMLElement | null; mode: Mode;
+	id: string; big: boolean; ctl: HTMLAnchorElement; pill: HTMLElement | null; word: HTMLElement | null; mode: Mode;
 	spin: gsap.core.Tween | null; eq: gsap.core.Tween | null; on: boolean;
 	// its own Spotify player: on its way, there, or given up on
 	made: Promise<void> | null; c: Controller | null; dead: boolean;
-	// tapped before its player was there; stopped midway by the visitor (the next tap goes on from there)
-	wanted: boolean; held: boolean;
-	// where it was at the player's last report (ms), its length, when that report came, whether it runs, whether it played to its end
-	ms: number; len: number; at: number; live: boolean; ended: boolean;
+	// tapped before its player was there; stopped midway by the visitor (the next tap goes on from there); played to its end
+	wanted: boolean; held: boolean; ended: boolean;
 	// asked to play and not heard yet: since when, whether the player still says it is at it, how often that ended
-	// in silence, the timer for it; and when the sound came and when one more tap was asked for
-	asked: boolean; since: number; trying: boolean; hurried: boolean; tries: number; watch: number; onAt: number; askAt: number;
-};
-// the strip under a block: state, time, bar, link to the track, the note under it; and the track it shows
-type Dock = {
-	el: HTMLElement; note: HTMLElement | null; noteText: string;
-	np: HTMLElement | null; state: HTMLElement | null; pos: HTMLElement | null; dur: HTMLElement | null; fill: HTMLElement | null; link: HTMLAnchorElement | null;
-	track: Track | null; open: boolean;
+	// in silence, the timer for it, whether one more tap is being asked for; and when the sound came and when
+	// that tap was asked for
+	asked: boolean; since: number; trying: boolean; hurried: boolean; tries: number; watch: number; asking: boolean; onAt: number; askAt: number;
+	// silent twice: its control is a plain link to Spotify again
+	out: boolean;
 };
 
 export function initAbout(motion: boolean) {
@@ -114,12 +110,12 @@ export function initAbout(motion: boolean) {
 		spin?.timeScale(0);
 		const eq = motion && bars.length ? gsap.to(bars, { scaleY: 1, duration: 0.32, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.11, paused: true }) : null;
 		return {
-			id: a.dataset.track ?? '', dock: a.dataset.dock ?? '', big: !!fav, ctl: a, pill, word: pill ? $('[data-playing-word]', pill) : null, mode: 'off', spin, eq, on: false,
-			made: null, c: null, dead: false, wanted: false, held: false, ms: 0, len: 0, at: 0, live: false, ended: false,
-			asked: false, since: 0, trying: false, hurried: false, tries: 0, watch: 0, onAt: 0, askAt: 0,
+			id: a.dataset.track ?? '', big: !!fav, ctl: a, pill, word: pill ? $('[data-playing-word]', pill) : null, mode: 'off', spin, eq, on: false,
+			made: null, c: null, dead: false, wanted: false, held: false, ended: false,
+			asked: false, since: 0, trying: false, hurried: false, tries: 0, watch: 0, asking: false, onAt: 0, askAt: 0, out: false,
 		};
 	});
-	const WORDS = { load: 'Loading', ask: 'Tap again', on: 'Playing' };
+	const WORDS = { load: 'Loading', ask: 'Tap again', on: 'Playing', out: 'Open in Spotify' };
 	const mark = (t: Track, mode: Mode) => {
 		if (!t.pill || t.mode === mode) return;
 		t.mode = mode;
@@ -141,38 +137,25 @@ export function initAbout(motion: boolean) {
 	/* Spotify's own players make the sound and are never shown (Musa's pick of 8 Dec 2026, the way his earlier
 	   portfolio played its track). There is one per track, made well before the section scrolls into view:
 	   Safari only starts a track from a tap when its player is already there with the track in it, so this is
-	   what makes one tap enough. A strip opens under the block whose track plays and shows how far along it is.
-	   Records and strip follow what the players report. */
-	const docks = new Map<string, Dock>();
-	$$('[data-dock-el]').forEach((el) => {
-		const note = $('[data-dock-note]', el);
-		docks.set(el.dataset.dockEl ?? '', {
-			el, note, noteText: note?.textContent ?? '', np: $('[data-np]', el), state: $('[data-np-state]', el),
-			pos: $('[data-np-pos]', el), dur: $('[data-np-dur]', el), fill: $('[data-np-fill]', el), link: $<HTMLAnchorElement>('[data-np-link]', el),
-			track: null, open: false,
-		});
-	});
-	// the strip of a track, while that strip is open and shows this track
-	const dockOf = (t: Track) => { const d = docks.get(t.dock); return d && d.open && d.track === t ? d : null; };
-	const clock = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-	const say = (d: Dock, text: string, ask = false) => {
-		if (d.state && d.state.textContent !== text) d.state.textContent = text;
-		d.np?.toggleAttribute('data-ask', ask);
+	   what makes one tap enough. Nothing opens on the page while a track plays (Musa took the strip with the
+	   time and the link to Spotify out again on 8 Dec 2026): the record turns, and the pill at its control says
+	   what is going on. Records and pills follow what the players report; a line that only screen readers get
+	   says the same in words. */
+	let current: Track | null = null; // the track that was picked last: one at a time
+	const status = $('[data-about-status]');
+	const say = (text: string) => { if (status && status.textContent !== text) status.textContent = text; };
+	const quiet = (t: Track) => { t.asked = false; t.asking = false; t.wanted = false; clearTimeout(t.watch); };
+	// asked and not heard yet: what the pill at the control says meanwhile
+	const waiting = (t: Track): Mode => (!t.asked ? 'off' : t.asking ? 'ask' : 'load');
+	// A control goes back to what it is without scripts: a plain link to its track on Spotify. Its pill says so
+	// when the visitor is waiting for this track, so the next tap is no surprise. A player that was asked and
+	// never started is left alone (pausing it makes Spotify's frame throw "no list was loaded"); should its sound
+	// still arrive, report stops it.
+	const unhook = (t: Track, tell: boolean) => {
+		quiet(t); if (t.on) t.c?.pause();
+		setOn(t, false, tell || t.out ? 'out' : 'off');
+		t.ctl.removeAttribute('role'); t.ctl.removeAttribute('aria-pressed');
 	};
-	const note = (d: Dock, text = d.noteText) => { if (d.note && d.note.textContent !== text) d.note.textContent = text; };
-	// A player reports about once a second; between two reports the strip counts on by itself.
-	const paint = (d: Dock) => {
-		const t = d.track;
-		const now = !t ? 0 : t.live ? Math.min(t.len, t.ms + performance.now() - t.at) : t.ms;
-		if (d.fill) d.fill.style.transform = `scaleX(${t && t.len ? now / t.len : 0})`;
-		const text = clock(now);
-		if (d.pos && d.pos.textContent !== text) d.pos.textContent = text;
-	};
-	gsap.ticker.add(() => docks.forEach((d) => { if (d.open && d.track?.live) paint(d); }));
-	const quiet = (t: Track) => { t.live = false; t.asked = false; t.wanted = false; clearTimeout(t.watch); };
-	// asked and not heard yet: the pill at the control says what the strip says
-	const waiting = (t: Track, d: Dock): Mode => (!t.asked ? 'off' : d.np?.hasAttribute('data-ask') ? 'ask' : 'load');
-	const show = (d: Dock, open: boolean) => { if (d.open !== open) { d.open = open; fold(d.el, open); } };
 
 	let api: Promise<SpotifyApi> | null = null;
 	let failed = false;
@@ -183,20 +166,13 @@ export function initAbout(motion: boolean) {
 		document.head.append(s);
 		window.setTimeout(() => reject(new Error('Spotify took too long')), 10000);
 	}));
-	// Blocked or offline: the controls go back to being plain links to Spotify, and an open strip says so.
+	// Blocked or offline: the controls go back to being plain links to Spotify.
 	const fail = () => {
 		if (failed) return;
 		failed = true;
-		tracks.forEach((x) => { quiet(x); setOn(x, false); x.ctl.removeAttribute('role'); x.ctl.removeAttribute('aria-pressed'); });
-		docks.forEach((d) => {
-			d.np?.setAttribute('hidden', ''); d.link?.setAttribute('hidden', '');
-			if (d.note && d.track) {
-				const a = document.createElement('a');
-				a.href = d.track.ctl.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the track in Spotify';
-				d.note.replaceChildren("Spotify's player did not load here. ", a, '.');
-			}
-			if (d.open) fold(d.el, true); // the dock is shorter now
-		});
+		const waited = current && (current.asked || current.wanted) ? current : null;
+		tracks.forEach((x) => unhook(x, x === waited));
+		if (waited) say("Spotify's player did not load here. The track opens in Spotify.");
 	};
 
 	// The players live in one box on the body, out of sight (styles/about.css). Spotify's script puts a frame
@@ -215,8 +191,8 @@ export function initAbout(motion: boolean) {
 				clearTimeout(late);
 				t.c = c; t.dead = false;
 				// tapped before its player was there: it starts now. A browser that wants the tap itself stays
-				// silent here, and the strip asks for one more tap (look).
-				if (t.wanted && dockOf(t)) { t.wanted = false; c.play(); expect(t); }
+				// silent here, and the pill asks for one more tap (look).
+				if (t.wanted && current === t) { t.wanted = false; c.play(); expect(t); }
 				done();
 			});
 			c.addListener('playback_update', (e) => report(t, e));
@@ -233,25 +209,24 @@ export function initAbout(motion: boolean) {
 		void (async () => { try { for (const t of tracks) await make(t); } catch { fail(); } })();
 	};
 
-	// Asked to play: sound should follow within a moment. If it does not, the strip and the pill ask for one
+	// Asked to play: sound should follow within a moment. If it does not, the pill at the control asks for one
 	// more tap (a track tapped before its player was there starts on the next tap, also in Safari). Silent
-	// again: the strip says so and points to the link. Spotify's own player is never brought out.
+	// again: the control is a plain link to the track again and its pill says "Open in Spotify". Spotify's own
+	// player is never brought out.
 	const look = (t: Track) => {
-		const d = dockOf(t);
-		if (!d || !t.asked || t.on) return;
+		if (current !== t || !t.asked || t.on) return;
 		if (t.trying && performance.now() - t.since < PATIENCE) { t.watch = window.setTimeout(() => look(t), 700); return; }
 		t.tries += 1;
 		if (t.tries > 1) {
-			t.asked = false;
-			say(d, 'No sound here');
-			note(d, 'This browser kept the sound back. Listen on Spotify opens the track there.');
-			mark(t, 'off');
+			t.out = true;
+			unhook(t, true);
+			say('No sound here. The track opens in Spotify.');
 			return;
 		}
-		t.askAt = performance.now();
-		say(d, 'Tap once more to start', true);
-		mark(t, 'ask'); // also where the finger is: on a phone the strip can be below the screen's edge
-		if (motion) gsap.fromTo([d.state, t.pill].filter(Boolean), { autoAlpha: 0.3 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out', repeat: 2 });
+		t.askAt = performance.now(); t.asking = true;
+		say('Tap once more to start');
+		mark(t, 'ask');
+		if (motion && t.pill) gsap.fromTo(t.pill, { autoAlpha: 0.3 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out', repeat: 2 });
 	};
 	const expect = (t: Track) => {
 		t.asked = true; t.since = performance.now(); t.trying = true; t.hurried = false;
@@ -264,63 +239,50 @@ export function initAbout(motion: boolean) {
 		// "not paused" at zero is not sound yet (Safari reports that for a moment before it starts, or stays there)
 		const ended = duration > 0 && position >= duration - 250;
 		const on = !isPaused && !ended && position > 0;
-		const d = dockOf(t);
-		if (!d) { // not the chosen track: it has to be silent (a start that came after another track was picked)
+		if (current !== t || t.out || failed) { // not the chosen track: it has to be silent (a start that came after another track was picked)
 			if (on) t.c?.pause();
 			return;
 		}
 		t.ended = ended;
-		t.len = duration; t.ms = ended ? 0 : position; t.at = performance.now(); t.live = on && !isBuffering;
-		if (d.dur) d.dur.textContent = clock(duration);
-		paint(d);
 		if (on) {
-			if (!t.on) t.onAt = t.at;
-			t.asked = false; t.tries = 0; clearTimeout(t.watch);
-			note(d);
+			if (!t.on) t.onAt = performance.now();
+			quiet(t); t.tries = 0;
 		} else if (t.asked) {
 			t.trying = !isPaused || isBuffering;
 			// loaded, paused and not even trying: no need to sit out the whole wait
 			if (!t.trying && duration > 0 && !t.hurried) { t.hurried = true; clearTimeout(t.watch); t.watch = window.setTimeout(() => look(t), 600); }
 		}
-		if (on) say(d, 'Now playing');
-		else if (!t.asked && d.state?.textContent !== 'No sound here') say(d, ended ? (duration < 31000 ? 'End of the preview' : 'Played to the end') : 'Paused');
-		setOn(t, on, on ? 'on' : waiting(t, d));
+		if (on) say('Now playing');
+		else if (!t.asked) say(ended ? (duration < 31000 ? 'End of the preview' : 'Played to the end') : 'Paused');
+		setOn(t, on, on ? 'on' : waiting(t));
 	};
 	const play = (t: Track) => {
-		const d = docks.get(t.dock);
-		if (!d || failed) return;
+		if (failed || t.out) return;
 		// one track at a time: the others stop, and start from the top the next time
-		tracks.forEach((o) => { if (o !== t) { if (o.c && (o.on || o.asked)) o.c.pause(); quiet(o); o.held = false; setOn(o, false); } });
-		docks.forEach((o) => { if (o !== d) show(o, false); });
-		show(d, true);
-		if (d.track !== t) { // the strip turns to this track
-			d.track = t;
-			t.ms = 0; t.ended = false; t.tries = 0;
-			if (d.link) d.link.href = t.ctl.href;
-			if (d.dur) d.dur.textContent = clock(t.len);
-		}
-		if (t.on) { // playing: stop it here (unless this tap answers "tap once more" just as the sound came)
+		tracks.forEach((o) => { if (o !== t) { if (o.c && (o.on || o.asked)) o.c.pause(); quiet(o); o.held = false; setOn(o, false, o.out ? 'out' : 'off'); } });
+		if (current !== t) { current = t; t.ended = false; t.tries = 0; }
+		if (t.on) { // playing: stop it here (unless this tap answers "tap again" just as the sound came)
 			if (t.askAt && t.onAt - t.askAt < 6000 && performance.now() - t.onAt < 900) return;
 			t.held = true; quiet(t); t.c?.pause();
 			return;
 		}
-		say(d, 'Loading'); note(d); mark(t, 'load');
+		t.asked = true; t.asking = false;
+		say('Loading'); mark(t, 'load');
 		if (t.dead) { fail(); return; }
-		if (!t.c) { t.wanted = true; t.asked = true; paint(d); warm(t); return; } // its player is still on its way
-		if (t.held && !t.ended) t.c.resume(); else { t.ms = 0; t.c.play(); }
+		if (!t.c) { t.wanted = true; warm(t); return; } // its player is still on its way
+		if (t.held && !t.ended) t.c.resume(); else t.c.play();
 		t.held = false;
-		paint(d);
 		expect(t);
 	};
 	tracks.forEach((t) => {
 		t.ctl.setAttribute('role', 'button');
 		t.ctl.setAttribute('aria-pressed', 'false');
 		t.ctl.addEventListener('click', (e) => {
-			if (failed || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a plain link to Spotify
+			if (failed || t.out || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a plain link to Spotify
 			e.preventDefault();
 			play(t);
 		});
-		t.ctl.addEventListener('keydown', (e) => { if (e.key === ' ' && !failed) { e.preventDefault(); play(t); } });
+		t.ctl.addEventListener('keydown', (e) => { if (e.key === ' ' && !failed && !t.out) { e.preventDefault(); play(t); } });
 	});
 	const favourite = tracks.find((t) => t.big);
 	if (lp && favourite) lp.addEventListener('click', () => favourite.ctl.click());
