@@ -1,6 +1,7 @@
 ---
 import '../styles/reel.css';
 import logoRaw from '../icons/logo.svg?raw';
+import loaderJs from '../scripts/loader.js?raw';
 import SecBar from '../components/SecBar.astro';
 import { contact } from '../data/content';
 
@@ -8,6 +9,8 @@ interface Props { title: string; description: string; path?: string; barInk?: st
 const { title, description, path = '/', barInk, noindex = false } = Astro.props;
 const logo = logoRaw.replace(/<\?xml[^>]*>/, '').replace(/<!--[\s\S]*?-->/g, '')
 	.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+// the loader's copy of the logo: its two S halves are marked, so they can split and turn (scripts/loader.js)
+const loaderLogo = logo.replace(' id="Layer_1"', '').replace('points="170.9,63.1', 'data-s="1" points="170.9,63.1').replace('points="195,64.7', 'data-s="2" points="195,64.7');
 const { email, linkedin } = contact;
 const onHome = path === '/';
 const nav = [
@@ -41,17 +44,27 @@ const nav = [
 				d.dataset.theme = t === 'light' ? 'light' : 'dark';
 				if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#D8CBB3');
 				try { m = !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+				// the loader (scripts/loader.js): after a page change the blue panel is up (arriving); otherwise the first
+				// page of a visit opens with the logo (intro). Reduced motion: no loader, the bar logo fades in once.
+				var arr = false, seen = '1';
+				try { arr = !!sessionStorage.getItem('curtain'); } catch (e) {}
+				try { seen = sessionStorage.getItem('intro'); sessionStorage.setItem('intro', '1'); } catch (e) {}
 				if (m) {
 					d.classList.add('motion');
-					try { if (sessionStorage.getItem('curtain')) d.classList.add('arriving'); } catch (e) {}
-				}
+					if (arr) d.classList.add('arriving');
+					else if (!seen) d.classList.add('intro');
+				} else if (!seen) d.classList.add('intro-calm');
 			})();
 		</script>
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
 		<div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
-		<div class="curtain" aria-hidden="true"><span class="curtain__label" data-curtain-label></span></div>
+		<div class="ld" aria-hidden="true">
+			<div class="ld__first" data-ld-first><div class="ld__bg"></div><div class="ld__logo" set:html={loaderLogo} /></div>
+			<div class="ld__solid" data-ld-solid><div class="ld__logo" set:html={loaderLogo} /></div>
+		</div>
+		<script is:inline set:html={loaderJs}></script>
 
 		<div id="smooth-wrapper">
 			<div id="smooth-content">

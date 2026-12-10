@@ -104,10 +104,21 @@ html.has-cursor .cursor { display: grid; }
 .cursor.on-panel { background: var(--black); color: var(--white); }
 :root[data-theme="light"] .cursor:not(.on-panel) { background: var(--night); color: var(--white); }
 .cursor__label { font-weight: 600; font-size: 0.875rem; opacity: 0; }
-.curtain { position: fixed; inset: 0; z-index: 70; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; transform: translateY(100%); pointer-events: none; visibility: hidden; }
-html.arriving .curtain { transform: translateY(0); visibility: visible; }
-.curtain.is-active { visibility: visible; }
-.curtain__label { font-family: var(--head); font-size: clamp(2rem, 1rem + 5vw, 5.5rem); line-height: 1; padding: 0 var(--m); text-align: center; }
+/* the logo loader (scripts/loader.js). Without script the screen still lets go: after 9 s on a first load, after 4 s
+   after a page change. */
+.ld__first, .ld__solid { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; pointer-events: none; visibility: hidden; }
+.ld__first { color: var(--ink); }
+.ld__bg { position: absolute; inset: 0; background: var(--ground); }
+.ld__solid { background: var(--accent); color: var(--on-accent); }
+.ld__logo { position: relative; width: min(42vw, 300px); }
+.ld__logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+html.intro .ld__first { visibility: visible; pointer-events: auto; animation: ld-safety 0.4s linear 9s forwards; }
+html.intro .ld__first svg { opacity: 0; }
+html.intro .bar__logo { opacity: 0; }
+html.arriving .ld__solid { visibility: visible; animation: ld-safety 0.4s linear 4s forwards; }
+@keyframes ld-safety { to { opacity: 0; visibility: hidden; } }
+html.intro-calm .bar__logo { animation: ld-calm 0.4s ease-out both; }
+@keyframes ld-calm { from { opacity: 0; } }
 
 /* ---------- bar ---------- */
 .bar { position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 92px; padding: 0 var(--m); }

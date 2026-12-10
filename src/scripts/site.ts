@@ -116,28 +116,14 @@ window.addEventListener('resize', () => {
 	fitTimer = window.setTimeout(() => { fitType(); ScrollTrigger.refresh(); }, 150);
 });
 
-/* ---------- curtain between pages ---------- */
-const curtain = $('.curtain');
-const curtainLabel = $('[data-curtain-label]');
-const leave = (href: string, label: string) => {
-	if (!curtain) return (location.href = href);
-	if (curtainLabel) curtainLabel.textContent = label;
-	curtain.classList.add('is-active');
-	try { sessionStorage.setItem('curtain', label || ' '); } catch (e) {}
-	gsap.fromTo(curtain, { yPercent: 100 }, { yPercent: 0, duration: 0.75, ease: 'expo.inOut', onComplete: () => { location.href = href; } });
-};
-if (root.classList.contains('arriving') && curtain) {
-	let label = '';
-	try { label = sessionStorage.getItem('curtain') ?? ''; sessionStorage.removeItem('curtain'); } catch (e) {}
-	if (curtainLabel) curtainLabel.textContent = label.trim();
-	gsap.fromTo(curtain, { yPercent: 0 }, {
-		yPercent: -100, duration: 0.9, ease: 'expo.inOut', delay: 0.15,
-		onComplete: () => { root.classList.remove('arriving'); gsap.set(curtain, { yPercent: 100 }); },
-	});
-}
-window.addEventListener('pageshow', (e) => {
-	if (e.persisted && curtain) { root.classList.remove('arriving'); curtain.classList.remove('is-active'); gsap.set(curtain, { yPercent: 100 }); }
-});
+/* ---------- page change: the logo loader (scripts/loader.js, inlined in Site.astro so it runs before this bundle) ---------- */
+// Two blue halves close on the diagonal through the S, the S turns until the next page is fetched, then the browser
+// goes there; that page slides the blue panel up. The old curtain's case-name label is gone: the logo sits in its
+// place. The loader also resets itself on a back/forward-cache restore.
+type Loader = { leave: (href: string) => void; arrive: () => void };
+const ld = (window as unknown as { __ld?: Loader }).__ld;
+const leave = (href: string) => (ld ? ld.leave(href) : void (location.href = href));
+ld?.arrive();
 
 /* ---------- smooth scrolling ---------- */
 // A page can opt out with a [data-no-smoother] element (the helix test pins with position: sticky,
@@ -167,7 +153,7 @@ document.addEventListener('click', (e) => {
 	}
 	if (!motion || url.pathname === location.pathname) return;
 	e.preventDefault();
-	leave(url.href, a.dataset.curtain ?? '');
+	leave(url.href);
 });
 
 /* ---------- cursor and magnetic controls ---------- */
@@ -676,7 +662,9 @@ if (!motion) {
 		ScrollTrigger.refresh();
 	};
 	const fonts = document.fonts?.ready ?? Promise.resolve();
-	Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).then(start);
+	// on the first page of a visit, after the loader has handed over (window.__intro, scripts/loader.js)
+	const intro = (window as unknown as { __intro?: Promise<void> }).__intro ?? Promise.resolve();
+	Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).then(() => intro).then(start);
 }
 
 // Pause work when the tab is hidden.

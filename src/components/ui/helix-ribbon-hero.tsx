@@ -267,13 +267,19 @@ export default function HelixRibbonHero({
 		setReduced(calm);
 		let live = true, gone = false, armed = false;
 		const go = () => { if (!live || gone) return; gone = true; setAct(armed); setReady(true); };
-		const t = window.setTimeout(go, 2500);
+		let t = 0;
 		const fonts = document.fonts;
 		const type = fonts ? Promise.all([fonts.load('400 100px ' + headFont), fonts.load('600 13px ' + bodyFont)]).catch(() => undefined) : Promise.resolve();
 		const pre = (src: string) => { const im = new Image(); im.src = src; return im.decode(); };
 		const a = figure?.act;
 		const arm = a && !calm ? Promise.all([pre(a.first), pre(a.mask)]).then(() => { armed = true; }, () => undefined) : Promise.resolve();
-		Promise.all([type, arm]).then(go);
+		// on the first page of a visit the hero waits for the site's logo loader to hand over (scripts/loader.js)
+		const intro = (window as unknown as { __intro?: Promise<void> }).__intro ?? Promise.resolve();
+		intro.then(() => {
+			if (!live) return;
+			t = window.setTimeout(go, 2500);
+			Promise.all([type, arm]).then(go);
+		});
 		return () => { live = false; window.clearTimeout(t); };
 	}, []);
 
