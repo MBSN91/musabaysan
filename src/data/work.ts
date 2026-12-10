@@ -107,21 +107,25 @@ export const cases: Case[] = [
 		sections: [],
 	},
 	{
+		// Private case since 9 Dec 2026 (src/data/locked.json; Musa: the same password as adidas). This repo is public,
+		// so only the teaser lives here. The story is in the CMS; working copy ~/.hermes/plans/case-drafts/athliq.case.json,
+		// drafted from the WhatsApp history with Wesley and checked against the ATHLIQ repository (athliq/timeline.md).
 		slug: 'athliq',
 		name: 'ATHLIQ',
-		title: 'Designed and built by me',
-		summary: 'For personal trainers and their clients: onboarding, training plans, live workout tracking and one score for the day. React Native, Dutch interface, coming soon to the App Store and Google Play.',
+		title: 'Designed and built with the trainer who uses it',
+		summary: 'ATHLIQ is an app for personal trainers and their clients. I design and build it. My own trainer, now my partner in the product, uses it with his clients and corrects the training logic. This case shows how the two of us decide, mostly over WhatsApp, and how feedback from real sessions becomes the product.',
 		field: 'var(--green)',
 		ink: '#000000',
 		facts: [
-			['Role', 'Designer and developer'],
+			['Role', 'Designer and developer: product decisions, interface, code and releases'],
+			['With', 'A personal trainer, my partner in ATHLIQ: the trade knowledge, the exercise library, the programmes and the testing with his clients'],
 			['Years', '2025 to now'],
-			['Platform', 'iOS and Android, React Native'],
-			['Status', 'Coming soon'],
+			['Platform', 'iPhone and Android in React Native, Apple Watch, a web portal for trainers'],
+			['Status', 'Version 2 with invited clients. Coming soon to the App Store and Google Play'],
 		],
 		front: {
 			mast: 'ATHLIQ',
-			title: 'Designed and built by me',
+			title: 'Designed and built with the trainer who uses it',
 			lines: [['Years', '2025 to now'], ['Platform', 'iOS and Android'], ['Status', 'Coming soon']],
 			star: {
 				kind: 'device', wire: 'athliq-today', img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session',
@@ -133,7 +137,7 @@ export const cases: Case[] = [
 			},
 		},
 		chapter: {
-			body: 'An app for personal trainers and their clients: onboarding, training plans, live workout tracking and one score for the day. React Native, Dutch interface, coming soon to the App Store and Google Play.',
+			body: 'An app for personal trainers and their clients, designed and built by me and decided with the trainer who uses it with his own clients. React Native, Dutch interface, coming soon to the App Store and Google Play.',
 			visual: { kind: 'screens', screens: [
 				{ img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session' },
 				{ img: '/img/athliq/athliq-food.webp', alt: 'ATHLIQ food logging: breakfast with the calories and macros left for the day, and recent foods to add in one tap' },
@@ -141,29 +145,7 @@ export const cases: Case[] = [
 				{ img: '/img/athliq/athliq-recovery.webp', alt: 'ATHLIQ recovery screen: a strong day with recovery at 80, then sleep, resting heart rate, heart rate variability, stress and training load' },
 			] },
 		},
-		sections: [
-			{
-				heading: 'Made for the gym floor',
-				body: [
-					'Clients use ATHLIQ between sets: one hand, sweaty fingers, half their attention. The workout player keeps the next exercise, the reps and the weight in thumb reach.',
-				],
-				shot: { kind: 'device', wire: 'athliq-player', img: '/img/athliq/athliq-player.webp', alt: 'ATHLIQ workout player on a bent-over barbell row: the goal per set, her record, a tip from the coach character Hera, and steppers for weight and reps' },
-			},
-			{
-				heading: 'One number for the day',
-				body: [
-					'The day score shows in one number how much of today’s plan a client has done. Recovery and training load from the watch sit right under it, and each opens a screen that starts with a verdict in plain words before the numbers.',
-				],
-				shot: { kind: 'device', wire: 'athliq-recovery', img: '/img/athliq/athliq-recovery.webp', alt: 'ATHLIQ recovery screen: a strong day with recovery at 80, then sleep, resting heart rate, heart rate variability, stress and training load' },
-			},
-			{
-				heading: 'Designed in Figma, built in code',
-				body: [
-					'I designed the flows and screens, then built them myself in React Native and Expo, from the first sketch to the test release. Design decisions get tested in the real app, not in a prototype.',
-				],
-				shot: { kind: 'image', img: '/img/athliq/athliq-workout-film.mp4', alt: 'Film of an ATHLIQ workout: the workout intro, then the player on a bent-over barbell row with Hera’s tip lifting out', w: 1080, h: 1350 },
-			},
-		],
+		sections: [],
 	},
 	{
 		// Happy Italy app. Rewritten 17 Nov 2026 from Musa's 2021 case page and his Figma files; facts confirmed by Musa.
