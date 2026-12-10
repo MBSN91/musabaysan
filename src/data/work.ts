@@ -4,7 +4,8 @@
 // published CMS content when a snapshot exists (scripts/pull-content.mjs) and falls back to this file.
 
 export type Shot = { kind: 'device'; wire: string; img: string; alt: string }
-	| { kind: 'image'; img: string; alt: string; w: number; h: number }
+	// phone: an optional one-column version of a composed image, shown below 720 px (Shot.astro)
+	| { kind: 'image'; img: string; alt: string; w: number; h: number; phone?: { img: string; w: number; h: number } }
 	| { kind: 'slot'; label: string; spec: string; ratio: string; blur?: boolean };
 
 // The case cover: masthead, cover star, cover lines (see .impeccable/surfaces and the covers plan).

@@ -3,7 +3,9 @@
 // Slots are drawn in the page's sketch language with the shot spec, so the preview shows what goes where.
 // An 'image' whose file is an MP4 or WebM plays as a muted loop (no CMS change needed: upload the video as
 // the image file). It plays while in view (scripts/site.ts, [data-film]); with reduced motion it stays on
-// its first frame and gets controls. A poster is used when `<name>-poster.webp` sits next to it in public/.
+// its first frame and gets controls. An image with a `phone` version (a composed image with type in it, redrawn
+// in one column, uploaded as `<name>-phone.<ext>` next to it in the CMS) shows that version below 720 px, so the
+// text in it stays readable on a phone. A poster is used when `<name>-poster.webp` sits next to it in public/.
 import { existsSync } from 'node:fs';
 import Device from './Device.astro';
 import type { Shot as ShotT } from '../data/work';
@@ -20,8 +22,14 @@ const filmRatio = shot.kind === 'image' && shot.w > 0 && shot.h > 0 ? `${shot.w}
 		<video data-film src={`${shot.img}#t=0.001`} poster={hasPoster ? poster : undefined} muted loop playsinline preload="metadata" aria-label={shot.alt}></video>
 	</figure>
 )}
-{shot.kind === 'image' && !isFilm && (
+{shot.kind === 'image' && !isFilm && !shot.phone && (
 	<figure class="pic"><img src={shot.img} alt={shot.alt} width={shot.w} height={shot.h} loading={eager ? 'eager' : 'lazy'} decoding="async" /></figure>
+)}
+{shot.kind === 'image' && !isFilm && shot.phone && (
+	<figure class="pic pic--duo"><picture>
+		<source media="(max-width: 719px)" srcset={shot.phone.img} width={shot.phone.w} height={shot.phone.h} />
+		<img src={shot.img} alt={shot.alt} width={shot.w} height={shot.h} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+	</picture></figure>
 )}
 {shot.kind === 'slot' && (
 	<figure class="slot" style={`aspect-ratio:${shot.ratio}`} data-slot>

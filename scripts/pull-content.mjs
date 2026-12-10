@@ -66,6 +66,15 @@ const screen = (m) => {
 	return img;
 };
 
+// A composed image can have a one-column version for phones: a media file named `<name>-phone.<ext>` (Shot.astro).
+// mediaByName is filled from one media list before the cases are mapped.
+const mediaByName = new Map(); // file name without extension -> media doc
+const phoneOf = (m) => {
+	if (!m || typeof m !== 'object' || isVideo(m) || !m.filename) return undefined;
+	const p = mediaByName.get(`${m.filename.replace(/\.[^.]+$/, '')}-phone`);
+	return p ? file(p) : undefined;
+};
+
 const paragraphs = (t) => (t || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 const pairs = (rows) => (rows || []).map((r) => [r.label, r.value]);
 const texts = (rows) => (rows || []).map((r) => r.text);
@@ -77,7 +86,8 @@ const shot = (s) => {
 	if (s.kind === 'device') return { kind: 'device', wire: s.wire, ...(s.image ? { img: screen(s.image) } : {}), alt: altOf(s.image, s.alt) };
 	if (s.kind === 'phone') return { kind: 'phone', img: screen(s.image), alt: altOf(s.image, s.alt) };
 	const f = file(s.image);
-	return { kind: 'image', img: f.img, alt: altOf(s.image, s.alt), w: f.w, h: f.h };
+	const ph = phoneOf(s.image);
+	return { kind: 'image', img: f.img, alt: altOf(s.image, s.alt), w: f.w, h: f.h, ...(ph ? { phone: { img: ph.img, w: ph.w, h: ph.h } } : {}) };
 };
 
 const colours = {
@@ -128,6 +138,13 @@ const [caseRes, h, o, ct] = await Promise.all([
 	get(`/api/globals/contact?depth=2`),
 ]);
 if (!caseRes.docs?.length) throw new Error('the CMS has no published case studies');
+// the phone versions of composed images (a missing list only means no phone versions)
+try {
+	const media = await get('/api/media?depth=0&limit=1000');
+	for (const m of media.docs || []) if (m.filename) mediaByName.set(m.filename.replace(/\.[^.]+$/, ''), m);
+} catch (e) {
+	console.log(`[content] no media list, so no phone versions of images (${e.message})`);
+}
 
 const snapshot = {
 	cases: caseRes.docs.map(toCase),
