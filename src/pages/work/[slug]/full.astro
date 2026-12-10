@@ -3,6 +3,7 @@
 // everyone else goes back to the public case page with the password form.
 import Site from '../../../layouts/Site.astro';
 import CaseCover from '../../../components/CaseCover.astro';
+import CaseIndex from '../../../components/CaseIndex.astro';
 import CaseStory from '../../../components/CaseStory.astro';
 import { cases } from '../../../data/content';
 import { isLocked } from '../../../data/lock';
@@ -23,8 +24,6 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 const c = cases[i];
-const open = cases.filter((x) => !isSoon(x.slug));
-const next = open[(open.findIndex((x) => x.slug === slug) + 1) % open.length];
 const shown = new Set(c.front.lines.map(([k]) => k));
 const facts = c.facts.filter(([k]) => !shown.has(k));
 ---
@@ -41,12 +40,6 @@ const facts = c.facts.filter(([k]) => !shown.has(k));
 
 		<CaseStory c={c} />
 
-		<nav class="cs__next" aria-label="More work">
-			<a href={`/work/${next.slug}/`} data-curtain={next.name} data-cursor="view">
-				<span class="cs__next-label">Next case, {next.name}</span>
-				<strong>{next.title}</strong>
-			</a>
-			<p class="cs__all"><a class="u" href="/#work">All work</a></p>
-		</nav>
+		<CaseIndex slug={c.slug} />
 	</article>
 </Site>

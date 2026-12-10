@@ -272,6 +272,36 @@ plots.forEach((p) => {
 	}));
 });
 
+/* ---------- case index (CaseIndex.astro): the hovered row's cover follows the pointer, a bar in the case's colour runs
+   under the row. Fine pointers with motion only; touch and reduced motion see the static rows (covers inline on a phone). ---------- */
+const cx = $('[data-case-index]');
+const cxFloat = $('[data-cx-float]');
+if (cx && cxFloat && motion && fine) {
+	const xTo = gsap.quickTo(cxFloat, 'x', { duration: 0.45, ease: 'power3' });
+	const yTo = gsap.quickTo(cxFloat, 'y', { duration: 0.45, ease: 'power3' });
+	const at = (e: PointerEvent) => { const r = cx.getBoundingClientRect(); return [e.clientX - r.left + 40, e.clientY - r.top - cxFloat.offsetHeight / 2]; };
+	gsap.set(cxFloat, { autoAlpha: 0, scale: 0.85 });
+	let shown: Element | null = null;
+	$$<HTMLAnchorElement>('a.cx__in', cx).forEach((a) => {
+		const bar = $('.cx__bar', a);
+		const mini = $('.cx__mini', a);
+		const words = $$('.cx__name, .cx__line', a);
+		a.addEventListener('pointerenter', (e) => {
+			if (mini && shown !== mini) { cxFloat.replaceChildren(mini.cloneNode(true)); shown = mini; }
+			if (gsap.getProperty(cxFloat, 'autoAlpha') === 0) { const [x, y] = at(e); gsap.set(cxFloat, { x, y }); }
+			gsap.to(cxFloat, { autoAlpha: 1, scale: 1, duration: 0.4, ease: EASE, overwrite: 'auto' });
+			gsap.to(words, { x: 12, duration: 0.5, ease: EASE, overwrite: 'auto' });
+			if (bar) gsap.fromTo(bar, { transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.6, ease: EASE, overwrite: 'auto' });
+		});
+		a.addEventListener('pointerleave', () => {
+			gsap.to(words, { x: 0, duration: 0.5, ease: EASE, overwrite: 'auto' });
+			if (bar) gsap.to(bar, { scaleX: 0, transformOrigin: '100% 50%', duration: 0.4, ease: 'expo.in', overwrite: 'auto' });
+		});
+	});
+	$('.cx__list', cx)?.addEventListener('pointerleave', () => gsap.to(cxFloat, { autoAlpha: 0, scale: 0.85, duration: 0.3, overwrite: 'auto' }));
+	cx.addEventListener('pointermove', (e) => { const [x, y] = at(e); xTo(x); yTo(y); }, { passive: true });
+}
+
 /* ---------- films in case sections (Shot.astro): play while in view; reduced motion keeps the first frame with controls ---------- */
 const films = $$<HTMLVideoElement>('[data-film]');
 if (!motion) films.forEach((v) => { v.controls = true; });

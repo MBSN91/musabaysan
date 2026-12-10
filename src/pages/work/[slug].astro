@@ -6,6 +6,7 @@
 // on the server at /work/<slug>/full/ after the password.
 import Site from '../../layouts/Site.astro';
 import CaseCover from '../../components/CaseCover.astro';
+import CaseIndex from '../../components/CaseIndex.astro';
 import CaseStory from '../../components/CaseStory.astro';
 import CaseLock from '../../components/CaseLock.astro';
 import { cases } from '../../data/content';
@@ -15,11 +16,10 @@ import { isSoon } from '../../data/soon';
 export const prerender = true;
 
 export function getStaticPaths() {
-	// Coming-soon cases get no page (src/data/soon.ts), and the next-case link skips them.
-	const open = cases.filter((c) => !isSoon(c.slug));
-	return open.map((c, i) => ({ params: { slug: c.slug }, props: { c, next: open[(i + 1) % open.length] } }));
+	// Coming-soon cases get no page (src/data/soon.ts); the case index lists them without a link.
+	return cases.filter((c) => !isSoon(c.slug)).map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
-const { c, next } = Astro.props;
+const { c } = Astro.props;
 const locked = isLocked(c.slug);
 // The cover already shows some facts; the summary only lists the rest.
 const shown = new Set(c.front.lines.map(([k]) => k));
@@ -38,12 +38,6 @@ const facts = c.facts.filter(([k]) => !shown.has(k));
 
 		{locked ? <CaseLock c={c} /> : <CaseStory c={c} />}
 
-		<nav class="cs__next" aria-label="More work">
-			<a href={`/work/${next.slug}/`} data-curtain={next.name} data-cursor="view">
-				<span class="cs__next-label">Next case, {next.name}</span>
-				<strong>{next.title}</strong>
-			</a>
-			<p class="cs__all"><a class="u" href="/#work">All work</a></p>
-		</nav>
+		<CaseIndex slug={c.slug} />
 	</article>
 </Site>

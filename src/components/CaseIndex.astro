@@ -1,0 +1,69 @@
+---
+// The end of a case page: every case as a numbered row, with "You are here" on this one and Previous and Next
+// on its neighbours (direction C of the case-nav board, Musa's choice of 10 Dec 2026). Private cases carry the
+// lock and their cover in halftone dots, coming-soon cases (src/data/soon.ts) are listed with the tape and no link.
+// On a fine pointer the hovered row's cover follows the pointer (scripts/site.ts, "case index"); on a phone
+// every row shows its cover small.
+import { cases } from '../data/content';
+import { helixProjects } from '../data/helix';
+import { isLocked } from '../data/lock';
+import { isSoon } from '../data/soon';
+import { v } from '../lib/asset';
+interface Props { slug: string }
+const { slug } = Astro.props;
+
+const open = cases.filter((c) => !isSoon(c.slug));
+const list = [...open, ...cases.filter((c) => isSoon(c.slug))];
+const at = open.findIndex((c) => c.slug === slug);
+const prev = open[(at - 1 + open.length) % open.length];
+const next = open[(at + 1) % open.length];
+const num = (c: { slug: string }) => String(list.findIndex((x) => x.slug === c.slug) + 1).padStart(2, '0');
+const cover = (c: { slug: string; name: string }) =>
+	helixProjects.find((p) => p.href === `/work/${c.slug}/`)?.src ?? helixProjects.find((p) => p.title === c.name)?.src ?? `/img/helix/${c.slug}.webp`;
+const lock = '<svg class="cx__lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+---
+<nav class="cx" aria-label="More work" data-case-index>
+	<div class="cx__head">
+		<h2 class="cx__title">More work</h2>
+		<div class="cx__keys">
+			<a href={`/work/${prev.slug}/`} data-curtain={prev.name} aria-label={`Previous case: ${prev.name}`}><span aria-hidden="true">← {num(prev)}</span></a>
+			<a href={`/work/${next.slug}/`} data-curtain={next.name} aria-label={`Next case: ${next.name}`}><span aria-hidden="true">{num(next)} →</span></a>
+		</div>
+	</div>
+	<ol class="cx__list">
+		{list.map((c) => {
+			const soon = isSoon(c.slug), here = c.slug === slug, locked = isLocked(c.slug);
+			const src = v(cover(c));
+			const tag = soon ? 'soon' : here ? 'here' : c === prev ? 'prev' : c === next ? 'next' : 'open';
+			const inner = (
+				<Fragment>
+					<span class:list={['cx__mini', { 'cx__mini--locked': locked && !soon }]} aria-hidden="true">
+						{locked && !soon
+							? <Fragment><img class="cx__dots" src={src} alt="" loading="lazy" decoding="async" width="960" height="640" /><span class="cx__badge" set:html={lock} /></Fragment>
+							: <img src={src} alt="" loading="lazy" decoding="async" width="960" height="640" />}
+					</span>
+					<span class="cx__n" aria-hidden="true">{num(c)}</span>
+					<span class="cx__name">{c.name}</span>
+					<span class="cx__line">{c.title}</span>
+					<span class="cx__st">
+						{tag === 'soon' && <span class="cx__tape">Coming soon</span>}
+						{tag === 'here' && <span class="cx__here">You are here</span>}
+						{tag === 'prev' && <Fragment>{locked && <Fragment set:html={lock} />}<span>← Previous</span></Fragment>}
+						{tag === 'next' && <Fragment>{locked && <Fragment set:html={lock} />}<span>Next →</span></Fragment>}
+						{tag === 'open' && (locked ? <Fragment><Fragment set:html={lock} /><span>Private</span></Fragment> : <span>Case</span>)}
+						{locked && (tag === 'prev' || tag === 'next') && <span class="sr">, private case</span>}
+					</span>
+					<span class="cx__bar" aria-hidden="true"></span>
+				</Fragment>
+			);
+			return (
+				<li class:list={['cx__row', `cx__row--${tag}`]} style={`--f:${c.field}`}>
+					{soon || here
+						? <div class="cx__in" aria-current={here ? 'page' : undefined}>{inner}</div>
+						: <a class="cx__in" href={`/work/${c.slug}/`} data-curtain={c.name}>{inner}</a>}
+				</li>
+			);
+		})}
+	</ol>
+	<div class="cx__float" aria-hidden="true" data-cx-float></div>
+</nav>
