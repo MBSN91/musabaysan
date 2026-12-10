@@ -13,7 +13,7 @@ export const prerender = false;
 
 const slug = Astro.params.slug || '';
 const i = cases.findIndex((x) => x.slug === slug);
-if (i < 0) return Astro.redirect('/', 302);
+if (i < 0 || isSoon(slug)) return Astro.redirect('/', 302); // a coming-soon case has no page, also not behind the password
 if (!isLocked(slug)) return Astro.redirect(`/work/${slug}/`, 302);
 if (!isUnlocked(Astro.cookies)) {
 	forget(Astro.cookies);

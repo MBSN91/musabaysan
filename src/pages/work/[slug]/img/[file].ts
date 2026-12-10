@@ -3,6 +3,7 @@
 // Anything else gets the same 404, so the route doesn't reveal which files exist.
 import type { APIRoute } from 'astro';
 import { isLocked } from '../../../../data/lock';
+import { isSoon } from '../../../../data/soon';
 import { privateMedia } from '../../../../data/content';
 import { isUnlocked } from '../../../../lib/lock';
 
@@ -14,7 +15,7 @@ export const GET: APIRoute = async ({ params, cookies }) => {
 	const slug = params.slug || '';
 	const file = params.file || '';
 	const url = privateMedia[slug]?.[file];
-	if (!isLocked(slug) || !url || !isUnlocked(cookies)) return notFound();
+	if (isSoon(slug) || !isLocked(slug) || !url || !isUnlocked(cookies)) return notFound(); // coming soon: nothing, even with the password
 
 	const key = process.env.CMS_API_KEY || import.meta.env.CMS_API_KEY || '';
 	const res = await fetch(url, { headers: { Authorization: `users API-Key ${key}` } }).catch(() => null);
