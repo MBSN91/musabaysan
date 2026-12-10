@@ -26,8 +26,8 @@ const lock = '<svg class="cx__lock" viewBox="0 0 24 24" fill="none" stroke="curr
 	<div class="cx__head">
 		<h2 class="cx__title">More work</h2>
 		<div class="cx__keys">
-			<a href={`/work/${prev.slug}/`} data-curtain={prev.name} aria-label={`Previous case, ${num(prev)}: ${prev.name}${isLocked(prev.slug) ? ', private case' : ''}`}><span aria-hidden="true">← {num(prev)}</span></a>
-			<a href={`/work/${next.slug}/`} data-curtain={next.name} aria-label={`Next case, ${num(next)}: ${next.name}${isLocked(next.slug) ? ', private case' : ''}`}><span aria-hidden="true">{num(next)} →</span></a>
+			<a href={`/work/${prev.slug}/`} aria-label={`Previous case, ${num(prev)}: ${prev.name}${isLocked(prev.slug) ? ', private case' : ''}`}><span aria-hidden="true">← {num(prev)}</span></a>
+			<a href={`/work/${next.slug}/`} aria-label={`Next case, ${num(next)}: ${next.name}${isLocked(next.slug) ? ', private case' : ''}`}><span aria-hidden="true">{num(next)} →</span></a>
 		</div>
 	</div>
 	<ol class="cx__list">
@@ -60,7 +60,7 @@ const lock = '<svg class="cx__lock" viewBox="0 0 24 24" fill="none" stroke="curr
 				<li class:list={['cx__row', `cx__row--${tag}`]} style={`--f:${c.field}`}>
 					{soon || here
 						? <div class="cx__in" aria-current={here ? 'page' : undefined}>{inner}</div>
-						: <a class="cx__in" href={`/work/${c.slug}/`} data-curtain={c.name}>{inner}</a>}
+						: <a class="cx__in" href={`/work/${c.slug}/`}>{inner}</a>}
 				</li>
 			);
 		})}

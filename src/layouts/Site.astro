@@ -67,6 +67,7 @@ const nav = [
 		<script is:inline set:html={loaderJs}></script>
 
 		<div id="smooth-wrapper">
+			<script is:inline>(function (w) { if (!document.documentElement.classList.contains('intro') || window.__ldFlying) return; w.inert = true; setTimeout(function () { w.inert = false; }, 9400); })(document.currentScript.parentNode);</script>
 			<div id="smooth-content">
 				<header class:list={['bar', { 'bar--overlay': !!barInk }]} style={barInk ? `--bar-ink:${barInk}` : undefined}>
 					<a class="bar__logo" href="/" aria-label="Musa Baysan, home" set:html={logo} />

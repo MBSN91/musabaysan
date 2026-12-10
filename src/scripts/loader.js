@@ -88,6 +88,19 @@
 	W.__ldDebug = { spins: [] }; // test hook: the Playwright checks read the S angle from here
 
 	/* ---------- first load ---------- */
+	var unFirst = function () {};
+	// The intro's end state at once: a tab opened in the background (or hidden mid-intro) has its rAF paused while
+	// the CSS safety fade runs on, so it would come back to a half-finished intro.
+	function endFirst() {
+		unFirst();
+		gen++;
+		d.classList.remove('intro');
+		var box = document.querySelector('[data-ld-first]');
+		if (box) box.style.display = 'none';
+		var bar = document.querySelector('.bar__logo');
+		if (bar) bar.style.opacity = '';
+		done();
+	}
 	function first() {
 		var box = document.querySelector('[data-ld-first]');
 		if (!box) return done();
@@ -107,12 +120,27 @@
 		});
 		var loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { addEventListener('load', r, { once: true }); });
 		var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-		var ready = Promise.race([Promise.all([loaded, fonts]), wait(6)]);
+		// A key or a tap ends the wait at once (settle, then fly): the screen never holds anyone up.
+		var skip, skipped = new Promise(function (r) { skip = r; });
+		var ready = Promise.race([Promise.all([loaded, fonts]), wait(6), skipped]);
+		var onKey = function () { skip(); };
+		addEventListener('keydown', onKey, true);
+		box.addEventListener('pointerdown', onKey);
+		// Until the logo flies, the page under the opaque screen cannot take focus (WCAG 2.4.11): an inline line at
+		// the top of #smooth-wrapper (Site.astro) makes it inert as it is parsed. The first Tab lands on the skip link,
+		// which sits above the screen, and also ends the wait.
+		unFirst = function () {
+			W.__ldFlying = true;
+			var w = document.getElementById('smooth-wrapper');
+			if (w) w.inert = false;
+			removeEventListener('keydown', onKey, true);
+			box.removeEventListener('pointerdown', onKey);
+		};
 		var g = gen;
-		wait(1.0)
+		Promise.race([wait(1.0), skipped])
 			.then(function () { if (g !== gen) throw 0; spin.start(); return ready; })
 			.then(function () { if (g !== gen) throw 0; return spin.settle(); })
-			.then(function () { if (g !== gen) throw 0; fly(box, lg, bg); })
+			.then(function () { if (g !== gen) throw 0; unFirst(); fly(box, lg, bg); })
 			.catch(function () {});
 	}
 	function fly(box, lg, bg) {
@@ -161,12 +189,15 @@
 			W.__ldDebug.goAt = performance.timeOrigin + performance.now();
 			try { sessionStorage.setItem('curtain', '1'); } catch (e) {}
 			location.href = href;
+			// no page change after all (stop pressed, a 204, a download): show this page again
+			var t = setTimeout(reset, 6000);
+			addEventListener('pagehide', function () { clearTimeout(t); }, { once: true });
 		};
 		// The next page starts loading at the click; a network error navigates at once (the browser shows why).
-		// The HTML is served with max-age=0, must-revalidate, so the navigation after the fetch still asks the server
-		// once more and gets a 304 (one round trip while the S rests; tested: a <link rel=prefetch> is revalidated
-		// the same way in Chromium, and it loads at the lowest priority, so a plain fetch it is).
-		var fetched = fetch(href, { credentials: 'same-origin', priority: 'high' })
+		// cache: 'reload' always asks the server and stores the answer; HTML pages may be kept 10 s by the browser
+		// (public/_headers), so the navigation right after reuses this response instead of a second round trip while
+		// the S rests. A <link rel=prefetch> was revalidated anyway in Chromium and loads at the lowest priority.
+		var fetched = fetch(href, { credentials: 'same-origin', priority: 'high', cache: 'reload' })
 			.then(function (r) { return r.arrayBuffer(); })
 			.then(function () {}, function () { go(); });
 		var ready = Promise.race([fetched, wait(8)]);
@@ -226,8 +257,7 @@
 	}
 
 	/* back/forward cache: a page restored mid-change shows itself, not a frozen panel */
-	addEventListener('pageshow', function (ev) {
-		if (!ev.persisted) return;
+	function reset() {
 		gen++;
 		leaving = false;
 		d.classList.remove('arriving', 'intro');
@@ -241,9 +271,20 @@
 		if (box) box.style.display = 'none';
 		var bar = document.querySelector('.bar__logo');
 		if (bar) bar.style.opacity = '';
+		try { sessionStorage.removeItem('curtain'); } catch (e) {}
+		unFirst();
 		done();
-	});
+	}
+	addEventListener('pageshow', function (ev) { if (ev.persisted) reset(); });
 
 	W.__ld = { leave: leave, arrive: arrive };
-	if (d.classList.contains('intro')) first();
+	if (d.classList.contains('intro')) {
+		if (document.visibilityState === 'hidden') endFirst();
+		else {
+			first();
+			document.addEventListener('visibilitychange', function () {
+				if (document.visibilityState === 'hidden' && d.classList.contains('intro')) endFirst();
+			});
+		}
+	}
 })();
