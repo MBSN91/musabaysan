@@ -378,12 +378,12 @@ html.motion [data-mast] { visibility: hidden; animation: reveal-fallback 0s 2.5s
 .pic--film video { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* case index at the end of a case page (components/CaseIndex.astro) */
 .cx { position: relative; padding: var(--section) var(--m); }
-.cx__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.cx__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--line); } /* taste-skill-ignore: the index is a real list, its head and rows are ruled like a table of contents (board C, Musa 10 Dec) */
 .cx__title { font-family: var(--head); font-weight: 400; font-size: var(--h3); line-height: 1; }
 .cx__keys { display: flex; gap: 8px; }
 .cx__keys a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cx__list { list-style: none; margin: 0; padding: 0; }
-.cx__row { position: relative; border-bottom: 1px solid var(--line); }
+.cx__row { position: relative; border-bottom: 1px solid var(--line); } /* taste-skill-ignore: row rule of the index list; the case-colour bar runs on it */
 .cx__in { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1.1fr) minmax(0, 1.6fr) 11.5rem; gap: clamp(16px, 2vw, 32px); align-items: center; padding: clamp(18px, 1.8vw, 26px) 0; }
 .cx__mini { display: none; }
 .cx__n { font-weight: 600; font-size: var(--small); letter-spacing: 0.06em; color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -394,18 +394,25 @@ html.motion [data-mast] { visibility: hidden; animation: reveal-fallback 0s 2.5s
 .cx__lock { width: 1em; height: 1em; flex: none; }
 .cx__here { display: inline-flex; align-items: center; gap: 8px; }
 .cx__here::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hi); }
-.cx__row--here .cx__name, .cx__row--here .cx__line, .cx__row--soon .cx__name, .cx__row--soon .cx__line { opacity: 0.5; }
+.cx__row--here .cx__name, .cx__row--soon .cx__name { color: var(--soft); } /* dimmed by token, not opacity: 5.99:1 dark, 5.2:1 light, so it holds at phone sizes too (WCAG 1.4.3) */
 .cx__tape { display: inline-block; padding: 6px 9px; background: var(--green); color: var(--black); font-family: var(--head); letter-spacing: 0.02em; transform: rotate(-4deg); }
 .cx__bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--f); transform: scaleX(0); transform-origin: 0 50%; }
 .cx__float { position: absolute; left: 0; top: 0; width: clamp(240px, 24vw, 380px); pointer-events: none; z-index: 5; visibility: hidden; }
-.cx__float .cx__mini { display: block; box-shadow: var(--shadow); }
+.cx__float .cx__mini { display: block; box-shadow: var(--shadow); } /* taste-skill-ignore: the float is an overlay above the list, not an element at rest */
 .cx__mini { position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 12px; background: var(--black); }
 .cx__mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cx__mini--locked img.cx__dots { filter: grayscale(1) contrast(1.25) brightness(1.15);
-	-webkit-mask-image: radial-gradient(circle at center, #000 1.15px, transparent 1.75px); mask-image: radial-gradient(circle at center, #000 1.15px, transparent 1.75px);
+	-webkit-mask-image: radial-gradient(circle at center, #000 1.15px, transparent 1.75px); mask-image: radial-gradient(circle at center, #000 1.15px, transparent 1.75px); /* taste-skill-ignore: a mask that cuts the cover into halftone dots, not a gradient fill */
 	-webkit-mask-size: 7px 7px; mask-size: 7px 7px; }
 .cx__badge { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--blue); color: var(--white); display: grid; place-items: center; }
 .cx__badge .cx__lock { width: 22px; height: 22px; }
+/* reduced motion: no float and no nudge, but the bar in the case's colour still marks the row, at once */
+@media (prefers-reduced-motion: reduce) {
+	a.cx__in:focus-visible .cx__bar { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+	a.cx__in:hover .cx__bar { transform: scaleX(1); }
+}
 @media (max-width: 719px) {
 	.cx__head { flex-direction: column; align-items: flex-start; }
 	.cx__in { grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 4px 14px; padding: 14px 0; }

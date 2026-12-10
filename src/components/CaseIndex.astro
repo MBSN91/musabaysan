@@ -26,8 +26,8 @@ const lock = '<svg class="cx__lock" viewBox="0 0 24 24" fill="none" stroke="curr
 	<div class="cx__head">
 		<h2 class="cx__title">More work</h2>
 		<div class="cx__keys">
-			<a href={`/work/${prev.slug}/`} data-curtain={prev.name} aria-label={`Previous case: ${prev.name}`}><span aria-hidden="true">← {num(prev)}</span></a>
-			<a href={`/work/${next.slug}/`} data-curtain={next.name} aria-label={`Next case: ${next.name}`}><span aria-hidden="true">{num(next)} →</span></a>
+			<a href={`/work/${prev.slug}/`} data-curtain={prev.name} aria-label={`Previous case, ${num(prev)}: ${prev.name}${isLocked(prev.slug) ? ', private case' : ''}`}><span aria-hidden="true">← {num(prev)}</span></a>
+			<a href={`/work/${next.slug}/`} data-curtain={next.name} aria-label={`Next case, ${num(next)}: ${next.name}${isLocked(next.slug) ? ', private case' : ''}`}><span aria-hidden="true">{num(next)} →</span></a>
 		</div>
 	</div>
 	<ol class="cx__list">
@@ -50,7 +50,7 @@ const lock = '<svg class="cx__lock" viewBox="0 0 24 24" fill="none" stroke="curr
 						{tag === 'here' && <span class="cx__here">You are here</span>}
 						{tag === 'prev' && <Fragment>{locked && <Fragment set:html={lock} />}<span>← Previous</span></Fragment>}
 						{tag === 'next' && <Fragment>{locked && <Fragment set:html={lock} />}<span>Next →</span></Fragment>}
-						{tag === 'open' && (locked ? <Fragment><Fragment set:html={lock} /><span>Private</span></Fragment> : <span>Case</span>)}
+						{tag === 'open' && (locked ? <Fragment><Fragment set:html={lock} /><span>Private</span></Fragment> : <span>Read case</span>)}
 						{locked && (tag === 'prev' || tag === 'next') && <span class="sr">, private case</span>}
 					</span>
 					<span class="cx__bar" aria-hidden="true"></span>

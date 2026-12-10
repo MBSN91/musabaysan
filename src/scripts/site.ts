@@ -279,7 +279,20 @@ const cxFloat = $('[data-cx-float]');
 if (cx && cxFloat && motion && fine) {
 	const xTo = gsap.quickTo(cxFloat, 'x', { duration: 0.45, ease: 'power3' });
 	const yTo = gsap.quickTo(cxFloat, 'y', { duration: 0.45, ease: 'power3' });
-	const at = (e: PointerEvent) => { const r = cx.getBoundingClientRect(); return [e.clientX - r.left + 40, e.clientY - r.top - cxFloat.offsetHeight / 2]; };
+	// The float sits 40 px right of the pointer until its right edge would reach the status column (16 px short of the
+	// leftmost status cell), then swings to the left of the pointer; it swings back 60 px earlier, so it never flickers.
+	const sts = $$('.cx__st', cx);
+	let side = 1;
+	const at = (e: PointerEvent) => {
+		const r = cx.getBoundingClientRect(), w = cxFloat.offsetWidth;
+		const wall = Math.min(...sts.map((s) => s.getBoundingClientRect().left)) - r.left - 16;
+		const px = e.clientX - r.left;
+		if (side === 1 && px + 40 + w > wall) side = -1;
+		else if (side === -1 && px + 40 + w < wall - 60) side = 1;
+		const x = side === 1 ? px + 40 : px - 40 - w;
+		return [Math.max(0, Math.min(x, wall - w)), e.clientY - r.top - cxFloat.offsetHeight / 2];
+	};
+	const hide = () => gsap.to(cxFloat, { autoAlpha: 0, scale: 0.85, duration: 0.3, overwrite: 'auto' });
 	gsap.set(cxFloat, { autoAlpha: 0, scale: 0.85 });
 	let shown: Element | null = null;
 	$$<HTMLAnchorElement>('a.cx__in', cx).forEach((a) => {
@@ -298,7 +311,9 @@ if (cx && cxFloat && motion && fine) {
 			if (bar) gsap.to(bar, { scaleX: 0, transformOrigin: '100% 50%', duration: 0.4, ease: 'expo.in', overwrite: 'auto' });
 		});
 	});
-	$('.cx__list', cx)?.addEventListener('pointerleave', () => gsap.to(cxFloat, { autoAlpha: 0, scale: 0.85, duration: 0.3, overwrite: 'auto' }));
+	// rows without a link (this case, coming soon) have no cover to show: the float goes, so their outcome line stays readable
+	$$('div.cx__in', cx).forEach((d) => d.addEventListener('pointerenter', hide));
+	$('.cx__list', cx)?.addEventListener('pointerleave', hide);
 	cx.addEventListener('pointermove', (e) => { const [x, y] = at(e); xTo(x); yTo(y); }, { passive: true });
 }
 
