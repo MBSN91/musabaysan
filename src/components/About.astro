@@ -142,7 +142,7 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 
 		{shelves.length > 0 && (
 			<section class="band" aria-labelledby="about-off">
-				<div class="band__head"><h3 id="about-off">When I'm not designing</h3><p class="band__sub">Not a single book on these shelves. Pull one out.</p></div>
+				<div class="band__head"><h3 id="about-off">When I'm not designing</h3></div>
 				<div class="band__body things">
 					<div class="bays">
 					{shelves.map((sh, k) => (
@@ -207,7 +207,6 @@ const rows = photos.length >= 6 ? [photos.slice(0, half), photos.slice(half)] : 
 							<p class="toy__cap">Sim racing, on iRacing</p>
 						</div>
 					</div>
-					{shelves.some((sh) => sh.items.some((s) => s.img)) && <p class="things__credit">Cover art belongs to its owners.</p>}
 				</div>
 			</section>
 		)}

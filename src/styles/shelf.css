@@ -105,7 +105,6 @@
 .toy__art .fc { fill: var(--ground); }
 .toy__cap { position: absolute; inset: auto 0 0; color: var(--soft); font-size: var(--small); line-height: 1.4; text-align: center; }
 .toy__hit { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.things__credit { margin-top: 26px; color: var(--soft); font-size: var(--small); line-height: 1.4; }
 @container (max-width: 600px) {
 	.toys { display: block; margin-top: 8px; }
 	.toy { margin-top: 36px; }

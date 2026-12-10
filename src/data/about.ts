@@ -8,7 +8,7 @@
 // or movie in a DVD case (styles/shelf.css draws the cases, scripts/shelf.ts moves them).
 // Every item shows its official cover (Musa's decision of 8 Dec 2026): img is a file in public/img/about/, cut to
 // the picture area of its case by ~/.hermes/plans/drafts/about-20261207/src/shelf/covers.py. The art belongs to
-// its owners; the page says so under the shelves. The platform on a case is plain text, never the platform's logo.
+// its owners; the credit line under the shelves was removed on Musa's ask (10 Dec 2026). The platform on a case is plain text, never the platform's logo.
 // title is what stands on the spine and is read out; note is Musa's own remark and shows under the shelf when the
 // case is out; sticker is a short one on the case itself; tone is the spine's colour, taken from the cover.
 // Without img, kind picks one of our own drawn covers (src/art/shelf/<kind>.svg).
