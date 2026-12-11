@@ -561,6 +561,8 @@ if (!motion) {
 			gsap.set(mast, { visibility: 'visible', perspective: 900 });
 			gsap.from(chars, { yPercent: 110, rotationX: -80, opacity: 0, transformOrigin: '50% 100%', duration: 1.1, ease: EASE, stagger: 0.035, delay: d0 });
 			if (struck) gsap.fromTo($('s', struck), { '--strike': 0 }, { '--strike': 1, duration: 0.8, ease: EASE, delay: d0 + 0.6 });
+			// the resting tilt comes from the CSS; read it before the load-in so the scroll beat starts from it
+			const tiltRest = { rotationX: +gsap.getProperty(tilt, 'rotationX'), rotationY: +gsap.getProperty(tilt, 'rotationY'), rotationZ: +gsap.getProperty(tilt, 'rotationZ') };
 			gsap.from(tilt, { yPercent: 30, rotationX: 40, opacity: 0, duration: 1.5, ease: EASE, delay: d0 + 0.2 });
 			gsap.from(lineEls, { y: 32, opacity: 0, duration: 1, ease: EASE, stagger: 0.08, delay: d0 + 0.45 });
 			rolls.filter((r) => r.el.closest('[data-case-cover]')).forEach((r, i) => playRoll(r, d0 + 0.3 + i * 0.1));
@@ -614,11 +616,11 @@ if (!motion) {
 				// position mid-intro (it stayed sunk below the line)
 				beat.fromTo(chars, { scaleY: 1, yPercent: 0 }, { scaleY: 2.4, yPercent: -24, transformOrigin: '50% 100%', immediateRender: false, stagger: { each: 0.02, from: 'center' }, duration: 0.7 }, 0)
 					.to(mastText, { opacity: 0, duration: 0.55, ease: 'power1.in' }, 0.1)
-					.to(lineEls, { opacity: 0, y: 28, duration: 0.35, stagger: 0.05 }, 0)
-					.to(star, { x: dx, y: dy, scale: sketchOnly ? 1.1 : 1.14, duration: 1 }, 0)
-					.to(tilt, { rotationX: 0, rotationY: 0, rotationZ: 0, duration: 1 }, 0)
+					.fromTo(lineEls, { opacity: 1, y: 0 }, { opacity: 0, y: 28, duration: 0.35, stagger: 0.05, immediateRender: false }, 0)
+					.fromTo(star, { x: 0, y: 0, scale: 1 }, { x: dx, y: dy, scale: sketchOnly ? 1.1 : 1.14, duration: 1, immediateRender: false }, 0)
+					.fromTo(tilt, tiltRest, { rotationX: 0, rotationY: 0, rotationZ: 0, duration: 1, immediateRender: false }, 0)
 					.fromTo(proxy, { p: 0 }, { p: 1, duration: 0.85, onUpdate: drive }, 0.15);
-				if (struck) beat.to(struck, { opacity: 0, yPercent: -60, duration: 0.5 }, 0);
+				if (struck) beat.fromTo(struck, { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: -60, duration: 0.5, immediateRender: false }, 0);
 			});
 		}
 
