@@ -4,5 +4,5 @@
 // athliq case on coming soon, but lets keep the case youve build"). Its story stays in the CMS, and the slug stays in
 // locked.json too, so the build keeps its images out of public/. Coming soon wins over locked: no page, no unlock,
 // no full story and no images, not even with the password (the routes below check isSoon first).
-export const soonSlugs: string[] = ['athliq'];
+export const soonSlugs: string[] = [];
 export const isSoon = (slug: string) => soonSlugs.includes(slug);

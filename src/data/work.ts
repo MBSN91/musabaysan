@@ -113,21 +113,15 @@ export const cases: Case[] = [
 		// drafted from the WhatsApp history with Wesley and checked against the ATHLIQ repository (athliq/timeline.md).
 		slug: 'athliq',
 		name: 'ATHLIQ',
-		title: 'Designed and built with the trainer who uses it',
-		summary: 'ATHLIQ is an app for personal trainers and their clients. I design and build it. My own trainer, now my partner in the product, uses it with his clients and corrects the training logic. This case shows how the two of us decide, mostly over WhatsApp, and how feedback from real sessions becomes the product.',
+		title: "Deciding who decides",
+		summary: "ATHLIQ is an app for personal trainers and their clients. It started in autumn 2024 as WesleyPT, a platform for the practice of my own trainer, and is now an app for iPhone and Android. I design and build it, since October 2026 with a team of AI agents. Most of the design work was deciding who decides: the trainer owns the training logic, the agents raise the options, and I keep taste, scope and the release. I logged 452 of our decisions; this case shows what they say, and where it went wrong.",
 		field: 'var(--green)',
 		ink: '#000000',
-		facts: [
-			['Role', 'Designer and developer: product decisions, interface, code and releases'],
-			['With', 'A personal trainer, my partner in ATHLIQ: the trade knowledge, the exercise library, the programmes and the testing with his clients'],
-			['Years', '2025 to now'],
-			['Platform', 'iPhone and Android in React Native, Apple Watch, a web portal for trainers'],
-			['Status', 'Version 2 with invited clients. Coming soon to the App Store and Google Play'],
-		],
+		facts: [["Role", "Designer and developer: product decisions, interface, code and releases, and the AI agent team that works on them"], ["With", "A personal trainer, my partner in ATHLIQ: the trade knowledge, the exercise library and the programmes"], ["Years", "2024 to now"], ["Platform", "iPhone and Android in React Native, Apple Watch, a web portal for trainers"], ["Evidence", "452 decisions logged from seven sources, September 2024 to 11 December 2026"], ["Status", "Version 2 with invited clients. Coming soon to the App Store and Google Play"]],
 		front: {
 			mast: 'ATHLIQ',
-			title: 'Designed and built with the trainer who uses it',
-			lines: [['Years', '2025 to now'], ['Platform', 'iOS and Android'], ['Status', 'Coming soon']],
+			title: "Deciding who decides",
+			lines: [['Years', '2024 to now'], ['Platform', 'iOS and Android'], ['Status', 'Coming soon']],
 			star: {
 				kind: 'device', wire: 'athliq-today', img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session',
 				notes: [
@@ -138,7 +132,7 @@ export const cases: Case[] = [
 			},
 		},
 		chapter: {
-			body: 'An app for personal trainers and their clients, designed and built by me and decided with the trainer who uses it with his own clients. React Native, Dutch interface, coming soon to the App Store and Google Play.',
+			body: "An app for personal trainers and their clients, designed and built by me with a team of AI agents, and decided with the trainer who knows the trade. React Native, Dutch interface, coming soon to the App Store and Google Play.",
 			visual: { kind: 'screens', screens: [
 				{ img: '/img/athliq/athliq-today.webp', alt: 'ATHLIQ home screen for a client: a day score of 100, calories, sleep and steps, recovery 80 and training load, and her trainer with today’s session' },
 				{ img: '/img/athliq/athliq-food.webp', alt: 'ATHLIQ food logging: breakfast with the calories and macros left for the day, and recent foods to add in one tap' },
