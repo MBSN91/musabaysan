@@ -108,9 +108,7 @@ export const cases: Case[] = [
 		sections: [],
 	},
 	{
-		// Private case since 9 Dec 2026 (src/data/locked.json; Musa: the same password as adidas). This repo is public,
-		// so only the teaser lives here. The story is in the CMS; working copy ~/.hermes/plans/case-drafts/athliq.case.json,
-		// drafted from the WhatsApp history with Wesley and checked against the ATHLIQ repository (athliq/timeline.md).
+		// Private case (src/data/locked.json). This repo is public, so only the teaser lives here; the story is in the CMS.
 		slug: 'athliq',
 		name: 'ATHLIQ',
 		title: "Deciding who decides",
