@@ -33,11 +33,6 @@ import { UMAMI_SCRIPT, UMAMI_WEBSITE_ID } from '../lib/analytics';
 		(e) => {
 			const el = e.target instanceof Element ? e.target : null;
 			if (!el) return;
-			if (el.closest('[data-theme-toggle]')) {
-				// the toggle flips the theme in its own (later) handler: the new theme is the other one
-				track('theme-switch', { to: document.documentElement.dataset.theme === 'light' ? 'dark' : 'light' }, false);
-				return;
-			}
 			const a = el.closest<HTMLAnchorElement>('a[href]');
 			if (!a) return;
 			const href = a.getAttribute('href') || '';
@@ -74,6 +69,14 @@ import { UMAMI_SCRIPT, UMAMI_WEBSITE_ID } from '../lib/analytics';
 		const slug = (e as CustomEvent<string>).detail;
 		if (typeof slug === 'string') track('unlock-ok', { case: slug });
 	});
+	// The theme as it really changes (site.ts ignores a click while its reveal still runs), not the click.
+	let theme = document.documentElement.dataset.theme;
+	new MutationObserver(() => {
+		const now = document.documentElement.dataset.theme;
+		if (now === theme || (now !== 'light' && now !== 'dark')) return;
+		theme = now;
+		track('theme-switch', { to: now }, false);
+	}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 	document.addEventListener('mb:track-play', (e) => {
 		const id = (e as CustomEvent<string>).detail;
 		if (typeof id === 'string') track('track-play', { track: id });
