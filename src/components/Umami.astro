@@ -1,0 +1,90 @@
+---
+// Umami page views, Web Vitals and the few portfolio events (src/lib/analytics.ts). Runs next to Seline (the line
+// above it in Site.astro) for the two week comparison. Same-origin only: the tracker comes from /v/s.js (pinned) and
+// posts to /v/api/send, which cleans the payload again and forwards it to stats.musabaysan.nl.
+// No cookie, no storage. Do Not Track is respected here and on the server; Global Privacy Control on the server.
+// The hash is left out of every address. Page views: the page change (scripts/loader.js) is a real navigation, so
+// every page counts once on load; in-page anchor jumps (#work) only change the hash and do not count.
+// Only in Site.astro: the CMS admin is a separate app and the lab boards in public/lab are plain files, so neither
+// ever loads this.
+import { UMAMI_SCRIPT, UMAMI_WEBSITE_ID } from '../lib/analytics';
+---
+
+<script>
+	// Before every send: the same clean() the proxy runs, so even the request leaving the browser holds nothing
+	// personal. Returning null drops the send (identify, error, unknown events, /api paths).
+	import { clean, track } from '../lib/analytics';
+	(window as unknown as Record<string, unknown>).mbUmamiBeforeSend = (type: string, payload: unknown) => clean(type, payload);
+
+	// Clicks, read in the capture phase so the page change (site.ts) cannot hide them. Only which link kind was
+	// clicked is sent; the page change waits for the loader animation, so the send is out before the page goes.
+	const caseSlug = (a: HTMLAnchorElement) => {
+		try {
+			const u = new URL(a.href, location.href);
+			if (u.origin !== location.origin) return '';
+			const m = u.pathname.match(/^\/work\/([a-z0-9-]+)\/?$/);
+			return m && u.pathname !== location.pathname ? m[1] : '';
+		} catch {
+			return '';
+		}
+	};
+	document.addEventListener(
+		'click',
+		(e) => {
+			const el = e.target instanceof Element ? e.target : null;
+			if (!el) return;
+			if (el.closest('[data-theme-toggle]')) {
+				// the toggle flips the theme in its own (later) handler: the new theme is the other one
+				track('theme-switch', { to: document.documentElement.dataset.theme === 'light' ? 'dark' : 'light' }, false);
+				return;
+			}
+			const a = el.closest<HTMLAnchorElement>('a[href]');
+			if (!a) return;
+			const href = a.getAttribute('href') || '';
+			if (href.startsWith('mailto:')) return track('email-click', { from: a.closest('footer') ? 'footer' : 'hero' });
+			if (/\/cv\/[^/]+\.pdf$/i.test(a.pathname || '')) return track('cv-download');
+			if (/(^|\.)linkedin\.com$/i.test(a.hostname || '')) return track('linkedin-click');
+			const slug = caseSlug(a);
+			if (!slug) return;
+			const cx = a.closest('.cx');
+			const from = !cx ? 'home'
+				: a.closest('.cx__keys') ? (a === cx.querySelector('.cx__keys a') ? 'prev' : 'next')
+				: a.closest('.cx__row--prev') ? 'prev'
+				: a.closest('.cx__row--next') ? 'next'
+				: 'index';
+			if (!cx && location.pathname !== '/') return; // a case link outside the index on a case page: not counted
+			track('case-open', { case: slug, from }, false);
+		},
+		true,
+	);
+
+	// The private-case form (site.ts, CaseLock.astro): an attempt once per page load, never the password; success
+	// comes from site.ts when the server opens the case (mb:unlocked).
+	document.addEventListener(
+		'submit',
+		(e) => {
+			const f = e.target instanceof HTMLFormElement ? e.target : null;
+			if (!f || !f.matches('[data-lock-form]')) return;
+			const slug = String(new FormData(f).get('slug') || '');
+			if (slug) track('unlock-try', { case: slug });
+		},
+		true,
+	);
+	document.addEventListener('mb:unlocked', (e) => {
+		const slug = (e as CustomEvent<string>).detail;
+		if (typeof slug === 'string') track('unlock-ok', { case: slug });
+	});
+	document.addEventListener('mb:track-play', (e) => {
+		const id = (e as CustomEvent<string>).detail;
+		if (typeof id === 'string') track('track-play', { track: id });
+	});
+</script>
+<script
+	is:inline
+	defer
+	src={UMAMI_SCRIPT}
+	data-website-id={UMAMI_WEBSITE_ID}
+	data-do-not-track="true"
+	data-exclude-hash="true"
+	data-performance="true"
+	data-before-send="mbUmamiBeforeSend"></script>

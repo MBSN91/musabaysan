@@ -3,6 +3,7 @@ import '../styles/reel.css';
 import logoRaw from '../icons/logo.svg?raw';
 import loaderJs from '../scripts/loader.js?raw';
 import SecBar from '../components/SecBar.astro';
+import Umami from '../components/Umami.astro';
 import { contact } from '../data/content';
 
 interface Props { title: string; description: string; path?: string; barInk?: string; noindex?: boolean }
@@ -37,6 +38,7 @@ const nav = [
 		<link rel="preload" href="/fonts/russo-one-400.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href="/fonts/tomorrow-400.woff2" as="font" type="font/woff2" crossorigin />
 		<script is:inline async src="https://cdn.seline.so/seline.js" data-token="5729609278daf4f"></script>
+		<Umami />
 		<script is:inline>
 			(function () {
 				var d = document.documentElement, t = null, m = false;

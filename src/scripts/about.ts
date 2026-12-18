@@ -152,6 +152,8 @@ export function initAbout(motion: boolean) {
 		if (t.ctl.hasAttribute('aria-pressed')) t.ctl.setAttribute('aria-pressed', String(on));
 		if (t.big && lpIn) { entered = true; gsap.to(lpIn, { xPercent: on ? OUT : 0, autoAlpha: 1, duration: D(0.7), ease: 'power3.out', overwrite: true }); }
 		if (on) t.eq?.play(); else t.eq?.pause(); // the bars in the pill move only while there is sound
+		// stats (components/Umami.astro): the track's public Spotify id, once per track and page load
+		if (on && t.id) document.dispatchEvent(new CustomEvent('mb:track-play', { detail: t.id }));
 	};
 
 	/* Spotify's own players make the sound and are never shown (Musa's pick of 8 Dec 2026, the way his earlier

@@ -336,6 +336,8 @@ if (lockForm && motion) {
 		try {
 			const res = await fetch(lockForm.action, { method: 'POST', body: new FormData(lockForm), credentials: 'same-origin' });
 			if (res.ok && /\/full\/?$/.test(new URL(res.url).pathname)) {
+				// stats (components/Umami.astro): only that the case opened, never the password
+				document.dispatchEvent(new CustomEvent('mb:unlocked', { detail: String(new FormData(lockForm).get('slug') || '') }));
 				if (lockFxEl) gsap.to(lockFxEl, { opacity: 0, duration: 0.3 });
 				if (dots) await gsap.to(dots, { '--r': '5.2px', '--fade': '-40%', opacity: 1, duration: 0.8, ease: 'power2.in' });
 				location.href = res.url;
