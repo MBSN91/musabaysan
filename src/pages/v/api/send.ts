@@ -77,6 +77,9 @@ export const POST: APIRoute = async (ctx) => {
 	const payload = clean(msg?.type, msg?.payload, KNOWN);
 	// the page must be on the host this request came to (no posting other sites' visits through us)
 	if (!payload || payload.hostname !== host) return answer();
+	// Web Vitals only from the live site: Umami 3.5.1 stores them (event_type 5) without hostname or tag, so a
+	// preview's vitals would mix into the live Performance report. Page views and events from a preview are tagged.
+	if (msg?.type === 'performance' && kind !== 'prod') return answer({ vitals: 'not stored off the live site' });
 	if (kind !== 'prod') payload.tag = kind;
 
 	const headers: Record<string, string> = {

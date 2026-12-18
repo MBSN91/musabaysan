@@ -74,7 +74,17 @@ await t('preview host: tagged preview, visitor from Netlify (CF-Connecting-IP ig
 	assert.equal(b.sent[0].body.payload.tag, 'preview');
 });
 
-await t('Web Vitals are forwarded as type performance with the numbers only', async () => {
+await t('Web Vitals from a preview or local run are never forwarded (Umami stores them without host or tag)', async () => {
+	for (const host of ['portfolio-v2--mbsn.netlify.app', 'deploy-preview-7--mbsn.netlify.app', 'mbsn.netlify.app']) {
+		const r = await call({ host, body: { type: 'performance', payload: { website: W, hostname: host, url: '/', lcp: 2100, cls: 0.02 } } });
+		assert.equal(r.sent.length, 0, host);
+		assert.deepEqual(r.res, { vitals: 'not stored off the live site' });
+	}
+	// a page view from the same preview still goes on, tagged
+	assert.equal((await call({ host: 'mbsn.netlify.app', body: view('mbsn.netlify.app') })).sent[0].body.payload.tag, 'preview');
+});
+
+await t('Web Vitals from the live site are forwarded as type performance with the numbers only, untagged', async () => {
 	const r = await call({ body: { type: 'performance', payload: { website: W, hostname: 'www.musabaysan.nl', url: '/', lcp: 2100.44, inp: 80, cls: 0.02, fcp: 900, ttfb: 150, duration: 10000, referrer: 'https://x.test/a' } } });
 	assert.deepEqual(r.sent[0].body, { type: 'performance', payload: { website: W, hostname: 'www.musabaysan.nl', url: '/', lcp: 2100.4, inp: 80, cls: 0.02, fcp: 900, ttfb: 150 } });
 });
