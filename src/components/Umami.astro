@@ -53,6 +53,19 @@ import { UMAMI_SCRIPT, UMAMI_WEBSITE_ID } from '../lib/analytics';
 		true,
 	);
 
+	// A mail link leaves for the mail app at once, and WebKit drops a send that starts in the click (the walk lost it
+	// every time). Lifting the finger or button on the link already sends it, a little before the click; a scroll that
+	// starts on the link ends in pointercancel, so it does not count. The click above stays as the fallback for the
+	// keyboard, and track() sends it once per page either way.
+	document.addEventListener(
+		'pointerup',
+		(e) => {
+			const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="mailto:"]') : null;
+			if (a && e.button === 0) track('email-click', { from: a.closest('footer') ? 'footer' : 'hero' });
+		},
+		true,
+	);
+
 	// The private-case form (site.ts, CaseLock.astro): an attempt once per page load, never the password; success
 	// comes from site.ts when the server opens the case (mb:unlocked).
 	document.addEventListener(
